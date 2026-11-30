@@ -265,12 +265,9 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.equal(build.status, 0, build.stdout + build.stderr);
   const map = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
   const home = readFileSync(join(site, 'build/index.html'), 'utf8').replaceAll('<!-- -->', '');
-  const preview = home.match(/<figure class="homeFlow">([\s\S]*?)<\/figure>/)?.[1];
-  assert.ok(preview, 'the published homepage includes a mapped flow');
-  assert.match(preview, /Published mapping for 1\.4\.1/);
-  assert.match(preview, /Value stream<\/span>.*Recipe<\/span>.*Linked capability<\/span>/);
-  assert.ok(preview.includes('href="/value-streams/#stream-map"'));
-  assert.ok(map.includes('id="stream-map"'), 'the homepage link targets the interactive graph');
+  assert.doesNotMatch(home, /class="homeFlow"|Published mapping for 1\.4\.1/);
+  assert.match(home, /href="\/value-streams\/">Value streams verified<\/a>/);
+  assert.ok(map.includes('id="stream-map"'), 'the Value Streams tab keeps the interactive graph');
   assert.ok(map.includes('<option selected="">1.4.1</option>'));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
     .filter(row => row.version === '1.4.1').sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
