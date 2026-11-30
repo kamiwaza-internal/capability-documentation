@@ -243,3 +243,22 @@ Accepted scoped coverage is 67/87 after merged Kit #189. All 58 historical prere
 Follow [Verification report submissions](REPORT-SUBMISSIONS.md): routine updates add
 one PDF and one Markdown file using the fixed template. The build includes them in
 the version ZIP automatically. Do not change the capabilities homepage for report updates.
+
+## Capabilities MCP
+
+The read-only `lookup_value_streams` tool returns a published release's value
+streams, recipes, capability relationships, verdicts, and source links. Pass
+`release` to select a version and `valueStreamId` to select one mapped stream.
+The response uses the `kamiwaza.value-stream-lookup.v1` schema.
+
+For a local prototype, run `npm --prefix mcp ci` from the repository root and
+configure the MCP client to run `node /path/to/repo/mcp/server.mjs --bundled`.
+Bundled mode reads the reviewed 1.4.1 data from this checkout.
+
+Live mode omits `--bundled` and reads a fresh approved snapshot on every call.
+The publisher serves the latest map at `/verification/value-streams/current.json`
+and each release's latest map at `/verification/value-streams/<release>/current.json`
+on the capabilities site. For a Cloudflare Access service token, inject
+`CAPABILITIES_ACCESS_CLIENT_ID` and `CAPABILITIES_ACCESS_CLIENT_SECRET` through
+the MCP client's environment. The server sends them to the capabilities site's
+domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smoke test.

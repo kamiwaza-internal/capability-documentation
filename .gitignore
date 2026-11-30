@@ -1,3 +1,4 @@
 site/node_modules/
 site/build/
 site/.docusaurus/
+mcp/node_modules/
