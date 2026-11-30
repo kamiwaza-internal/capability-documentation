@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
@@ -6,6 +6,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import StreamGraph from '../components/StreamGraph';
 import RecipeDetail from '../components/RecipeDetail';
 import {defaultStream, findStreams, linkedCapabilityIds, mappingSummary, streamInventory} from '../value-stream-map.mjs';
+import {fetchValueStreamSnapshot} from '../value-stream-snapshot.mjs';
 import '../css/value-streams.css';
 import {salesKitPath} from '../sales-kit.mjs';
 import roadmap from '../../data/roadmap-verification-1.4.1.json';
@@ -82,7 +83,7 @@ function Dashboard({corpus}) {
     {verifiedRecipes.length > 0 && <p>{verifiedRecipes.length} recipes succeeded for {corpus.release}.</p>}
     {corpus.recipeMapPath && <p>{counts.streams} of {corpus.sourceStreamCount} source inventory streams have published {corpus.release} recipe mappings. <a href={corpus.recipeMapPath}>Download the release recipe map (JSON)</a>.</p>}
     {verifiedRecipes.length > 0 && <ul>{verifiedRecipes.map(row => <li key={row.id}>
-      <a href={'/catalog/#' + row.releaseVerification.snapshotId + '--' + row.id}>{row.title}</a> · Fully verified for {corpus.release}
+      <a href={corpus.snapshotPath ?? '/catalog/#' + row.releaseVerification.snapshotId + '--' + row.id}>{row.title}</a> · Fully verified for {corpus.release}
     </li>)}</ul>}
     {scopedRecipes.size > 0
       ? <p>{scopedRecipes.size} recipes have published scoped proof. Select a recipe to inspect its evidence.</p>
@@ -109,20 +110,31 @@ function Dashboard({corpus}) {
     </section>
     {corpus.release === roadmap.release && <RoadmapVerification/>}
     <CapabilityInventory corpus={corpus} selection={effective} onSelect={setSelection}/>
+    {corpus.snapshotPath ? <p><a href={corpus.snapshotPath}>Download the approved snapshot</a> · Published <time dateTime={corpus.publishedAt}>{corpus.publishedAt.slice(0, 10)}</time></p> :
     <details className="mapSnapshot"><summary>{corpus.release} release evidence</summary><p>{corpus.headline}</p>
       <p>{corpus.basis} <a href={salesKitPath(corpus.release) + '.md'}>Read this release’s scope and limits</a>.</p>
       <p>{corpus.recipeNote}</p>
-    </details>
+    </details>}
     <details className="mapSource"><summary>Source identity & reading rules</summary><ul>{corpus.sourceIdentity.map(item => <li key={item}>{item}</li>)}</ul><p>Source identities are not a new test date.</p><ul>{corpus.gaps.map(gap => <li key={gap}>{gap}</li>)}</ul><p>Not mapped and not established do not mean unsupported. Counts describe this inventory and must not be added to verification totals.</p></details>
   </>;
 }
 
 export default function ValueStreams() {
   const {siteConfig} = useDocusaurusContext();
-  const releases = siteConfig.customFields.dashboardReleases ?? [];
+  const bundled = siteConfig.customFields.dashboardReleases ?? [];
+  const [snapshot, setSnapshot] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchValueStreamSnapshot(controller.signal).then(result => {
+      if (!controller.signal.aborted) setSnapshot(result);
+    }).catch(() => {}); // The bundled publication remains available when the endpoint is unavailable.
+    return () => controller.abort();
+  }, []);
+  const releases = snapshot ? [snapshot, ...bundled.filter(row => row.release !== snapshot.release)] : bundled;
   const latest = releases[0];
   const latestMapped = releases.find(release => release.recipes.length > 0);
-  const [version, setVersion] = useState(latestMapped?.release ?? latest?.release ?? '');
+  const [selectedVersion, setVersion] = useState(null);
+  const version = selectedVersion ?? latestMapped?.release ?? latest?.release ?? '';
   const corpus = releases.find(row => row.release === version);
   return <Layout title="Value stream map" description="Explore value streams, recipes and distinct Kamiwaza capabilities, with scoped proof and mapping gaps kept visible.">
     <header className="mapHero"><div className="container"><h1>Value-stream verification</h1><p>Start with the value stream, then inspect its recipes and capability evidence.</p></div></header>
@@ -130,7 +142,7 @@ export default function ValueStreams() {
       {releases.length > 0 && <label className="mapVersion">Release<select aria-label="Release" value={version} onChange={event => setVersion(event.target.value)}>{releases.map(row => <option key={row.release}>{row.release}</option>)}</select></label>}
       {latestMapped && version === latestMapped.release && latestMapped !== latest && <p>Showing the latest published map, {latestMapped.release}. The {latest.release} release has capability evidence and is still awaiting a published recipe map.</p>}
       {corpus && !corpus.recipes.length && latestMapped && <p><button type="button" className="button button--secondary" onClick={() => setVersion(latestMapped.release)}>Open {latestMapped.release} recipe map</button></p>}
-      {corpus ? <Dashboard key={version} corpus={corpus}/> : <p>No release data is published yet. <Link to="/catalog/">Browse capability evidence</Link>.</p>}
+      {corpus ? <Dashboard key={corpus.snapshotPath ?? version} corpus={corpus}/> : <p>No release data is published yet. <Link to="/catalog/">Browse capability evidence</Link>.</p>}
     </main>
   </Layout>;
 }
