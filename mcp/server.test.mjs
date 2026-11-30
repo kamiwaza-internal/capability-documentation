@@ -25,6 +25,15 @@ test('a real MCP client discovers the tool and reads the published 1.4.1 map', a
     assert.deepEqual(valueStreams.map(row => row.id), ['Operator:VS1']);
     assert.ok(valueStreams[0].recipes.some(row => row.steps.some(step => step.links.length)));
     assert.match(sources.snapshot, /\/release-stamps\/.*\/bundle\.json$/);
+    const all = await client.callTool({name: tools[0].name, arguments: {release: '1.4.1'}});
+    const recipes = all.structuredContent.valueStreams.flatMap(stream => stream.recipes);
+    const {data} = await bundledSnapshot('1.4.1');
+    const expected = new Map(data.recipeVerifications.map(({id, scope, limits}) => [id, {scope, limits}]));
+    assert.ok(expected.size > 0 && recipes.some(recipe => recipe.succeeded));
+    for (const recipe of recipes) {
+      assert.equal(recipe.succeeded, expected.has(recipe.id));
+      assert.deepEqual(recipe.verification, expected.get(recipe.id) ?? null);
+    }
     const missing = await client.callTool({name: tools[0].name, arguments: {release: '9.9.9'}});
     assert.equal(missing.isError, true);
   } finally {
