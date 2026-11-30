@@ -27,7 +27,7 @@ export default function RecipeDetail({recipe, capability, corpus}) {
       <dl><dt>Definition</dt><dd>Revision {recipe.definitionRevision} · {recipe.orderedStepCount} authored steps</dd>
         <dt>Definition source version</dt><dd>{recipe.sourceVersion}</dd>
         {recipe.releaseVerification
-          ? <><dt>Recipe verdict</dt><dd><a href={'/catalog/#' + recipe.releaseVerification.snapshotId + '--' + recipe.id}>Fully verified for {recipe.sourceVersion}</a></dd></>
+          ? <><dt>Recipe verdict</dt><dd><a href={corpus.snapshotPath ?? '/catalog/#' + recipe.releaseVerification.snapshotId + '--' + recipe.id}>Fully verified for {recipe.sourceVersion}</a></dd></>
           : <><dt>Scoped journey</dt><dd>{proof ? 'Established in this source snapshot' : 'No established proof in this source snapshot'}</dd></>}
         <dt>Complete UI journey</dt><dd>Not established</dd>{!recipe.releaseVerification && <><dt>Recipe release membership</dt><dd>Not established</dd></>}</dl>
       <p>{recipe.releaseVerification ? recipe.releaseVerification.scope : proof ? 'Retained proof covers only its recorded scopes and build. The reviewed claims below keep their independent capability verdicts; they do not certify the parent stream.' : 'A recipe definition records a plan. It does not establish a passing run.'}</p>

@@ -144,10 +144,10 @@ test('BUILD-1 real static build renders public claims safely and excludes siblin
   for (const file of ['local-stamps.json', 'release-stamps-1.3.2.json']) assert.equal(existsSync(join(site, 'build', file)), false);
   assertHomeAndDownloads(site, '0.0.0', ['synthetic.only', '&lt;script&gt;NOT_EXECUTABLE&lt;/script&gt;', 'Known input', 'Not a product claim', 'Whole-claim verification is not established.']);
   const dashboard = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
-  assert.ok(dashboard.includes('aria-label="Release"'), 'dashboard discovers the synthetic release through ordinary publication intake');
-  assert.ok(dashboard.includes(release.version), 'new publication version appears without a corpus or dashboard registration');
-  assert.ok(dashboard.includes('synthetic.only'), 'the new release capability renders');
-  assert.ok(dashboard.includes('No recipe mapping published for'), 'missing recipe data is explicit');
+  assert.ok(dashboard.includes(`<option selected="">${release.version}</option>`),
+    'new publication version appears without a corpus or dashboard registration');
+  assert.ok(html.includes('synthetic.only'), 'the new release capability renders in the catalog');
+  assert.ok(dashboard.includes(`No map published for ${release.version}.`), 'missing recipe data is explicit');
   assert.ok(!dashboard.includes('Operator:VS1'), 'historical recipe data cannot leak into a new release');
   const stale = JSON.parse(readFileSync(join(site, 'data/sales-guidance.json')));
   stale.publicationSha256 = 'f'.repeat(64);
@@ -264,17 +264,22 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
     {cwd: site, encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1024 * 1024});
   assert.equal(build.status, 0, build.stdout + build.stderr);
   const map = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
+  const home = readFileSync(join(site, 'build/index.html'), 'utf8').replaceAll('<!-- -->', '');
+  const preview = home.match(/<figure class="homeFlow">([\s\S]*?)<\/figure>/)?.[1];
+  assert.ok(preview, 'the published homepage includes a mapped flow');
+  assert.match(preview, /Published mapping for 1\.4\.1/);
+  assert.match(preview, /Value stream<\/span>.*Recipe<\/span>.*Linked capability<\/span>/);
+  assert.ok(preview.includes('href="/value-streams/#stream-map"'));
+  assert.ok(map.includes('id="stream-map"'), 'the homepage link targets the interactive graph');
   assert.ok(map.includes('<option selected="">1.4.1</option>'));
-  assert.ok(map.includes('10 of 46 source inventory streams have published 1.4.1 recipe mappings.'));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
     .filter(row => row.version === '1.4.1').sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
   const streamCount = latest.valueStreamVerification.counts;
   const streamHeadline = `${streamCount.passed} of ${streamCount.parents}`;
   const recipeHeadline = `${latest.recipeVerifications.length} recipes succeeded`;
-  assert.ok(map.includes(`<strong>${streamHeadline}</strong> value streams verified for 1.4.1`));
-  assert.ok(map.includes(recipeHeadline + ' for 1.4.1'));
-  assert.ok(map.includes('cold-quantized-model-acquisition'));
-  assert.ok(map.includes('Find a value stream'));
+  assert.ok(map.includes('class="streamGraph"'), 'the page renders the interactive diagram');
+  assert.match(map, /class="mapFilters"><label>Release<select.*<label>Value stream<select/);
+  assert.doesNotMatch(map, /id="(?:stream-results|recipes-succeeded|capability-inventory|roadmap-verification-pending)"/);
   const cards = assertReleaseCards(site);
   const index = JSON.parse(readFileSync(join(site, 'build/evidence/index.json')));
   assert.deepEqual(index.versions.map(entry => entry.version), ['1.4.1', '1.4.0', '1.3.5', '1.3.4', '1.3.2', '1.3.0', '1.2.1']);
@@ -294,7 +299,6 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.equal(roadmap.features.length, 37);
   assert.ok([...roadmap.streams, ...roadmap.features].every(row => row.status === 'unverified'));
   assert.deepEqual(mapZip.get('machine-readable/roadmap-verification.json'), roadmapBytes);
-  assert.ok(map.includes('id="roadmap-verification-pending"'));
   assert.ok(mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
   const kit = mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString();
   assert.ok(kit.includes(streamHeadline + ' value streams verified'));
@@ -411,7 +415,9 @@ async function assertNativeTargetWorkBuild(site, original) {
   assert.equal(build.status,0,build.stdout+build.stderr);
   const map=readFileSync(join(site,'build/value-streams/index.html'),'utf8').replaceAll('<!-- -->','');
   assert.ok(map.includes('<option selected="">1.3.5</option>'));
-  assert.ok(map.includes('5 of 87 native prerelease verifications'));
+  assert.ok(map.includes('class="streamGraph"'));
+  const catalog = readFileSync(join(site,'build/catalog/index.html'),'utf8').replaceAll('<!-- -->','');
+  assert.ok(catalog.includes('5 of 87 native prerelease verifications'));
   const archive=zipMembers(readFileSync(join(site,'build/evidence/1.3.5/kamiwaza-capabilities-1.3.5.zip')));
   assert.ok(archive.has('machine-readable/native-cycle-projection.json'));
   assert.ok(archive.get('AGENTS.md').toString().includes('native-cycle-projection.json'));
