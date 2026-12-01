@@ -60,7 +60,8 @@ export async function lookup({release, valueStreamId}, load) {
   if (release && release !== snapshot.release) throw new Error('The snapshot belongs to a different release');
   const map = evidence.data.recipeMap;
   const passedStreams = new Set(snapshot.valueStreamVerification.passed.map(row => row.id));
-  const succeeded = new Set(snapshot.recipes.filter(row => row.releaseVerification).map(row => row.id));
+  const verdicts = new Map(snapshot.recipes.filter(row => row.releaseVerification)
+    .map(row => [row.id, fields(row.releaseVerification, ['scope', 'limits'])]));
   const streams = map.streams.filter(row => !valueStreamId || row.id === valueStreamId);
   return {
     schema: 'kamiwaza.value-stream-lookup.v1',
@@ -75,7 +76,8 @@ export async function lookup({release, valueStreamId}, load) {
       id: stream.id, title: stream.title, verified: passedStreams.has(stream.id),
       recipes: stream.recipes.map(recipe => ({
         ...fields(recipe, ['id', 'title', 'definitionRevision', 'definitionSha256', 'steps']),
-        succeeded: succeeded.has(recipe.id),
+        succeeded: verdicts.has(recipe.id),
+        verification: verdicts.get(recipe.id) ?? null,
       })),
     })),
   };
