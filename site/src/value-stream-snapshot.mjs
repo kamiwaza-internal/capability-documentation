@@ -53,8 +53,18 @@ export function snapshotRelease(snapshot) {
     release, capabilities: renderedCapabilities, recipes: releaseMapRecipes(recipeMap, entry),
     establishedScopedProofs: [], sourceStreamCount: recipeMap.sourceStreamCount,
     valueStreamVerification, snapshotPath, publishedAt: snapshot.publishedAt,
+    recipeSnapshotId: snapshotId, recipeCoreRevision: coreRevision,
     sourceIdentity: [`Publication ${snapshotId}`, `Core revision ${coreRevision}`], gaps: [],
   };
+}
+
+export function withBundledCapabilityDetails(snapshot, releases) {
+  const matching = releases.find(release => release.release === snapshot.release
+    && release.recipeSnapshotId === snapshot.recipeSnapshotId
+    && release.recipeCoreRevision === snapshot.recipeCoreRevision);
+  if (!matching) return snapshot;
+  const details = new Map(matching.capabilities.map(cap => [cap.id, cap.details]));
+  return {...snapshot, capabilities: snapshot.capabilities.map(cap => ({...cap, details: details.get(cap.id)}))};
 }
 
 export async function fetchValueStreamSnapshot(signal, request = fetch) {

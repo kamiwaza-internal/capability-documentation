@@ -32,12 +32,22 @@ export function streamPassed(stream, corpus) {
 export function releaseVerificationSummary(streams, corpus) {
   const recipes = streams.flatMap(stream => stream.recipes);
   const passedRecipes = recipes.filter(recipe => recipe.releaseVerification).length;
+  const counts = corpus.valueStreamVerification?.counts;
   return {
-    streams: corpus.valueStreamVerification
-      ? {passed: streams.filter(stream => streamPassed(stream, corpus)).length, total: streams.length} : null,
+    streams: counts ? {passed: counts.passed, total: counts.parents} : null,
     recipes: corpus.valueStreamVerification || passedRecipes
       ? {passed: passedRecipes, total: recipes.length} : null,
   };
+}
+
+export function capabilityVerdict(capability) {
+  const labels = ['Release verification', 'Scoped release replay status', 'Release evidence',
+    'Current scoped evidence', 'Target qualification', 'Evidence status', 'Snapshot prerelease status', 'Prerelease baseline status'];
+  for (const label of labels) {
+    const verdict = capability?.details?.find(detail => detail.label === label);
+    if (verdict) return verdict;
+  }
+  return null;
 }
 
 export function findStreams(streams, query, persona, corpus) {

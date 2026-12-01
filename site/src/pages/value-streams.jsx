@@ -5,7 +5,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import StreamGraph from '../components/StreamGraph';
 import StreamVerifications, {VerificationSummary} from '../components/StreamVerifications';
 import {defaultStream, findStreams, streamInventory} from '../value-stream-map.mjs';
-import {fetchValueStreamSnapshot} from '../value-stream-snapshot.mjs';
+import {fetchValueStreamSnapshot, withBundledCapabilityDetails} from '../value-stream-snapshot.mjs';
 import '../css/value-streams.css';
 
 function MapDiagram({corpus, streams}) {
@@ -82,7 +82,9 @@ export default function ValueStreams() {
     }).catch(() => {}); // The bundled map remains available if the endpoint fails.
     return () => controller.abort();
   }, []);
-  const releases = snapshot ? [snapshot, ...bundled.filter(row => row.release !== snapshot.release)] : bundled;
+  const releases = snapshot
+    ? [withBundledCapabilityDetails(snapshot, bundled), ...bundled.filter(row => row.release !== snapshot.release)]
+    : bundled;
   useBrokenLinks().collectAnchor('stream-map');
   return <Layout title="Value stream map">
     <main id="stream-map" className="container mapMain">

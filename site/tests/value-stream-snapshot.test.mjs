@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {currentSnapshotPath, fetchValueStreamSnapshot, snapshotRelease} from '../src/value-stream-snapshot.mjs';
+import {currentSnapshotPath, fetchValueStreamSnapshot, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
@@ -40,4 +40,15 @@ test('rejects unavailable endpoints and recipe verdicts that are not bound to th
   const snapshot = publishedSnapshot();
   snapshot.recipeVerifications[0].recipeSha256 = '0'.repeat(64);
   assert.throws(() => snapshotRelease(snapshot));
+});
+
+test('attaches bundled capability details only for the exact release snapshot and Core', () => {
+  const live = snapshotRelease(publishedSnapshot());
+  const original = live.capabilities[0];
+  const details = [{label: 'Scoped release replay status', value: 'failed'}];
+  const bundled = {...live, capabilities: [{...original, details}]};
+  assert.deepEqual(withBundledCapabilityDetails(live, [bundled]).capabilities[0].details, details);
+  assert.equal(withBundledCapabilityDetails(live, [{...bundled, recipeSnapshotId: 'older'}]), live);
+  assert.equal(withBundledCapabilityDetails(live, [{...bundled, recipeCoreRevision: '0'.repeat(40)}]), live);
+  assert.equal(withBundledCapabilityDetails(live, [{...bundled, release: '1.4.0'}]), live);
 });

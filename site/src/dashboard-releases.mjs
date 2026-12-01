@@ -32,6 +32,8 @@ function recipeInventory(entry, sources) {
     recipes: releaseMapRecipes(releaseMap, entry.replay), establishedScopedProofs: [],
     sourceStreamCount: releaseMap.sourceStreamCount,
     valueStreamVerification: entry.replay?.valueStreamVerification,
+    recipeSnapshotId: entry.replay?.id,
+    recipeCoreRevision: releaseMap.coreRevision,
     recipeMapPath: `/evidence/${entry.version}/release-recipe-map.json`,
   };
   const release = entry.work?.fresh?.release ?? entry.releaseIds.map(id => publication.releases.find(row => row.id === id)).find(row => row.recipeInventory);
