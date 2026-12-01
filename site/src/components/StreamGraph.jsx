@@ -1,5 +1,5 @@
 import React from 'react';
-import {cleanTitle, linkedCapabilityIds, recipeProof, streamCapabilities} from '../value-stream-map.mjs';
+import {cleanTitle, linkedCapabilityIds, recipeProof, streamCapabilities, streamPassed} from '../value-stream-map.mjs';
 
 const center = (index, count) => (index + 0.5) / count * 100;
 
@@ -8,7 +8,7 @@ export default function StreamGraph({stream, corpus, selection, onSelect}) {
   const height = Math.max(320, stream.recipes.length * 168, caps.length * 168);
   const selectedRecipe = stream.recipes.find(recipe => recipe.id === selection.recipe);
   const active = new Set(selectedRecipe ? linkedCapabilityIds(selectedRecipe) : []);
-  const streamVerified = corpus.valueStreamVerification?.passed.some(row => row.id === stream.id);
+  const streamVerified = streamPassed(stream, corpus);
   return <div className="streamGraph" style={{'--map-height': `${height}px`}}>
     <svg className="streamEdges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {stream.recipes.map((recipe, index) => {

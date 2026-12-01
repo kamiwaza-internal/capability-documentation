@@ -1,10 +1,43 @@
 .mapMain { --map-line: #a8b8bc; max-width: 1440px; padding-top: 1.5rem; padding-bottom: 3rem; scroll-margin-top: var(--ifm-navbar-height); }
 .mapMain h1 { font-size: 1.75rem; }
-.mapFilters { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 30rem); gap: 1rem; margin-bottom: 1rem; }
+.mapFilters { max-width: 11rem; margin-bottom: 1rem; }
+.mapDiagram .mapFilters { max-width: 30rem; }
 .mapFilters label { display: flex; flex-direction: column; gap: .35rem; font-size: .78rem; font-weight: 600; }
 .mapMain select { border: 1px solid var(--ifm-color-emphasis-400); border-radius: 6px; padding: .6rem .75rem; background: var(--ifm-background-surface-color); color: var(--ifm-font-color-base); font: inherit; font-size: .9rem; width: 100%; min-width: 0; }
 .mapMain button { cursor: pointer; font: inherit; color: inherit; }
-.mapMain :is(button, select):focus-visible { outline: 3px solid var(--ifm-color-primary); outline-offset: 4px; }
+.mapMain :is(button, select, summary, input):focus-visible { outline: 3px solid var(--ifm-color-primary); outline-offset: 3px; }
+.verificationScope { margin: 0 0 .5rem; color: var(--ifm-color-emphasis-700); font-size: .85rem; }
+.verificationMeters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+.verificationMeter { padding: .75rem 1rem; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 8px; }
+.verificationMeter div { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; }
+.verificationMeter span { color: var(--ifm-color-emphasis-700); white-space: nowrap; }
+.verificationMeter progress { display: block; width: 100%; height: .5rem; margin-top: .65rem; accent-color: #278658; }
+.verificationListHeader { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.verificationListHeader h2 { margin: 0; font-size: 1.2rem; }
+.verificationListHeader input { padding: .45rem .65rem; border: 1px solid var(--ifm-color-emphasis-400); border-radius: 6px; background: var(--ifm-background-surface-color); color: inherit; font: inherit; }
+.verificationStreams { display: table; width: 100%; }
+.verificationStreams th, .verificationStreams td { text-align: left; overflow-wrap: anywhere; }
+.verificationStreamToggle { display: flex; gap: .55rem; align-items: baseline; padding: 0; background: none; border: 0; text-align: left; }
+.verificationStreamToggle small, .verificationCapabilities small { display: block; color: var(--ifm-color-emphasis-700); font-weight: 400; }
+.verificationRecipe > summary { display: list-item; position: relative; padding: .7rem 11rem .7rem 1rem; cursor: pointer; }
+.verificationOutcome { display: inline-block; border-radius: 100px; padding: .2rem .55rem; font-size: .72rem; font-weight: 600; background: var(--ifm-color-emphasis-200); }
+.verificationRecipe .verificationOutcome { position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); }
+.verificationOutcome--passed { background: #e2f3e8; color: #185c3b; }
+.verificationOutcome--scoped { background: #fff2cb; color: #68501a; }
+.verificationExpanded { padding: .2rem 1rem; }
+.verificationRecipe + .verificationRecipe { border-top: 1px solid var(--ifm-color-emphasis-200); }
+.verificationRecipeBody { padding: .15rem 1rem .75rem; }
+.verificationRecipeBody h4 { margin-bottom: .5rem; font-size: .9rem; }
+.verificationCapabilities { margin: 0 0 .85rem; padding-left: 1.2rem; }
+.verificationCapabilities li { margin-bottom: .5rem; overflow-wrap: anywhere; }
+.verificationCapabilities code { font-size: .75rem; }
+.mapDiagram { margin-bottom: 1.5rem; }
+.mapDiagram h2 { font-size: 1.2rem; }
+@media (max-width: 500px) {
+  .verificationStreams th, .verificationStreams td { padding: .45rem; }
+  .verificationRecipe > summary { padding-right: .75rem; }
+  .verificationRecipe .verificationOutcome { display: table; position: static; transform: none; margin-top: .35rem; }
+}
 .mapCanvas { padding: 1.25rem; background: var(--ifm-color-emphasis-100); border: 1px solid var(--ifm-color-emphasis-300); border-radius: 12px; }
 .mapColumnLabels { display: grid; grid-template-columns: 27% 27% 26%; justify-content: space-between; text-transform: uppercase; font-size: .63rem; letter-spacing: .12em; font-weight: 700; text-align: center; }
 .streamGraph { display: grid; grid-template-columns: 27% 27% 26%; justify-content: space-between; position: relative; height: var(--map-height); }

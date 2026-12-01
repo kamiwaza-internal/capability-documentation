@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadReleaseCorpora} from '../scripts/release-corpora.mjs';
-import {findStreams, mappingSummary, streamCapabilities, streamInventory} from '../src/value-stream-map.mjs';
+import {capabilityVerdict, findStreams, mappingSummary, releaseVerificationSummary, streamCapabilities, streamInventory} from '../src/value-stream-map.mjs';
 
 const corpus = loadReleaseCorpora()[0].catalog;
 
@@ -39,4 +39,26 @@ test('mapping counts retain unlinked and excluded definitions in the inventory',
   assert.equal(summary.linked + summary.unmapped, corpus.counts.capabilityDefinitions);
   assert.ok(summary.unmapped > 0);
   assert.ok(corpus.capabilities.some(cap => cap.disposition === 'excluded'));
+});
+
+test('release totals distinguish the published stream inventory from mapped recipes', () => {
+  const streams = [
+    {id: 'Operator:VS1', recipes: [{releaseVerification: {scope: 'Reviewed'}}, {scopedSdkProof: 'established'}]},
+    {id: 'Operator:VS2', recipes: [{}]},
+  ];
+  const published = {valueStreamVerification: {passed: [
+    {id: 'Operator:VS1'}, {id: 'Operator:VS99'},
+  ], counts: {parents: 46, passed: 2}}};
+  assert.deepEqual(releaseVerificationSummary(streams, published), {
+    streams: {passed: 2, total: 46}, recipes: {passed: 1, total: 3},
+  });
+  assert.deepEqual(releaseVerificationSummary([{id: 'Operator:VS1', recipes: [{scopedSdkProof: 'established'}]}], {}), {
+    streams: null, recipes: null,
+  });
+});
+
+test('a linked scoped replay failure retains its own label and verdict', () => {
+  const outcome = {label: 'Scoped release replay status', value: 'failed'};
+  assert.deepEqual(capabilityVerdict({details: [{label: 'Replay scope', value: 'list'}, outcome]}), outcome);
+  assert.equal(capabilityVerdict({details: [{label: 'Replay scope', value: 'list'}]}), null);
 });

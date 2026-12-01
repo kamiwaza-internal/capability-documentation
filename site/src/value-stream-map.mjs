@@ -25,6 +25,31 @@ export function defaultStream(streams) {
   return streams.find(stream => stream.id === 'Operator:VS1') ?? streams[0];
 }
 
+export function streamPassed(stream, corpus) {
+  return Boolean(corpus.valueStreamVerification?.passed.some(row => row.id === stream.id));
+}
+
+export function releaseVerificationSummary(streams, corpus) {
+  const recipes = streams.flatMap(stream => stream.recipes);
+  const passedRecipes = recipes.filter(recipe => recipe.releaseVerification).length;
+  const counts = corpus.valueStreamVerification?.counts;
+  return {
+    streams: counts ? {passed: counts.passed, total: counts.parents} : null,
+    recipes: corpus.valueStreamVerification || passedRecipes
+      ? {passed: passedRecipes, total: recipes.length} : null,
+  };
+}
+
+export function capabilityVerdict(capability) {
+  const labels = ['Release verification', 'Scoped release replay status', 'Release evidence',
+    'Current scoped evidence', 'Target qualification', 'Evidence status', 'Snapshot prerelease status', 'Prerelease baseline status'];
+  for (const label of labels) {
+    const verdict = capability?.details?.find(detail => detail.label === label);
+    if (verdict) return verdict;
+  }
+  return null;
+}
+
 export function findStreams(streams, query, persona, corpus) {
   const needle = query.trim().toLowerCase();
   const names = new Map(corpus.capabilities.map(cap => [cap.id, cap.title]));
