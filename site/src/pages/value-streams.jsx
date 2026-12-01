@@ -3,50 +3,71 @@ import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import StreamGraph from '../components/StreamGraph';
-import {defaultStream, streamInventory} from '../value-stream-map.mjs';
+import StreamVerifications, {VerificationSummary} from '../components/StreamVerifications';
+import {defaultStream, findStreams, streamInventory} from '../value-stream-map.mjs';
 import {fetchValueStreamSnapshot} from '../value-stream-snapshot.mjs';
 import '../css/value-streams.css';
 
-function StreamMap({releases}) {
-  const latestMapped = releases.find(release => release.recipes.length > 0);
-  const [selectedVersion, setVersion] = useState(null);
-  const version = selectedVersion ?? latestMapped?.release ?? releases[0]?.release ?? '';
+function MapDiagram({corpus, streams}) {
   const [streamId, setStreamId] = useState();
   const [selection, setSelection] = useState({});
-  const corpus = releases.find(row => row.release === version);
-  const streams = corpus ? streamInventory(corpus) : [];
   const stream = streams.find(row => row.id === streamId) ?? defaultStream(streams);
   const selected = stream?.recipes.some(recipe => recipe.id === selection.recipe)
     ? selection : {recipe: stream?.recipes[0]?.id, capability: null};
-
-  function chooseRelease(event) {
-    setVersion(event.target.value);
-    setStreamId(undefined);
-    setSelection({});
-  }
 
   function chooseStream(event) {
     setStreamId(event.target.value);
     setSelection({});
   }
 
-  return <>
+  return <section className="mapDiagram" aria-labelledby="map-diagram-title">
+    <h2 id="map-diagram-title">Mapping diagram</h2>
     <div className="mapFilters">
-      {releases.length > 0 && <label>Release
-        <select value={version} onChange={chooseRelease}>
-          {releases.map(row => <option key={row.release}>{row.release}</option>)}
-        </select>
-      </label>}
-      {stream && <label>Value stream
+      <label>Value stream
         <select value={stream.id} onChange={chooseStream}>
           {streams.map(row => <option value={row.id} key={row.id}>{row.persona} · {row.title}</option>)}
         </select>
-      </label>}
+      </label>
     </div>
-    {stream ? <div className="mapCanvas">
+    <div className="mapCanvas">
       <div className="mapColumnLabels"><span>Value stream</span><span>Recipes</span><span>Linked capabilities</span></div>
       <StreamGraph stream={stream} corpus={corpus} selection={selected} onSelect={setSelection}/>
-    </div> : <p role="status">{corpus ? `No map published for ${version}.` : 'No maps published yet.'}</p>}
+    </div>
+  </section>;
+}
+
+function ReleaseBreakdown({corpus, streams}) {
+  const [query, setQuery] = useState('');
+  const visible = findStreams(streams, query, 'all', corpus);
+  return <>
+    <VerificationSummary streams={streams} corpus={corpus}/>
+    <MapDiagram corpus={corpus} streams={streams}/>
+    <div className="verificationListHeader">
+      <h2>Value streams</h2>
+      <input type="search" aria-label="Find a value stream" placeholder="Find a value stream"
+        value={query} onChange={event => setQuery(event.target.value)}/>
+    </div>
+    {visible.length ? <StreamVerifications streams={visible} corpus={corpus}/>
+      : <p role="status">No matching value streams.</p>}
+  </>;
+}
+
+function StreamMap({releases}) {
+  const [selectedVersion, setVersion] = useState(null);
+  const latestMapped = releases.find(release => release.recipes.length > 0);
+  const version = selectedVersion ?? latestMapped?.release ?? releases[0]?.release ?? '';
+  const corpus = releases.find(row => row.release === version);
+  const streams = corpus ? streamInventory(corpus) : [];
+  return <>
+    <div className="mapFilters">
+      {releases.length > 0 && <label>Release
+        <select value={version} onChange={event => setVersion(event.target.value)}>
+          {releases.map(row => <option key={row.release}>{row.release}</option>)}
+        </select>
+      </label>}
+    </div>
+    {streams.length ? <ReleaseBreakdown key={version} corpus={corpus} streams={streams}/>
+      : <p role="status">{corpus ? `No map published for ${version}.` : 'No maps published yet.'}</p>}
   </>;
 }
 

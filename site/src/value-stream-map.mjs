@@ -25,6 +25,21 @@ export function defaultStream(streams) {
   return streams.find(stream => stream.id === 'Operator:VS1') ?? streams[0];
 }
 
+export function streamPassed(stream, corpus) {
+  return Boolean(corpus.valueStreamVerification?.passed.some(row => row.id === stream.id));
+}
+
+export function releaseVerificationSummary(streams, corpus) {
+  const recipes = streams.flatMap(stream => stream.recipes);
+  const passedRecipes = recipes.filter(recipe => recipe.releaseVerification).length;
+  return {
+    streams: corpus.valueStreamVerification
+      ? {passed: streams.filter(stream => streamPassed(stream, corpus)).length, total: streams.length} : null,
+    recipes: corpus.valueStreamVerification || passedRecipes
+      ? {passed: passedRecipes, total: recipes.length} : null,
+  };
+}
+
 export function findStreams(streams, query, persona, corpus) {
   const needle = query.trim().toLowerCase();
   const names = new Map(corpus.capabilities.map(cap => [cap.id, cap.title]));
