@@ -14,7 +14,7 @@ export function VerificationSummary({streams, corpus}) {
   const {publishedAt, recipeSnapshotId, snapshotPath} = corpus;
   return <section aria-label="Release verification summary">
     {recipeSnapshotId && <p className="verificationScope">
-      Evidence from <a href={snapshotPath ?? `/catalog/#${recipeSnapshotId}`}>snapshot {recipeSnapshotId}</a>
+      Evidence from <a href={snapshotPath ?? `/release-stamps/${recipeSnapshotId}/bundle.json`}>snapshot {recipeSnapshotId}</a>
       {publishedAt && <> · {snapshotPath ? 'Snapshot dated' : 'Publication review opened'}{' '}
         <time dateTime={publishedAt}>{publishedAt.slice(0, 10)}</time> UTC</>}
     </p>}

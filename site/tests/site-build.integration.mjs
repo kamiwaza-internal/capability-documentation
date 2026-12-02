@@ -343,9 +343,11 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(dashboard.includes(`aria-label="Value streams passed" aria-valuetext="${streamCount.passed} of ${streamCount.parents}"`));
   assert.ok(dashboard.includes(`shows ${crosswalk.streams.length} mapped value streams`));
   assert.ok(dashboard.includes(`aria-label="Recipes passed" aria-valuetext="${latest.recipeVerifications.length} of 24"`));
-  assert.ok(dashboard.includes(`Evidence from <a href="/catalog/#${latest.id}">snapshot ${latest.id}</a>`));
+  const snapshotPath = `release-stamps/${latest.id}/bundle.json`;
+  assert.ok(dashboard.includes(`Evidence from <a href="/${snapshotPath}">snapshot ${latest.id}</a>`));
   assert.ok(dashboard.includes(`Publication review opened <time datetime="${latest.publishedAt}">${latest.publishedAt.slice(0, 10)}</time> UTC`));
-  assert.ok(catalog.includes(`id="${latest.id}"`), 'the snapshot link has a matching catalog anchor');
+  const publishedSnapshot = JSON.parse(readFileSync(join(site, 'build', snapshotPath)));
+  assert.equal(publishedSnapshot.snapshot.id, latest.id);
   assert.ok(dashboard.includes('Linked capabilities') && dashboard.includes('aria-expanded="false"'));
   const diagramAt = dashboard.indexOf('id="map-diagram-title"');
   assert.ok(dashboard.indexOf('aria-label="Release verification summary"') < diagramAt);
