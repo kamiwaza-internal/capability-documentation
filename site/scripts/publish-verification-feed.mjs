@@ -1,13 +1,13 @@
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {publishedNightly, snapshotRelease} from '../src/value-stream-snapshot.mjs';
+import {comparePublishedTime, publishedNightly, snapshotRelease} from '../src/value-stream-snapshot.mjs';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const json = value => JSON.stringify(value, null, 2) + '\n';
 
 function update(file, value, timeField) {
-  if (existsSync(file) && Date.parse(read(file)[timeField]) > Date.parse(value[timeField])) return;
+  if (existsSync(file) && comparePublishedTime(read(file)[timeField], value[timeField]) >= 0) return;
   writeFileSync(file, json(value));
 }
 

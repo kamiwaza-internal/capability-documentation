@@ -747,16 +747,19 @@ require separate evidence. Private test selectors and receipts stay in the Kit.
 ## Live verification feed
 
 The site checks the published feed on load, every minute while visible, and
-when the tab becomes visible again. A feed update does not rebuild the site.
+when the tab becomes visible again. GitHub's feed cache can delay visibility
+between checks. A feed update does not rebuild the site.
 The `Publish verification feed` workflow updates `current.json` and retains dated
 snapshots in the `chore/verification-snapshots` branch. The latest accepted Kajiya
 nightly appears on the value-stream page as a separate pre-release result.
 
 The publishing job dispatches `publish-verification-feed` to this repository
-after approving the projection for public distribution. Its `client_payload`
+after approving the projection for public distribution. Set the repository
+variable `CAPABILITY_FEED_PUBLISHER` to the scoped publishing identity's
+GitHub login. The workflow requires an exact sender match. Its `client_payload`
 accepts `snapshot` (a `public-value-stream-snapshot.v1` object) or `nightly` (a
-`published-kajiya-nightly.v1` object with `completedAt` in UTC, `runUrl`,
-`coreRevision`, and `result` set to `passed`), or both. The branch is public.
+`published-kajiya-nightly.v1` object with `completedAt` in UTC and `result`
+set to `passed`), or both. The branch is public.
 Keep database credentials, internal run records, and raw evidence in their
 existing private stores.
 

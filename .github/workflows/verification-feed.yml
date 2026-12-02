@@ -11,6 +11,15 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify the publishing identity
+        env:
+          FEED_PUBLISHER: ${{ vars.CAPABILITY_FEED_PUBLISHER }}
+          DISPATCH_SENDER: ${{ github.event.sender.login }}
+        run: |
+          if [ -z "$FEED_PUBLISHER" ] || [ "$DISPATCH_SENDER" != "$FEED_PUBLISHER" ]; then
+            echo '::error::Dispatch sender is not the configured verification publisher'
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -30,7 +39,7 @@ jobs:
               status=$?
               if [ "$status" -ne 2 ]; then exit "$status"; fi
               git worktree add --detach "$output" HEAD
-              git -C "$output" switch --orphan "$branch"
+              git -C "$output" switch --orphan "verification-feed-$attempt"
             fi
             node site/scripts/publish-verification-feed.mjs "$GITHUB_EVENT_PATH" "$output"
             git -C "$output" add -- verification/value-streams

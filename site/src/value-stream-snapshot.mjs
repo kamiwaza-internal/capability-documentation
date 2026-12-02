@@ -14,6 +14,7 @@ export function snapshotRelease(snapshot) {
   instant(snapshot.publishedAt);
   const {recipeMap, capabilities, recipeVerifications, valueStreamVerification} = snapshot;
   const {release, coreRevision, snapshot: snapshotId} = recipeMap;
+  requireValue(snapshotId !== 'current', 'Reserved snapshot ID');
   shape(valueStreamVerification, ['counts', 'passed']);
   const counts = valueStreamVerification.counts;
   const states = ['passed', 'failed', 'incomplete', 'not_run', 'undefined'];
@@ -68,10 +69,15 @@ export function withBundledCapabilityDetails(snapshot, releases) {
   return {...snapshot, capabilities: snapshot.capabilities.map(cap => ({...cap, details: details.get(cap.id)}))};
 }
 
+export function comparePublishedTime(left, right) {
+  const utc = value => (value ?? '').replace(/(?:\.(\d{1,6}))?Z$/, (_, digits = '') => '.' + digits.padEnd(6, '0') + 'Z');
+  return utc(left).localeCompare(utc(right));
+}
+
 export function latestPublishedSnapshot(previous, incoming) {
   if (!previous) return incoming;
   const order = incoming.release.localeCompare(previous.release, 'en', {numeric: true});
-  if (order < 0 || (order === 0 && Date.parse(previous.publishedAt) > Date.parse(incoming.publishedAt))) return previous;
+  if (order < 0 || (order === 0 && comparePublishedTime(previous.publishedAt, incoming.publishedAt) > 0)) return previous;
   return incoming;
 }
 
@@ -81,29 +87,31 @@ export async function fetchValueStreamSnapshot(signal, request = fetch) {
   return snapshotRelease(await response.json());
 }
 
+export async function fetchFeedSnapshot(path, signal, request = fetch) {
+  const response = await request(snapshotFeed + path, {
+    signal, cache: 'no-cache', credentials: 'omit', redirect: 'error',
+  });
+  if (!response.ok) throw new Error('Published verification feed is unavailable');
+  return response.json();
+}
+
 export async function fetchPublishedSnapshot(signal, request = fetch) {
-  try {
-    const response = await request(snapshotFeed + currentSnapshotPath, {
-      signal, cache: 'no-cache', credentials: 'omit', redirect: 'error',
-    });
-    if (!response.ok) throw new Error('Published verification feed is unavailable');
-    const snapshot = snapshotRelease(await response.json());
+  const readFeed = async () => {
+    const snapshot = snapshotRelease(await fetchFeedSnapshot(currentSnapshotPath, signal, request));
     return {...snapshot, snapshotPath: snapshotFeed + snapshot.snapshotPath};
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    return fetchValueStreamSnapshot(signal, request);
-  }
+  };
+  const [feed, origin] = await Promise.allSettled([readFeed(), fetchValueStreamSnapshot(signal, request)]);
+  if (feed.status === 'fulfilled' && origin.status === 'fulfilled') return latestPublishedSnapshot(origin.value, feed.value);
+  if (feed.status === 'fulfilled') return feed.value;
+  if (origin.status === 'fulfilled') return origin.value;
+  throw feed.reason;
 }
 
 export function publishedNightly(data) {
-  shape(data, ['schema', 'completedAt', 'runUrl', 'coreRevision', 'result']);
+  shape(data, ['schema', 'completedAt', 'result']);
   requireValue(data.schema === 'published-kajiya-nightly.v1' && data.result === 'passed',
     'Unsupported published nightly result');
   instant(data.completedAt);
-  requireValue(typeof data.runUrl === 'string' &&
-    /^https:\/\/github\.com\/kamiwaza-internal\/kajiya\/actions\/runs\/[0-9]+(?:\/attempts\/[0-9]+)?$/.test(data.runUrl),
-    'Invalid Kajiya run link');
-  requireValue(typeof data.coreRevision === 'string' && /^[a-f0-9]{40}$/.test(data.coreRevision), 'Invalid nightly Core revision');
   return data;
 }
 

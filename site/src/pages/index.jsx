@@ -8,6 +8,7 @@ import releaseCorpora from '../../data/release-corpora.json';
 import {CHANGE_NOTE, changesSince, evidenceVersions, shortList, STATUS_KEY, replayOperations, replayStatusKey} from '../evidence.mjs';
 import {salesKitPath} from '../sales-kit.mjs';
 import usePublishedVerification from '../use-published-verification';
+import {latestPublishedSnapshot} from '../value-stream-snapshot.mjs';
 
 function ReleaseVerificationCounts({verification, recipes}) {
   if (!verification) return null;
@@ -53,7 +54,8 @@ export default function Home() {
           </div></li>}
           {versions.map(entry => {
             const replay = entry.corpus?.currentVerification ? null : entry.replay ?? currentReplays.get(entry.version);
-            const live = snapshot?.release === entry.version ? snapshot : null;
+            const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
+            const live = snapshot?.release === entry.version && latestPublishedSnapshot(bundled, snapshot) === snapshot ? snapshot : null;
             return <li key={entry.version} className="releaseRow">
             <div className="releaseText">
               <span className="releaseVersion">{entry.version}</span>

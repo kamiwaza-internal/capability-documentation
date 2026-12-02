@@ -1,5 +1,5 @@
 import {readFile, readdir} from 'node:fs/promises';
-import {currentSnapshotPath, snapshotRelease} from '../site/src/value-stream-snapshot.mjs';
+import {currentSnapshotPath, fetchFeedSnapshot, latestPublishedSnapshot, snapshotFeed, snapshotRelease} from '../site/src/value-stream-snapshot.mjs';
 
 export const site = 'https://capabilities.kamiwaza.dev';
 export const releasePattern = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
@@ -48,9 +48,26 @@ export async function liveSnapshot(release, request = fetch) {
     headers['CF-Access-Client-Id'] = clientId;
     headers['CF-Access-Client-Secret'] = secret;
   }
-  const response = await request(site + path, {headers, cache: 'no-cache', redirect: 'error', signal: AbortSignal.timeout(10000)});
-  if (!response.ok) throw new Error('The approved snapshot endpoint is unavailable');
-  return {data: await response.json()};
+  const validate = (data, origin) => {
+    const snapshot = snapshotRelease(data);
+    if (release && release !== snapshot.release) throw new Error('The snapshot belongs to a different release');
+    return {data, snapshot, snapshotUrl: origin + snapshot.snapshotPath};
+  };
+  const readOrigin = async () => {
+    const response = await request(site + path, {headers, cache: 'no-cache', redirect: 'error', signal: AbortSignal.timeout(10_000)});
+    if (!response.ok) throw new Error('The approved snapshot endpoint is unavailable');
+    return validate(await response.json(), site);
+  };
+  const [feed, origin] = await Promise.allSettled([
+    fetchFeedSnapshot(path, AbortSignal.timeout(10_000), request).then(data => validate(data, snapshotFeed)),
+    readOrigin(),
+  ]);
+  if (feed.status === 'fulfilled' && origin.status === 'fulfilled') {
+    return latestPublishedSnapshot(origin.value.snapshot, feed.value.snapshot) === feed.value.snapshot ? feed.value : origin.value;
+  }
+  if (feed.status === 'fulfilled') return feed.value;
+  if (origin.status === 'fulfilled') return origin.value;
+  throw origin.reason;
 }
 
 export async function lookup({release, valueStreamId}, load) {
