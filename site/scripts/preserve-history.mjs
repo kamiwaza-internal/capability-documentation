@@ -59,6 +59,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!/^[a-f0-9]{40}$/.test(base || '')) throw new Error('Missing immutable base SHA');
   const previous = JSON.parse(execFileSync('git', ['show', base + ':site/data/publication.json'], {encoding: 'utf8', maxBuffer: READ_LIMIT}));
   preserveHistory(previous, JSON.parse(readFileSync('data/publication.json', 'utf8')));
+  const alteredSnapshots = execFileSync('git', ['diff', '--name-only', '--diff-filter=DMRT', base,
+    '--', 'data/verification-snapshots/*/*.json'], {encoding: 'utf8'});
+  assert.equal(alteredSnapshots, '', 'Published verification snapshots cannot be changed or removed');
   const previousCorpora = JSON.parse(execFileSync('git', ['show', base + ':site/data/release-corpora.json'], {encoding: 'utf8', maxBuffer: READ_LIMIT}));
   preserveVerificationHistory('..', previousCorpora, JSON.parse(readFileSync('data/release-corpora.json', 'utf8')));
 }

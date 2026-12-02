@@ -47,6 +47,8 @@ jobs:
         run: node scripts/preserve-history.mjs
       - run: npm run test:integration
       - run: npm run build
+      - name: Stage approved verification JSON
+        run: node scripts/stage-verification-snapshots.mjs
       - name: Enforce every release download bundle
         run: npm run check:release-corpus
       - name: Stage approved public site only
@@ -95,4 +97,5 @@ jobs:
           mkdir -p build
           tar -xf "$RUNNER_TEMP/deployed-pages/artifact.tar" -C build
           npm run check:release-corpus
+          node scripts/stage-verification-snapshots.mjs --check
           node scripts/check-deployed-downloads.mjs
