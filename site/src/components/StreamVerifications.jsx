@@ -11,7 +11,13 @@ function PassBar({label, result}) {
 
 export function VerificationSummary({streams, corpus}) {
   const totals = releaseVerificationSummary(streams, corpus);
+  const {publishedAt, recipeSnapshotId, snapshotPath} = corpus;
   return <section aria-label="Release verification summary">
+    {recipeSnapshotId && <p className="verificationScope">
+      Evidence from <a href={snapshotPath ?? `/release-stamps/${recipeSnapshotId}/bundle.json`}>snapshot {recipeSnapshotId}</a>
+      {publishedAt && <> · {snapshotPath ? 'Snapshot dated' : 'Publication review opened'}{' '}
+        <time dateTime={publishedAt}>{publishedAt.slice(0, 10)}</time> UTC</>}
+    </p>}
     <p className="verificationScope">
       Value stream totals cover the published inventory. The map below shows {streams.length} mapped value streams.
       Recipe totals cover the mapped recipes.

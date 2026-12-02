@@ -33,6 +33,7 @@ function recipeInventory(entry, sources) {
     sourceStreamCount: releaseMap.sourceStreamCount,
     valueStreamVerification: entry.replay?.valueStreamVerification,
     recipeSnapshotId: entry.replay?.id,
+    publishedAt: entry.replay?.publishedAt,
     recipeCoreRevision: releaseMap.coreRevision,
     recipeMapPath: `/evidence/${entry.version}/release-recipe-map.json`,
   };
