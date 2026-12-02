@@ -5,7 +5,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import StreamGraph from '../components/StreamGraph';
 import StreamVerifications, {VerificationSummary} from '../components/StreamVerifications';
 import {defaultStream, findStreams, streamInventory} from '../value-stream-map.mjs';
-import {latestPublishedSnapshot, withBundledCapabilityDetails} from '../value-stream-snapshot.mjs';
+import {mergeVerificationReleases} from '../value-stream-snapshot.mjs';
 import usePublishedVerification from '../use-published-verification';
 import '../css/value-streams.css';
 
@@ -77,10 +77,7 @@ export default function ValueStreams() {
   const {siteConfig} = useDocusaurusContext();
   const bundled = siteConfig.customFields.dashboardReleases ?? [];
   const {snapshot, nightly} = usePublishedVerification(true);
-  const bundledMatch = bundled.find(row => row.release === snapshot?.release);
-  const releases = snapshot && latestPublishedSnapshot(bundledMatch, snapshot) === snapshot
-    ? [withBundledCapabilityDetails(snapshot, bundled), ...bundled.filter(row => row.release !== snapshot.release)]
-    : bundled;
+  const releases = mergeVerificationReleases(siteConfig.customFields.verificationSnapshots ?? [], snapshot, bundled);
   useBrokenLinks().collectAnchor('stream-map');
   return <Layout title="Value stream map">
     <main id="stream-map" className="container mapMain">

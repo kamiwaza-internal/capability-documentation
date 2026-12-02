@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {unsafePublicText} from './public-output-privacy.mjs';
 import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease} from '../src/value-stream-snapshot.mjs';
 
 const source = new URL('../data/verification-snapshots/', import.meta.url);
@@ -9,7 +11,18 @@ const idPattern = /^postgres-[a-f0-9]{24}$/;
 const read = location => readFileSync(location, 'utf8');
 
 function validated(raw) {
-  const snapshot = snapshotRelease(JSON.parse(raw));
+  const data = JSON.parse(raw);
+  const snapshot = snapshotRelease(data);
+  const prose = [
+    ...data.capabilities.map(row => row.title),
+    ...data.valueStreamVerification.passed.map(row => row.title),
+    ...data.recipeMap.streams.flatMap(stream => [stream.title, ...stream.recipes.map(recipe => recipe.title)]),
+    ...data.recipeVerifications.flatMap(row => [row.scope, ...row.limits]),
+  ];
+  for (const value of prose) {
+    const reason = unsafePublicText(value);
+    assert.ok(!reason, 'Private text in a public verification snapshot: ' + reason);
+  }
   assert.match(snapshot.release, versionPattern);
   assert.match(snapshot.recipeSnapshotId, idPattern);
   return snapshot;
@@ -40,42 +53,47 @@ function importSnapshot(path) {
   writeFileSync(pointer, id + '\n');
 }
 
-function stageSnapshots(check) {
-  const output = check
-    ? (file, raw) => assert.equal(read(file), raw, 'Deployed snapshot artifact differs from its approved source')
-    : writeFileSync;
-  let latest;
-  let latestRaw;
-  for (const release of readdirSync(source).sort()) {
+export function readVerificationSnapshots(root = source) {
+  if (!existsSync(root)) return [];
+  return readdirSync(root).sort().map(release => {
     assert.match(release, versionPattern);
-    const folder = new URL(release + '/', source);
-    const current = read(new URL('current.txt', folder)).trim();
-    assert.match(current, idPattern);
-    const target = new URL(release + '/', build);
-    if (!check) mkdirSync(target, {recursive: true});
-    let matched = false;
-    for (const filename of readdirSync(folder).filter(name => name !== 'current.txt')) {
+    const folder = new URL(release + '/', root);
+    const pointer = read(new URL('current.txt', folder)).trim();
+    assert.match(pointer, idPattern);
+    const entries = readdirSync(folder).filter(name => name !== 'current.txt').map(filename => {
       assert.match(filename, /^postgres-[a-f0-9]{24}\.json$/);
       const raw = read(new URL(filename, folder));
       const entry = validated(raw);
       assert.equal(entry.release, release, 'Snapshot is in the wrong release directory');
       assert.equal(entry.recipeSnapshotId + '.json', filename, 'Snapshot ID must match its filename');
-      output(new URL(filename, target), raw);
-      if (entry.recipeSnapshotId === current) {
-        matched = true;
-        output(new URL('current.json', target), raw);
-        if (latestPublishedSnapshot(latest, entry) === entry) {
-          latest = entry;
-          latestRaw = raw;
-        }
-      }
-    }
-    assert.ok(matched, 'Missing current snapshot for ' + release);
-  }
-  if (latest) output(new URL('current.json', build), latestRaw);
+      return {filename, raw, entry};
+    });
+    const current = entries.find(({entry}) => entry.recipeSnapshotId === pointer);
+    assert.ok(current, 'Missing current snapshot for ' + release);
+    assert.ok(entries.every(({entry}) => comparePublishedTime(current.entry.publishedAt, entry.publishedAt) >= 0),
+      'Current verification snapshot is older than a retained snapshot for ' + release);
+    return {release, current, entries};
+  });
 }
 
-const [mode, path, ...extra] = process.argv.slice(2);
-if (mode === '--import' && path && !extra.length) importSnapshot(path);
-else if (mode === undefined || (mode === '--check' && !path)) stageSnapshots(mode === '--check');
-else throw new Error('Usage: stage-verification-snapshots.mjs [--import approved.json | --check]');
+function stageSnapshots(check) {
+  const output = check
+    ? (file, raw) => assert.equal(read(file), raw, 'Deployed snapshot artifact differs from its approved source')
+    : writeFileSync;
+  let latest;
+  for (const {release, current, entries} of readVerificationSnapshots()) {
+    const target = new URL(release + '/', build);
+    if (!check) mkdirSync(target, {recursive: true});
+    for (const {filename, raw} of entries) output(new URL(filename, target), raw);
+    output(new URL('current.json', target), current.raw);
+    if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;
+  }
+  if (latest) output(new URL('current.json', build), latest.raw);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [mode, path, ...extra] = process.argv.slice(2);
+  if (mode === '--import' && path && !extra.length) importSnapshot(path);
+  else if (mode === undefined || (mode === '--check' && !path)) stageSnapshots(mode === '--check');
+  else throw new Error('Usage: stage-verification-snapshots.mjs [--import approved.json | --check]');
+}

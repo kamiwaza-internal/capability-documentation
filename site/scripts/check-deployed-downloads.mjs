@@ -40,7 +40,8 @@ if (accessRedirect && !clientId) {
 const snapshotPath = '/verification/value-streams/current.json';
 const snapshot = JSON.parse(readFileSync(new URL('../build' + snapshotPath, import.meta.url)));
 if (!accessRedirect || clientId) {
-  for (const path of [snapshotPath, '/verification/value-streams/' + snapshot.recipeMap.release + '/current.json']) {
+  const prefix = '/verification/value-streams/' + snapshot.recipeMap.release + '/';
+  for (const path of [snapshotPath, prefix + 'current.json', prefix + snapshot.recipeMap.snapshot + '.json']) {
     const deployed = await fetchDeployment(path);
     assert.ok(deployed.ok, `Deployed verification JSON returned HTTP ${deployed.status}`);
     assert.deepEqual(await deployed.json(), snapshot, 'Live verification JSON differs from the approved artifact');

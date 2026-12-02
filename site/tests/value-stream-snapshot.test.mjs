@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
-import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, nightlySnapshotPath, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
+import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, mergeVerificationReleases, nightlySnapshotPath, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
@@ -62,4 +66,51 @@ test('attaches bundled capability details only for the exact release snapshot an
   assert.equal(withBundledCapabilityDetails(live, [{...bundled, recipeSnapshotId: 'older'}]), live);
   assert.equal(withBundledCapabilityDetails(live, [{...bundled, recipeCoreRevision: '0'.repeat(40)}]), live);
   assert.equal(withBundledCapabilityDetails(live, [{...bundled, release: '1.4.0'}]), live);
+});
+
+test('keeps earlier staged releases visible after another release becomes current', () => {
+  const older = {release: '1.4.2', publishedAt: '2026-12-02T00:00:00Z'};
+  const next = {release: '1.4.3', publishedAt: '2026-12-03T00:00:00Z'};
+  const bundled = {release: '1.4.1'};
+  assert.deepEqual(mergeVerificationReleases([older], next, [bundled]), [next, older, bundled]);
+  assert.deepEqual(mergeVerificationReleases([older, next], null, [bundled]), [next, older, bundled]);
+});
+
+function verificationInput(t) {
+  const root = mkdtempSync(join(tmpdir(), 'pages-verification-'));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const snapshot = read('verification-snapshots/1.4.2/postgres-1dac4fd0b6d635714bab4176.json');
+  const folder = join(root, snapshot.recipeMap.release);
+  mkdirSync(folder);
+  function save(id, snapshot) {
+    snapshot.recipeMap.snapshot = id;
+    writeFileSync(join(folder, id + '.json'), JSON.stringify(snapshot));
+  }
+  return {
+    root: pathToFileURL(root + '/'),
+    snapshot,
+    save,
+    point: id => writeFileSync(join(folder, 'current.txt'), id + '\n'),
+  };
+}
+
+test('rejects a current pointer older than another approved snapshot in that release', t => {
+  const {root, snapshot, save, point} = verificationInput(t);
+  const older = 'postgres-' + '1'.repeat(24);
+  const newer = 'postgres-' + '2'.repeat(24);
+  save(older, snapshot);
+  save(newer, {...snapshot, publishedAt: new Date(Date.parse(snapshot.publishedAt) + 1000).toISOString()});
+  point(newer);
+  assert.equal(readVerificationSnapshots(root)[0].current.entry.recipeSnapshotId, newer);
+  point(older);
+  assert.throws(() => readVerificationSnapshots(root), /older than a retained snapshot/);
+});
+
+test('rejects internal links in prose before it reaches public Pages', t => {
+  const {root, snapshot, save, point} = verificationInput(t);
+  const id = 'postgres-' + '1'.repeat(24);
+  snapshot.recipeVerifications[0].scope = 'See https://github.com/kamiwaza-internal/example';
+  save(id, snapshot);
+  point(id);
+  assert.throws(() => readVerificationSnapshots(root), /Private text in a public verification snapshot/);
 });
