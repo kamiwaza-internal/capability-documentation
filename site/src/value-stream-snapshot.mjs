@@ -7,6 +7,8 @@ const base = '/verification/value-streams';
 export const currentSnapshotPath = base + '/current.json';
 export const nightlySnapshotPath = base + '/nightly.json';
 
+export const verificationKitPath = snapshotPath => snapshotPath.replace(/\.json$/, '.zip');
+
 export function snapshotRelease(snapshot) {
   shape(snapshot, ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification']);
   requireValue(snapshot.schema === 'public-value-stream-snapshot.v1', 'Unsupported value-stream snapshot');

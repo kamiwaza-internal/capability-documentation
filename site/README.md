@@ -755,8 +755,9 @@ visible and keeps the bundled release results available during an outage.
 Release verification uses the approved PostgreSQL snapshot. Import the
 public projection with `node site/scripts/stage-verification-snapshots.mjs --import <export.json>`
 and add it to the release PR. The Capability site workflow publishes global
-and per-release current copies and retains the immutable snapshot URLs. Keep
-private evidence in PostgreSQL. GitHub Pages artifacts are publicly readable.
+and per-release current copies and retains the immutable snapshot URLs. Each
+snapshot also has a verification ZIP with the same JSON, a summary and checksums.
+Keep private evidence in PostgreSQL. GitHub Pages artifacts are publicly readable.
 
 MCP reads the same HTTPS endpoint. The custom domain uses its existing Cloudflare
 Access policy. Nightly status is a separate feed.

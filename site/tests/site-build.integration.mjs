@@ -276,6 +276,13 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(map.includes('<option>1.4.1</option>'), 'the previous release remains selectable');
   assert.deepEqual(readFileSync(join(verificationRoot, release, 'current.json')), currentBytes);
   assert.deepEqual(readFileSync(join(verificationRoot, release, snapshotId + '.json')), currentBytes);
+  const verificationZip = zipMembers(readFileSync(join(verificationRoot, release, snapshotId + '.zip')));
+  assert.deepEqual([...verificationZip.keys()], ['README.md', 'verification.json', 'SHA256SUMS']);
+  assert.deepEqual(verificationZip.get('verification.json'), currentBytes);
+  assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
+  const zipLink = `href="/verification/value-streams/${release}/${snapshotId}.zip"`;
+  assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
+
   assert.ok(home.includes(`href="/value-streams/?release=${release}">${passed} of ${parents} value streams verified</a> · ${succeeded} recipes succeeded`));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
     .filter(row => row.version === '1.4.1').sort((a, b) => b.publicationRevision - a.publicationRevision)[0];

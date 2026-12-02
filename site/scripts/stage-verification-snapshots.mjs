@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {toZip} from './evidence-files.mjs';
 import {unsafePublicText} from './public-output-privacy.mjs';
-import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease} from '../src/value-stream-snapshot.mjs';
+import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease, verificationKitPath} from '../src/value-stream-snapshot.mjs';
 
 const source = new URL('../data/verification-snapshots/', import.meta.url);
 const defaultOut = new URL('../build/', import.meta.url);
@@ -76,16 +78,43 @@ export function readVerificationSnapshots(root = source) {
   });
 }
 
+function verificationKit({entry, raw}) {
+  const {release, publishedAt, recipeSnapshotId, recipeCoreRevision, valueStreamVerification, recipes} = entry;
+  const {passed, parents} = valueStreamVerification.counts;
+  const succeeded = recipes.filter(recipe => recipe.releaseVerification).length;
+  const files = [
+    {name: 'README.md', data: `# Kamiwaza ${release} verification kit
+
+${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.
+
+- Snapshot: \`${recipeSnapshotId}\`
+- Published: ${publishedAt}
+- Core revision: \`${recipeCoreRevision}\`
+
+Read verification.json for the mapped value streams, recipes, capability links, outcomes and scope.
+Use these results only for the recorded release and scope. Technical verification does not confer release approval.
+SHA256SUMS lists the checksum of each file in the kit.
+`},
+    {name: 'verification.json', data: raw},
+  ];
+  const checksums = files.map(({name, data}) => createHash('sha256').update(data).digest('hex') + '  ' + name);
+  return toZip([...files, {name: 'SHA256SUMS', data: checksums.join('\n') + '\n'}]);
+}
+
 export function stageVerificationSnapshots(out = defaultOut, check = false) {
   const build = new URL('verification/value-streams/', out);
   const output = check
-    ? (file, raw) => assert.equal(read(file), raw, 'Deployed snapshot artifact differs from its approved source')
+    ? (file, bytes) => assert.ok(readFileSync(file).equals(Buffer.from(bytes)),
+      'Deployed verification artifact differs from its approved source')
     : writeFileSync;
   let latest;
   for (const {release, current, entries} of readVerificationSnapshots()) {
     const target = new URL(release + '/', build);
     if (!check) mkdirSync(target, {recursive: true});
-    for (const {filename, raw} of entries) output(new URL(filename, target), raw);
+    for (const record of entries) {
+      output(new URL(record.filename, target), record.raw);
+      output(new URL(verificationKitPath(record.filename), target), verificationKit(record));
+    }
     output(new URL('current.json', target), current.raw);
     if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;
   }
