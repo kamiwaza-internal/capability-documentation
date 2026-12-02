@@ -743,3 +743,16 @@ ordered recipe steps, declared capability links, and scenario identifiers.
 Download the same map as JSON from the value-stream page or its release ZIP.
 Map entries describe verification scope. Recipe and value-stream pass results
 require separate evidence. Private test selectors and receipts stay in the Kit.
+
+## Live verification data
+
+The homepage and Value Streams page refresh the approved snapshot at
+`/verification/value-streams/current.json` from the same origin. The Value Streams
+page also reads `/verification/value-streams/nightly.json` for published nightly
+results, separately from release verification. The site checks these paths when
+visible and keeps the bundled release results available during an outage.
+
+The existing site sign-in covers both paths. The verification service reads the
+approved PostgreSQL projection using a dedicated read-only identity. MCP uses
+the same HTTPS endpoint and its existing Cloudflare Access service credentials.
+New approved data needs no site rebuild.

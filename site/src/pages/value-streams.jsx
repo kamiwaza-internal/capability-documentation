@@ -1,11 +1,12 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import StreamGraph from '../components/StreamGraph';
 import StreamVerifications, {VerificationSummary} from '../components/StreamVerifications';
 import {defaultStream, findStreams, streamInventory} from '../value-stream-map.mjs';
-import {fetchValueStreamSnapshot, withBundledCapabilityDetails} from '../value-stream-snapshot.mjs';
+import {latestPublishedSnapshot, withBundledCapabilityDetails} from '../value-stream-snapshot.mjs';
+import usePublishedVerification from '../use-published-verification';
 import '../css/value-streams.css';
 
 function MapDiagram({corpus, streams}) {
@@ -55,8 +56,9 @@ function ReleaseBreakdown({corpus, streams}) {
 function StreamMap({releases}) {
   const [selectedVersion, setVersion] = useState(null);
   const latestMapped = releases.find(release => release.recipes.length > 0);
-  const version = selectedVersion ?? latestMapped?.release ?? releases[0]?.release ?? '';
-  const corpus = releases.find(row => row.release === version);
+  const selected = releases.find(row => row.release === selectedVersion);
+  const corpus = selected ?? latestMapped ?? releases[0];
+  const version = corpus?.release ?? '';
   const streams = corpus ? streamInventory(corpus) : [];
   return <>
     <div className="mapFilters">
@@ -74,21 +76,17 @@ function StreamMap({releases}) {
 export default function ValueStreams() {
   const {siteConfig} = useDocusaurusContext();
   const bundled = siteConfig.customFields.dashboardReleases ?? [];
-  const [snapshot, setSnapshot] = useState(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchValueStreamSnapshot(controller.signal).then(result => {
-      if (!controller.signal.aborted) setSnapshot(result);
-    }).catch(() => {}); // The bundled map remains available if the endpoint fails.
-    return () => controller.abort();
-  }, []);
-  const releases = snapshot
+  const {snapshot, nightly} = usePublishedVerification(true);
+  const bundledMatch = bundled.find(row => row.release === snapshot?.release);
+  const releases = snapshot && latestPublishedSnapshot(bundledMatch, snapshot) === snapshot
     ? [withBundledCapabilityDetails(snapshot, bundled), ...bundled.filter(row => row.release !== snapshot.release)]
     : bundled;
   useBrokenLinks().collectAnchor('stream-map');
   return <Layout title="Value stream map">
     <main id="stream-map" className="container mapMain">
       <h1>Value stream map</h1>
+      {nightly && <p>Latest published Kajiya nightly passed ·{' '}
+        <time dateTime={nightly.completedAt}>{nightly.completedAt.slice(0, 10)}</time> · Pre-release</p>}
       <StreamMap releases={releases}/>
     </main>
   </Layout>;

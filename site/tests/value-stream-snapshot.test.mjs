@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {currentSnapshotPath, fetchValueStreamSnapshot, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
+import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, nightlySnapshotPath, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
+
+test('reads nightly status from the authenticated site origin', async () => {
+  const expected = {schema: 'published-kajiya-nightly.v1', completedAt: '2026-12-02T00:00:01Z', result: 'passed'};
+  const request = async (path, options) => {
+    assert.equal(path, nightlySnapshotPath);
+    assert.equal(options.redirect, 'error');
+    return {ok: true, json: async () => expected};
+  };
+  assert.deepEqual(await fetchPublishedNightly(undefined, request), expected);
+  await assert.rejects(fetchPublishedNightly(undefined, async () => ({ok: false})), /unavailable/);
+});
 function publishedSnapshot() {
   const recipeMap = read('release-recipe-map-1.4.1.json');
   const replays = read('publication.json').releaseStamps.filter(row => row.version === recipeMap.release);

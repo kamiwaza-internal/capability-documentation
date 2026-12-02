@@ -1,11 +1,11 @@
-// The private publisher serves this approved projection on the site's origin.
-// Immutable copies are served at /verification/value-streams/<release>/<snapshot-id>.json.
+// The feed serves approved projections and retains a dated copy of each snapshot.
 import {count, id, instant, list, requireValue, shape, text, unique} from '../scripts/local-stamps.mjs';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
 import {releaseMapRecipes, validateReleaseRecipeMap} from '../scripts/release-recipe-map.mjs';
 
 const base = '/verification/value-streams';
 export const currentSnapshotPath = base + '/current.json';
+export const nightlySnapshotPath = base + '/nightly.json';
 
 export function snapshotRelease(snapshot) {
   shape(snapshot, ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification']);
@@ -13,6 +13,7 @@ export function snapshotRelease(snapshot) {
   instant(snapshot.publishedAt);
   const {recipeMap, capabilities, recipeVerifications, valueStreamVerification} = snapshot;
   const {release, coreRevision, snapshot: snapshotId} = recipeMap;
+  requireValue(snapshotId !== 'current', 'Reserved snapshot ID');
   shape(valueStreamVerification, ['counts', 'passed']);
   const counts = valueStreamVerification.counts;
   const states = ['passed', 'failed', 'incomplete', 'not_run', 'undefined'];
@@ -67,8 +68,34 @@ export function withBundledCapabilityDetails(snapshot, releases) {
   return {...snapshot, capabilities: snapshot.capabilities.map(cap => ({...cap, details: details.get(cap.id)}))};
 }
 
+export function comparePublishedTime(left, right) {
+  const utc = value => (value ?? '').replace(/(?:\.(\d{1,6}))?Z$/, (_, digits = '') => '.' + digits.padEnd(6, '0') + 'Z');
+  return utc(left).localeCompare(utc(right));
+}
+
+export function latestPublishedSnapshot(previous, incoming) {
+  if (!previous) return incoming;
+  const order = incoming.release.localeCompare(previous.release, 'en', {numeric: true});
+  if (order < 0 || (order === 0 && comparePublishedTime(previous.publishedAt, incoming.publishedAt) > 0)) return previous;
+  return incoming;
+}
+
 export async function fetchValueStreamSnapshot(signal, request = fetch) {
   const response = await request(currentSnapshotPath, {signal, cache: 'no-cache', redirect: 'error'});
   if (!response.ok) throw new Error('The current value-stream snapshot is unavailable');
   return snapshotRelease(await response.json());
+}
+
+export function publishedNightly(data) {
+  shape(data, ['schema', 'completedAt', 'result']);
+  requireValue(data.schema === 'published-kajiya-nightly.v1' && data.result === 'passed',
+    'Unsupported published nightly result');
+  instant(data.completedAt);
+  return data;
+}
+
+export async function fetchPublishedNightly(signal, request = fetch) {
+  const response = await request(nightlySnapshotPath, {signal, cache: 'no-cache', redirect: 'error'});
+  if (!response.ok) throw new Error('Published nightly is unavailable');
+  return publishedNightly(await response.json());
 }
