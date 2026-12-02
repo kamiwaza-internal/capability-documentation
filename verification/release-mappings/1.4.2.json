@@ -124,21 +124,6 @@
       ]
     },
     {
-      "id": "Analyst:VS2-5",
-      "title": "VS2.5: No-code Self-service Data Connector Integration",
-      "recipes": []
-    },
-    {
-      "id": "Analyst:Workroom",
-      "title": "Workroom",
-      "recipes": []
-    },
-    {
-      "id": "Analyst:VS4",
-      "title": "VS4: Background Agent Tasks",
-      "recipes": []
-    },
-    {
       "id": "Analyst:VS5",
       "title": "VS5: Configure, Manage, and Govern Agents / A2A Across the Kamiwaza Mesh",
       "recipes": [
@@ -323,16 +308,6 @@
       ]
     },
     {
-      "id": "Analyst:VS7",
-      "title": "VS7: Manage Ontologies",
-      "recipes": []
-    },
-    {
-      "id": "SysAdmin:Provision-and-Configure-Platform",
-      "title": "Provision and Configure Platform",
-      "recipes": []
-    },
-    {
       "id": "SysAdmin:Manage-Users-and-Access-Control",
       "title": "Manage Users and Access Control",
       "recipes": [
@@ -412,11 +387,6 @@
       ]
     },
     {
-      "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents",
-      "title": "Monitor Health and Respond to Incidents",
-      "recipes": []
-    },
-    {
       "id": "SysAdmin:Support-Audit-and-Compliance",
       "title": "Support Audit and Compliance",
       "recipes": [
@@ -445,31 +415,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "SysAdmin:Assist-Operator-with-Remote-Source-Performance",
-      "title": "Assist Operator with Remote Source Performance",
-      "recipes": []
-    },
-    {
-      "id": "SysAdmin:Track-Usage-by-Users",
-      "title": "Track Usage by Users",
-      "recipes": []
-    },
-    {
-      "id": "SysAdmin:System-High-and-Banner-Configuration",
-      "title": "System High and Banner Configuration",
-      "recipes": []
-    },
-    {
-      "id": "SysAdmin:VS9",
-      "title": "VS9: Provision, Operate, and Govern Agent/A2A Mesh Infrastructure",
-      "recipes": []
-    },
-    {
-      "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions",
-      "title": "SysAdmin Assistant for Operational Questions",
-      "recipes": []
     },
     {
       "id": "Operator:VS1",
@@ -718,131 +663,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "Operator:VS5",
-      "title": "VS5: Preconfigured Application Profiles",
-      "recipes": []
-    },
-    {
-      "id": "Operator:VS6",
-      "title": "VS6: Configure Agent Management and A2A Policies",
-      "recipes": []
-    },
-    {
-      "id": "Operator:VS7",
-      "title": "VS7: Create and Manage Workrooms",
-      "recipes": []
-    },
-    {
-      "id": "Operator:Configure-Data-Connectors-Service-Accounts",
-      "title": "Configure Data Connectors – Service Accounts",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1141",
-      "title": "Licensed Container Distribution",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1112:federation-trust-lifecycle",
-      "title": "Establish and govern cross-cluster federation",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1112:federated-user-access",
-      "title": "Request, receive and revoke personal federated access",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1244:installation-recovery",
-      "title": "Recover a complete installation",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1210:budget-governance",
-      "title": "Allocate and govern AI usage budgets",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-EXT-849:extension-development",
-      "title": "Build, iterate and publish an extension",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1043:notebook-analysis",
-      "title": "Analyze data in an AI-assisted notebook",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1044:dataset-onboarding",
-      "title": "Understand a newly connected dataset",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-EXT-199:spreadsheet-application",
-      "title": "Turn spreadsheet data into an editable application",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-EXT-229:document-quiz",
-      "title": "Study documents through generated quizzes",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-EXT-13:ticket-triage",
-      "title": "Categorize and route support tickets",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1010:customer-support",
-      "title": "Submit and track a customer support issue",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1031:team-brief",
-      "title": "Generate, revise and publish a team brief",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1031:team-qa",
-      "title": "Answer team questions with evidence",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1031:team-actions",
-      "title": "Extract meeting action items",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1031:team-checkin",
-      "title": "Collect and confirm project lead updates",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-941:demo-intake",
-      "title": "Request and approve an engineering demo",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-1278:design-review",
-      "title": "Review and approve a delivery contract",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-ENG-769:skill-library",
-      "title": "Publish, share and use reusable skills",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-OUT-960:transaction-evidence",
-      "title": "Review and reconcile transaction evidence",
-      "recipes": []
-    },
-    {
-      "id": "Linear:P-OUT-155:cash-forecast",
-      "title": "Prepare and publish a collaborative cash forecast",
-      "recipes": []
     }
   ]
 }
