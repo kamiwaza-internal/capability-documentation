@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {unsafePublicText} from './public-output-privacy.mjs';
 import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease} from '../src/value-stream-snapshot.mjs';
 
 const source = new URL('../data/verification-snapshots/', import.meta.url);
-const build = new URL('../build/verification/value-streams/', import.meta.url);
+const defaultOut = new URL('../build/', import.meta.url);
 const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 const idPattern = /^postgres-[a-f0-9]{24}$/;
 const read = location => readFileSync(location, 'utf8');
@@ -76,7 +76,8 @@ export function readVerificationSnapshots(root = source) {
   });
 }
 
-function stageSnapshots(check) {
+export function stageVerificationSnapshots(out = defaultOut, check = false) {
+  const build = new URL('verification/value-streams/', out);
   const output = check
     ? (file, raw) => assert.equal(read(file), raw, 'Deployed snapshot artifact differs from its approved source')
     : writeFileSync;
@@ -91,9 +92,9 @@ function stageSnapshots(check) {
   if (latest) output(new URL('current.json', build), latest.raw);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const [mode, path, ...extra] = process.argv.slice(2);
   if (mode === '--import' && path && !extra.length) importSnapshot(path);
-  else if (mode === undefined || (mode === '--check' && !path)) stageSnapshots(mode === '--check');
+  else if (mode === undefined || (mode === '--check' && !path)) stageVerificationSnapshots(defaultOut, mode === '--check');
   else throw new Error('Usage: stage-verification-snapshots.mjs [--import approved.json | --check]');
 }

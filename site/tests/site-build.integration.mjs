@@ -90,7 +90,8 @@ test('BUILD-1 real static build renders public claims safely and excludes siblin
   const root = mkdtempSync(join(tmpdir(), 'capability-site-integration-'));
   const site = join(root, 'site');
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/current-verification', ...['1.3.4-2026-10-21', '1.3.4-2026-10-21-retirement', '1.3.4-2026-10-22', '1.3.4-2026-10-22-oauth', '1.3.4-2026-10-22-markings'].map(name => `static/verification-results/${name}`), 'docusaurus.config.js', 'package.json', 'package-lock.json']) {
-    cpSync(join(source, path), join(site, path), {recursive: true});
+    cpSync(join(source, path), join(site, path), {recursive: true,
+      filter: file => file !== join(source, 'data/verification-snapshots')});
   }
   // Unreviewed static files must stay private even when the reviewed icon is published.
   mkdirSync(join(site, 'static/examples'), {recursive: true});
@@ -169,7 +170,8 @@ test('BUILD-2 pre-release evidence renders separate date axes, gaps and no relea
   const root = mkdtempSync(join(tmpdir(), 'capability-site-prerelease-'));
   const site = join(root, 'site');
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/current-verification', ...['1.3.4-2026-10-21', '1.3.4-2026-10-21-retirement', '1.3.4-2026-10-22', '1.3.4-2026-10-22-oauth', '1.3.4-2026-10-22-markings'].map(name => `static/verification-results/${name}`), 'docusaurus.config.js', 'package.json', 'package-lock.json']) {
-    cpSync(join(source, path), join(site, path), {recursive: true});
+    cpSync(join(source, path), join(site, path), {recursive: true,
+      filter: file => file !== join(source, 'data/verification-snapshots')});
   }
   const install = spawnSync('npm', ['ci', '--offline', '--ignore-scripts', '--no-audit'],
     {cwd: site, encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1024 * 1024});
@@ -264,13 +266,20 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.doesNotMatch(home, /class="homeFlow"|Published mapping for 1\.4\.1/);
   assert.doesNotMatch(home, /id="verification"/);
   assert.ok(map.includes('id="stream-map"'), 'the Value Streams tab keeps the interactive graph');
-  assert.ok(map.includes('<option selected="">1.4.1</option>'));
+  assert.ok(map.includes('<option selected="">1.4.2</option>'));
+  assert.ok(map.includes('<option>1.4.1</option>'), 'the previous release remains selectable');
+  const verificationRoot = join(site, 'build/verification/value-streams');
+  const snapshotBytesPublished = readFileSync(join(verificationRoot, '1.4.2/current.json'));
+  const snapshot = JSON.parse(snapshotBytesPublished);
+  assert.deepEqual(readFileSync(join(verificationRoot, 'current.json')), snapshotBytesPublished);
+  assert.deepEqual(readFileSync(join(verificationRoot, '1.4.2', snapshot.recipeMap.snapshot + '.json')), snapshotBytesPublished);
+  assert.match(home, /href="\/value-streams\/\?release=1\.4\.2">4 of 46 value streams verified<\/a> · 7 recipes succeeded/);
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
     .filter(row => row.version === '1.4.1').sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
   const streamCount = latest.valueStreamVerification.counts;
   const streamHeadline = `${streamCount.passed} of ${streamCount.parents}`;
   const recipeHeadline = `${latest.recipeVerifications.length} recipes succeeded`;
-  assert.ok(home.includes(`href="/value-streams/">${streamHeadline} value streams verified</a> · ${recipeHeadline}`));
+  assert.ok(home.includes(`href="/value-streams/?release=1.4.1">${streamHeadline} value streams verified</a> · ${recipeHeadline}`));
   assert.ok(map.includes('class="streamGraph"'), 'the page renders the interactive diagram');
   assert.match(map, /class="mapFilters"><label>Release<select.*<label>Value stream<select/);
   assert.doesNotMatch(map, /id="(?:stream-results|recipes-succeeded|capability-inventory|roadmap-verification-pending)"/);
@@ -336,15 +345,13 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(archive.get('AGENTS.md').toString().includes('Do not generate a vendor response'));
   assert.ok(archive.get('AGENTS.md').toString().includes('Do not add a bid/no-bid verdict, unsolicited outreach'));
   const dashboard = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
-  for (const entry of index.versions) assert.ok(dashboard.includes(`<option${entry.version === '1.4.1' ? ' selected=""' : ''}>${entry.version}</option>`), `dashboard lists ${entry.version}`);
-  assert.ok(dashboard.includes(`aria-label="Value streams passed" aria-valuetext="${streamCount.passed} of ${streamCount.parents}"`));
-  assert.ok(dashboard.includes(`shows ${crosswalk.streams.length} mapped value streams`));
-  assert.ok(dashboard.includes(`aria-label="Recipes passed" aria-valuetext="${latest.recipeVerifications.length} of 24"`));
-  const snapshotPath = `release-stamps/${latest.id}/bundle.json`;
-  assert.ok(dashboard.includes(`Evidence from <a href="/${snapshotPath}">snapshot ${latest.id}</a>`));
-  assert.ok(dashboard.includes(`Publication review opened <time datetime="${latest.publishedAt}">${latest.publishedAt.slice(0, 10)}</time> UTC`));
-  const publishedSnapshot = JSON.parse(readFileSync(join(site, 'build', snapshotPath)));
-  assert.equal(publishedSnapshot.snapshot.id, latest.id);
+  for (const entry of index.versions) assert.ok(dashboard.includes(`<option>${entry.version}</option>`), `dashboard lists ${entry.version}`);
+  assert.ok(dashboard.includes('aria-label="Value streams passed" aria-valuetext="4 of 46"'));
+  assert.ok(dashboard.includes(`shows ${snapshot.recipeMap.streams.length} mapped value streams`));
+  assert.ok(dashboard.includes('aria-label="Recipes passed" aria-valuetext="7 of 24"'));
+  const publishedPath = `/verification/value-streams/1.4.2/${snapshot.recipeMap.snapshot}.json`;
+  assert.ok(dashboard.includes(`Evidence from <a href="${publishedPath}">snapshot ${snapshot.recipeMap.snapshot}</a>`));
+  assert.ok(dashboard.includes(`Snapshot dated <time datetime="${snapshot.publishedAt}">${snapshot.publishedAt.slice(0, 10)}</time> UTC`));
   assert.ok(dashboard.includes('Linked capabilities') && dashboard.includes('aria-expanded="false"'));
   const diagramAt = dashboard.indexOf('id="map-diagram-title"');
   assert.ok(dashboard.indexOf('aria-label="Release verification summary"') < diagramAt);
@@ -361,7 +368,8 @@ test('BUILD-4 native automatic intake renders every evidence axis and keeps hist
   const root = mkdtempSync(join(tmpdir(), 'capability-native-publication-'));
   const site = join(root, 'site');
   for (const path of ['src','scripts','data','static','docusaurus.config.js','package.json','package-lock.json'])
-    cpSync(join(source,path),join(site,path),{recursive:true});
+    cpSync(join(source, path), join(site, path), {recursive: true,
+      filter: file => file !== join(source, 'data/verification-snapshots')});
   cpSync(join(source,'../corpus'),join(root,'corpus'),{recursive:true});
   const read = name => JSON.parse(readFileSync(join(site,'data',name)));
   const original = historicalPublication();

@@ -1,7 +1,9 @@
 import React, {useState} from 'react';
 import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import {useLocation} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import StreamGraph from '../components/StreamGraph';
 import StreamVerifications, {VerificationSummary} from '../components/StreamVerifications';
 import {defaultStream, findStreams, streamInventory} from '../value-stream-map.mjs';
@@ -53,8 +55,8 @@ function ReleaseBreakdown({corpus, streams}) {
   </>;
 }
 
-function StreamMap({releases}) {
-  const [selectedVersion, setVersion] = useState(null);
+function StreamMap({releases, requestedVersion}) {
+  const [selectedVersion, setVersion] = useState(requestedVersion);
   const latestMapped = releases.find(release => release.recipes.length > 0);
   const selected = releases.find(row => row.release === selectedVersion);
   const corpus = selected ?? latestMapped ?? releases[0];
@@ -77,6 +79,8 @@ export default function ValueStreams() {
   const {siteConfig} = useDocusaurusContext();
   const bundled = siteConfig.customFields.dashboardReleases ?? [];
   const {snapshot, nightly} = usePublishedVerification(true);
+  const {search} = useLocation();
+  const requestedVersion = useIsBrowser() ? new URLSearchParams(search).get('release') : null;
   const releases = mergeVerificationReleases(siteConfig.customFields.verificationSnapshots ?? [], snapshot, bundled);
   useBrokenLinks().collectAnchor('stream-map');
   return <Layout title="Value stream map">
@@ -84,7 +88,7 @@ export default function ValueStreams() {
       <h1>Value stream map</h1>
       {nightly && <p>Latest published Kajiya nightly passed ·{' '}
         <time dateTime={nightly.completedAt}>{nightly.completedAt.slice(0, 10)}</time> · Pre-release</p>}
-      <StreamMap releases={releases}/>
+      <StreamMap key={requestedVersion} releases={releases} requestedVersion={requestedVersion}/>
     </main>
   </Layout>;
 }

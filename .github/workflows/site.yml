@@ -47,8 +47,8 @@ jobs:
         run: node scripts/preserve-history.mjs
       - run: npm run test:integration
       - run: npm run build
-      - name: Stage approved verification JSON
-        run: node scripts/stage-verification-snapshots.mjs
+      - name: Verify staged release verification JSON
+        run: node scripts/stage-verification-snapshots.mjs --check
       - name: Enforce every release download bundle
         run: npm run check:release-corpus
       - name: Stage approved public site only

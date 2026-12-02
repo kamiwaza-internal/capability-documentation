@@ -1,7 +1,8 @@
 import {createHash} from 'node:crypto';
 import {appendFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {stageVerificationSnapshots} from './stage-verification-snapshots.mjs';
 import {publishCurrentVerification, publishVerificationHistory} from './current-verification.mjs';
 import {TESTED_BUNDLE_SCHEMA, validatePublication} from './publication.mjs';
 import {validateLocalStamps} from './local-stamps.mjs';
@@ -251,6 +252,7 @@ export default function bundlePlugin() {
     const releaseMap = JSON.parse(readFileSync(new URL('../data/release-recipe-map-1.4.1.json', import.meta.url), 'utf8'));
     emitEvidence(data, releaseStamps, outDir, descriptions?.descriptions, guidance, streams, corpora, loadVerificationReports(), releaseWork, releaseMap);
     if (data.schema !== 9 && releaseWork.some(work => work.fresh?.release.recipeInventory)) appendFileSync(join(outDir, 'llms.txt'), '\nNative cycle schema 9 may appear in target-work downloads as native-cycle-projection.json. Preserve original observation builds, unknown source bindings, carry assumptions and recipe definition hashes. Native carry is not fresh execution or release verification.\n');
+    stageVerificationSnapshots(pathToFileURL(outDir + '/'));
     // New report submissions contain only PDF + MD. Historical URLs remain available.
     const versions = new Set(evidenceVersions(data, releaseStamps, corpora, [], releaseWork).map(entry => entry.version));
     for (const report of loadVerificationReports()) {
