@@ -92,7 +92,8 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
   if (latest) output(new URL('current.json', build), latest.raw);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+const entrypoint = process.argv[1];
+if (entrypoint && existsSync(entrypoint) && import.meta.url === pathToFileURL(realpathSync(entrypoint)).href) {
   const [mode, path, ...extra] = process.argv.slice(2);
   if (mode === '--import' && path && !extra.length) importSnapshot(path);
   else if (mode === undefined || (mode === '--check' && !path)) stageVerificationSnapshots(defaultOut, mode === '--check');
