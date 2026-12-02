@@ -4,7 +4,6 @@ import {fileURLToPath} from 'node:url';
 import {Client} from '@modelcontextprotocol/client';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 import {bundledSnapshot, liveSnapshot, lookup, site} from './snapshots.mjs';
-import {snapshotFeed} from '../site/src/value-stream-snapshot.mjs';
 
 test('a real MCP client discovers the tool and reads the published 1.4.1 map', async () => {
   const client = new Client({name: 'capabilities-test', version: '1.0.0'});
@@ -46,7 +45,6 @@ test('live lookup revalidates the site pointer on every call and rejects the wro
   const fixture = await bundledSnapshot('1.4.1');
   let calls = 0;
   const load = release => liveSnapshot(release, async (url, options) => {
-    if (url.startsWith(snapshotFeed)) return {ok: false};
     assert.equal(url, site + '/verification/value-streams/1.4.1/current.json');
     assert.equal(options.redirect, 'error');
     assert.equal(options.cache, 'no-cache');
@@ -58,20 +56,4 @@ test('live lookup revalidates the site pointer on every call and rejects the wro
   const second = await lookup(requested, load);
   assert.notEqual(first.publishedAt, second.publishedAt);
   await assert.rejects(lookup({release: '1.4.2'}, async () => fixture), /different release/);
-});
-
-test('live MCP lookup returns the newest feed projection without sending site credentials', async () => {
-  const {data} = await bundledSnapshot('1.4.1');
-  const load = release => liveSnapshot(release, async (url, options) => {
-    const fromFeed = url === snapshotFeed + '/verification/value-streams/1.4.1/current.json';
-    if (fromFeed) {
-      assert.equal(options.credentials, 'omit');
-      assert.equal(options.headers, undefined);
-    }
-    const publishedAt = fromFeed ? '2026-12-02T00:00:00.100002Z' : '2026-12-02T00:00:00.100001Z';
-    return {ok: true, json: async () => ({...data, publishedAt})};
-  }, (_, record) => record);
-  const latest = await lookup({release: '1.4.1'}, load);
-  assert.equal(latest.publishedAt, '2026-12-02T00:00:00.100002Z');
-  assert.equal(latest.sources.snapshot, snapshotFeed + '/verification/value-streams/1.4.1/' + data.recipeMap.snapshot + '.json');
 });

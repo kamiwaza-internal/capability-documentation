@@ -744,36 +744,15 @@ Download the same map as JSON from the value-stream page or its release ZIP.
 Map entries describe verification scope. Recipe and value-stream pass results
 require separate evidence. Private test selectors and receipts stay in the Kit.
 
-## Live verification feed
+## Live verification data
 
-The site checks the published feed on load, every minute while visible, and
-when the tab becomes visible again. GitHub's feed cache can delay visibility
-between checks. A feed update does not rebuild the site.
-The `Publish verification feed` workflow updates `current.json` and retains dated
-snapshots in the `chore/verification-snapshots` branch. The latest accepted Kajiya
-nightly appears on the value-stream page as a separate pre-release result.
+The homepage and Value Streams page refresh the approved snapshot at
+`/verification/value-streams/current.json` from the same origin. The Value Streams
+page also reads `/verification/value-streams/nightly.json` for published nightly
+results, separately from release verification. The site checks these paths when
+visible and keeps the bundled release results available during an outage.
 
-Only the approved GitHub App can create or update the feed branch. Install
-the app on this repository with Contents write permission and add it as the
-sole bypass actor for the feed creation and update rules. Separate rules block
-deletion and force pushes for every identity. Set `VERIFICATION_FEED_APP_ID`
-and `VERIFICATION_FEED_APP_PRIVATE_KEY` in the `verification-feed` environment,
-which is accessible from `main` only. The publisher also signs each record and
-its path using that environment's `VERIFICATION_FEED_SIGNING_KEY`. The site and
-MCP verify results against the checked-in public key before showing them.
-
-The publishing job dispatches `publish-verification-feed` to this repository
-after approving the projection for public distribution. Set the repository
-variable `CAPABILITY_FEED_PUBLISHER` to the scoped publishing identity's
-GitHub login. The workflow requires an exact sender match. Its `client_payload`
-accepts `snapshot` (a `public-value-stream-snapshot.v1` object) or `nightly` (a
-`published-kajiya-nightly.v1` object with `completedAt` in UTC and `result`
-set to `passed`), or both. The branch is public.
-Keep database credentials, internal run records, and raw evidence in their
-existing private stores.
-
-```sh
-jq -n --slurpfile snapshot "$APPROVED_SNAPSHOT" \
-  '{event_type:"publish-verification-feed",client_payload:{snapshot:$snapshot[0]}}' \
-  | gh api --method POST repos/kamiwaza-internal/capability-documentation/dispatches --input -
-```
+The existing site sign-in covers both paths. The verification service reads the
+approved PostgreSQL projection using a dedicated read-only identity. MCP uses
+the same HTTPS endpoint and its existing Cloudflare Access service credentials.
+New approved data needs no site rebuild.

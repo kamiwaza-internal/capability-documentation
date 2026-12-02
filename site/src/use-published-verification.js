@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {comparePublishedTime, fetchPublishedNightly, fetchPublishedSnapshot, latestPublishedSnapshot} from './value-stream-snapshot.mjs';
+import {comparePublishedTime, fetchPublishedNightly, fetchValueStreamSnapshot, latestPublishedSnapshot} from './value-stream-snapshot.mjs';
 
 export default function usePublishedVerification(includeNightly = false) {
   const [snapshot, setSnapshot] = useState(null);
@@ -14,7 +14,7 @@ export default function usePublishedVerification(includeNightly = false) {
       const deadline = window.setTimeout(() => request.abort(), 15_000);
       try {
         const {signal} = request;
-        const fetches = [fetchPublishedSnapshot(signal).then(result => {
+        const fetches = [fetchValueStreamSnapshot(signal).then(result => {
           if (!controller.signal.aborted) setSnapshot(previous => latestPublishedSnapshot(previous, result));
         })];
         if (includeNightly) fetches.push(fetchPublishedNightly(signal).then(result => {
