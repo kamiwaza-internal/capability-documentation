@@ -1,5 +1,5 @@
 {
-  "schema": "private-release-recipe-map.v1",
+  "schema": "release-recipe-definition.v1",
   "release": "1.4.2",
   "coreRevision": "79d571512972f25ce1bae9a028367d891cbf8cba",
   "predecessor": {
@@ -34,8 +34,7 @@
               ],
               "scenarios": [
                 "project-invitation-acceptance-grants-collaborator-membership"
-              ],
-              "tests": []
+              ]
             }
           ]
         }
@@ -65,17 +64,6 @@
               ],
               "scenarios": [
                 "core-mediated-synthetic-png-ocr-wav-transcription-and-mp4-frame-audio-extraction-unique-source-vector-search-and-owned-cleanup-excludes-ui-arbitrary-media-quality-and-physical-storage-erasure"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_core_multimedia_live.py",
-                  "selector": "tests/integration/test_core_multimedia_live.py::test_image_audio_video_ingestion_search_and_cleanup",
-                  "scenarios": [
-                    "core-mediated-synthetic-png-ocr-wav-transcription-and-mp4-frame-audio-extraction-unique-source-vector-search-and-owned-cleanup-excludes-ui-arbitrary-media-quality-and-physical-storage-erasure"
-                  ]
-                }
               ]
             }
           ]
@@ -100,8 +88,7 @@
               ],
               "scenarios": [
                 "UI-CONNECTOR-USER-OAUTH-01"
-              ],
-              "tests": []
+              ]
             }
           ]
         },
@@ -130,26 +117,6 @@
               "scenarios": [
                 "scoped-arrow-flight-retrieval-of-an-ingested-s3-dataset",
                 "scoped-inline-retrieval-of-an-ingested-s3-dataset"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_catalog_ingest_retrieval.py",
-                  "selector": "tests/integration/test_catalog_ingest_retrieval.py::test_s3_ingest_and_retrieve_inline",
-                  "scenarios": [
-                    "scoped-inline-retrieval-of-an-ingested-s3-dataset"
-                  ]
-                },
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_catalog_ingest_retrieval.py",
-                  "selector": "tests/integration/test_catalog_ingest_retrieval.py::test_s3_ingest_and_retrieve_grpc",
-                  "scenarios": [
-                    "scoped-arrow-flight-retrieval-of-an-ingested-s3-dataset"
-                  ]
-                }
               ]
             }
           ]
@@ -195,17 +162,6 @@
               ],
               "scenarios": [
                 "canonical-conversation-streams-a-replayed-marked-reply"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_kaizen_agent_contract_live.py",
-                  "selector": "tests/integration/test_kaizen_agent_contract_live.py::test_canonical_conversation_streams_replayed_reply",
-                  "scenarios": [
-                    "canonical-conversation-streams-a-replayed-marked-reply"
-                  ]
-                }
               ]
             }
           ]
@@ -230,8 +186,7 @@
               ],
               "scenarios": [
                 "member-replays-exact-reply-from-assistant-cursor"
-              ],
-              "tests": []
+              ]
             }
           ]
         },
@@ -259,8 +214,7 @@
               ],
               "scenarios": [
                 "kaizen-native-package-authoring-141"
-              ],
-              "tests": []
+              ]
             }
           ]
         },
@@ -284,17 +238,6 @@
               ],
               "scenarios": [
                 "bundled-specialist-agents-are-listed-and-selectable-for-chat"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_kaizen_agent_contract_live.py",
-                  "selector": "tests/integration/test_kaizen_agent_contract_live.py::test_prebuilt_agents_are_listed_and_selectable",
-                  "scenarios": [
-                    "bundled-specialist-agents-are-listed-and-selectable-for-chat"
-                  ]
-                }
               ]
             }
           ]
@@ -319,8 +262,7 @@
               ],
               "scenarios": [
                 "kaizen-native-shared-chat-streaming-141"
-              ],
-              "tests": []
+              ]
             }
           ]
         },
@@ -344,17 +286,6 @@
               ],
               "scenarios": [
                 "bundled-specialist-agents-are-listed-and-selectable-for-chat"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_kaizen_agent_contract_live.py",
-                  "selector": "tests/integration/test_kaizen_agent_contract_live.py::test_prebuilt_agents_are_listed_and_selectable",
-                  "scenarios": [
-                    "bundled-specialist-agents-are-listed-and-selectable-for-chat"
-                  ]
-                }
               ]
             }
           ]
@@ -385,8 +316,7 @@
               ],
               "scenarios": [
                 "federated-retrieval-across-a-shared-idp-pair-by-every-transport-under-receiver-authorization"
-              ],
-              "tests": []
+              ]
             }
           ]
         }
@@ -426,17 +356,6 @@
               ],
               "scenarios": [
                 "local-user-administration-with-non-admin-denial"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_auth_admin_live.py",
-                  "selector": "tests/integration/test_auth_admin_live.py::test_local_user_administration_lifecycle",
-                  "scenarios": [
-                    "local-user-administration-with-non-admin-denial"
-                  ]
-                }
               ]
             }
           ]
@@ -462,26 +381,6 @@
               "scenarios": [
                 "personal-access-token-authentication-and-revocation",
                 "personal-access-token-inventory-and-individual-revocation"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_auth_live.py",
-                  "selector": "tests/integration/test_auth_live.py::test_pat_inventory_lists_without_token_material_and_revokes_one",
-                  "scenarios": [
-                    "personal-access-token-inventory-and-individual-revocation"
-                  ]
-                },
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_auth_live.py",
-                  "selector": "tests/integration/test_auth_live.py::test_pat_lifecycle_supports_api_key_auth",
-                  "scenarios": [
-                    "personal-access-token-authentication-and-revocation"
-                  ]
-                }
               ]
             }
           ]
@@ -506,17 +405,6 @@
               ],
               "scenarios": [
                 "logout-and-administrator-session-revocation-lifecycle"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_session_recovery_live.py",
-                  "selector": "tests/integration/test_session_recovery_live.py::test_session_record_lifecycle_with_fresh_control",
-                  "scenarios": [
-                    "logout-and-administrator-session-revocation-lifecycle"
-                  ]
-                }
               ]
             }
           ]
@@ -552,17 +440,6 @@
               ],
               "scenarios": [
                 "fresh-attributable-activity-and-authorization-decision-export"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_audit_export_live.py",
-                  "selector": "tests/integration/test_audit_export_live.py::test_decision_export_and_activity_are_attributable",
-                  "scenarios": [
-                    "fresh-attributable-activity-and-authorization-decision-export"
-                  ]
-                }
               ]
             }
           ]
@@ -618,17 +495,6 @@
               ],
               "scenarios": [
                 "cold-quantized-model-acquisition"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_cold_model_acquisition_live.py",
-                  "selector": "tests/integration/test_cold_model_acquisition_live.py::test_cold_model_search_download_and_acquired_file",
-                  "scenarios": [
-                    "cold-quantized-model-acquisition"
-                  ]
-                }
               ]
             }
           ]
@@ -656,18 +522,7 @@
                 }
               ],
               "scenarios": [
-                "model-config-and-local-deployment-lifecycle-through-the-sdk"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_model_deployment_lifecycle_live.py",
-                  "selector": "tests/integration/test_model_deployment_lifecycle_live.py::test_model_config_and_local_deployment_lifecycle",
-                  "scenarios": [
-                    "model-config-and-local-deployment-lifecycle-through-the-sdk"
-                  ]
-                }
+                "cpu-model-lifecycle-and-arithmetic-through-the-sdk"
               ]
             }
           ]
@@ -696,8 +551,7 @@
               ],
               "scenarios": [
                 "existing-external-deployment-discovers-one-model-and-answers-through-kamiwaza"
-              ],
-              "tests": []
+              ]
             }
           ]
         },
@@ -721,17 +575,6 @@
               ],
               "scenarios": [
                 "model-config-and-local-deployment-lifecycle-through-the-sdk"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_model_deployment_lifecycle_live.py",
-                  "selector": "tests/integration/test_model_deployment_lifecycle_live.py::test_model_config_and_local_deployment_lifecycle",
-                  "scenarios": [
-                    "model-config-and-local-deployment-lifecycle-through-the-sdk"
-                  ]
-                }
               ]
             }
           ]
@@ -762,17 +605,6 @@
               ],
               "scenarios": [
                 "catalog-governed-secret-lifecycle"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_catalog_live.py",
-                  "selector": "tests/integration/test_catalog_live.py::test_catalog_secret_lifecycle",
-                  "scenarios": [
-                    "catalog-governed-secret-lifecycle"
-                  ]
-                }
               ]
             }
           ]
@@ -803,17 +635,6 @@
               ],
               "scenarios": [
                 "app-garden-deploy-lifecycle-and-reserved-environment-key-boundary"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_app_garden_lifecycle_live.py",
-                  "selector": "tests/integration/test_app_garden_lifecycle_live.py::test_app_garden_deploy_lifecycle_and_reserved_env_keys",
-                  "scenarios": [
-                    "app-garden-deploy-lifecycle-and-reserved-environment-key-boundary"
-                  ]
-                }
               ]
             }
           ]
@@ -838,17 +659,6 @@
               ],
               "scenarios": [
                 "skills-library-import-curation-export-and-soft-delete"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_skills_live.py",
-                  "selector": "tests/integration/test_skills_live.py::test_skills_library_lifecycle_and_backing_store",
-                  "scenarios": [
-                    "skills-library-import-curation-export-and-soft-delete"
-                  ]
-                }
               ]
             }
           ]
@@ -873,17 +683,6 @@
               ],
               "scenarios": [
                 "tool-shed-deploy-mcp-protocol-handshake-discovery-and-stop"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_tool_shed_lifecycle_live.py",
-                  "selector": "tests/integration/test_tool_shed_lifecycle_live.py::test_tool_shed_deploy_health_discovery_and_stop",
-                  "scenarios": [
-                    "tool-shed-deploy-mcp-protocol-handshake-discovery-and-stop"
-                  ]
-                }
               ]
             }
           ]
@@ -914,17 +713,6 @@
               ],
               "scenarios": [
                 "rebac-attributable-allow-decisions-and-policy-shaped-denies"
-              ],
-              "tests": [
-                {
-                  "repo": "kamiwaza-internal/kamiwaza-sdk",
-                  "commit": "b9899fa375e9ca98e6653b70f65a5b075bb9e31b",
-                  "file": "tests/integration/test_authz_decisions_live.py",
-                  "selector": "tests/integration/test_authz_decisions_live.py::test_rebac_decisions_are_explicit_and_attributable",
-                  "scenarios": [
-                    "rebac-attributable-allow-decisions-and-policy-shaped-denies"
-                  ]
-                }
               ]
             }
           ]
