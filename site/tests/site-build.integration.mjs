@@ -343,6 +343,8 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(dashboard.includes(`aria-label="Value streams passed" aria-valuetext="${streamCount.passed} of ${streamCount.parents}"`));
   assert.ok(dashboard.includes(`shows ${crosswalk.streams.length} mapped value streams`));
   assert.ok(dashboard.includes(`aria-label="Recipes passed" aria-valuetext="${latest.recipeVerifications.length} of 24"`));
+  assert.ok(dashboard.includes(`Evidence from <a href="/catalog/#${latest.id}">snapshot ${latest.id}</a> · Publication review opened <time dateTime="${latest.publishedAt}">${latest.publishedAt.slice(0, 10)}</time> UTC`));
+  assert.ok(catalog.includes(`id="${latest.id}"`), 'the snapshot link has a matching catalog anchor');
   assert.ok(dashboard.includes('Linked capabilities') && dashboard.includes('aria-expanded="false"'));
   const diagramAt = dashboard.indexOf('id="map-diagram-title"');
   assert.ok(dashboard.indexOf('aria-label="Release verification summary"') < diagramAt);
