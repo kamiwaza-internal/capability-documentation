@@ -703,7 +703,7 @@
         },
         {
           "id": "Operator:VS1:nightly-llamacpp-lifecycle",
-          "title": "Deploy and retire one llama.cpp model on Helm 1.4.1",
+          "title": "Deploy and retire one llama.cpp model",
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 2,
