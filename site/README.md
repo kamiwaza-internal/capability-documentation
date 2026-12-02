@@ -752,7 +752,11 @@ page also reads `/verification/value-streams/nightly.json` for published nightly
 results, separately from release verification. The site checks these paths when
 visible and keeps the bundled release results available during an outage.
 
-The existing site sign-in covers both paths. The verification service reads the
-approved PostgreSQL projection using a dedicated read-only identity. MCP uses
-the same HTTPS endpoint and its existing Cloudflare Access service credentials.
-New approved data needs no site rebuild.
+Release verification uses the approved PostgreSQL snapshot. Import the
+public projection with `node site/scripts/stage-verification-snapshots.mjs --import <export.json>`
+and add it to the release PR. The Capability site workflow publishes global
+and per-release current copies and retains the immutable snapshot URLs. Keep
+private evidence in PostgreSQL. GitHub Pages artifacts are publicly readable.
+
+MCP reads the same HTTPS endpoint. The custom domain uses its existing Cloudflare
+Access policy. Nightly status is a separate feed.

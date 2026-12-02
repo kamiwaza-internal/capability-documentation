@@ -8,12 +8,12 @@ import releaseCorpora from '../../data/release-corpora.json';
 import {CHANGE_NOTE, changesSince, evidenceVersions, shortList, STATUS_KEY, replayOperations, replayStatusKey} from '../evidence.mjs';
 import {salesKitPath} from '../sales-kit.mjs';
 import usePublishedVerification from '../use-published-verification';
-import {latestPublishedSnapshot} from '../value-stream-snapshot.mjs';
+import {latestPublishedSnapshot, mergeVerificationReleases} from '../value-stream-snapshot.mjs';
 
-function ReleaseVerificationCounts({verification, recipes}) {
+function ReleaseVerificationCounts({release, verification, recipes}) {
   if (!verification) return null;
   const {passed, parents} = verification.counts;
-  return <p><Link to="/value-streams/">{passed} of {parents} value streams verified</Link> · {recipes} recipes succeeded</p>;
+  return <p><Link to={`/value-streams/?release=${encodeURIComponent(release)}`}>{passed} of {parents} value streams verified</Link> · {recipes} recipes succeeded</p>;
 }
 
 function Changes({entry}) {
@@ -30,7 +30,11 @@ export default function Home() {
   const {siteConfig} = useDocusaurusContext();
   const {snapshot} = usePublishedVerification();
   const versions = evidenceVersions(publication, releaseStamps, releaseCorpora.corpora, siteConfig.customFields.currentVerification, siteConfig.customFields.releaseWork);
-  const showLiveRelease = snapshot && !versions.some(entry => entry.version === snapshot.release);
+  const published = mergeVerificationReleases(siteConfig.customFields.verificationSnapshots ?? [], snapshot);
+  const publishedByRelease = new Map(published.map(entry => [entry.release, entry]));
+  const standalone = published.filter(entry => !versions.some(version => version.version === entry.release))
+    .map(snapshot => ({version: snapshot.release, snapshot}));
+  const cards = [...versions, ...standalone].sort((left, right) => right.version.localeCompare(left.version, 'en', {numeric: true}));
   const kinds = Array.from(new Set(versions.map(entry => entry.kind)));
   const currentReplays = new Map();
   for (const snapshot of publication.releaseStamps ?? []) {
@@ -45,21 +49,22 @@ export default function Home() {
     <main className="container kitMain">
       <section aria-labelledby="releases">
         <h2 id="releases">Releases</h2>
-        {versions.length === 0 && !showLiveRelease ? <p>No releases are published yet. No verification is implied.</p> :
+        {cards.length === 0 ? <p>No releases are published yet. No verification is implied.</p> :
           <ul className="releaseList">
-          {showLiveRelease && <li className="releaseRow"><div className="releaseText">
-            <span className="releaseVersion">{snapshot.release}</span>
-            <ReleaseVerificationCounts verification={snapshot.valueStreamVerification}
-              recipes={snapshot.recipes.filter(recipe => recipe.releaseVerification).length}/>
-          </div></li>}
-          {versions.map(entry => {
+          {cards.map(entry => {
+            if (entry.snapshot) return <li key={entry.version} className="releaseRow" data-verification-only="true"><div className="releaseText">
+              <span className="releaseVersion">{entry.version}</span>
+              <ReleaseVerificationCounts release={entry.version} verification={entry.snapshot.valueStreamVerification}
+                recipes={entry.snapshot.recipes.filter(recipe => recipe.releaseVerification).length}/>
+            </div></li>;
             const replay = entry.corpus?.currentVerification ? null : entry.replay ?? currentReplays.get(entry.version);
             const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
-            const live = snapshot?.release === entry.version && latestPublishedSnapshot(bundled, snapshot) === snapshot ? snapshot : null;
+            const candidate = publishedByRelease.get(entry.version);
+            const live = candidate && latestPublishedSnapshot(bundled, candidate) === candidate ? candidate : null;
             return <li key={entry.version} className="releaseRow">
             <div className="releaseText">
               <span className="releaseVersion">{entry.version}</span>
-              <ReleaseVerificationCounts verification={live?.valueStreamVerification ?? replay?.valueStreamVerification}
+              <ReleaseVerificationCounts release={entry.version} verification={live?.valueStreamVerification ?? replay?.valueStreamVerification}
                 recipes={live ? live.recipes.filter(recipe => recipe.releaseVerification).length : replay?.recipeVerifications?.length}/>
               <details className="releaseChanges">
                 <summary>Capabilities demonstrated and test coverage</summary>

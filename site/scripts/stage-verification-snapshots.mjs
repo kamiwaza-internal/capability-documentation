@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {unsafePublicText} from './public-output-privacy.mjs';
+import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease} from '../src/value-stream-snapshot.mjs';
+
+const source = new URL('../data/verification-snapshots/', import.meta.url);
+const defaultOut = new URL('../build/', import.meta.url);
+const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+$/;
+const idPattern = /^postgres-[a-f0-9]{24}$/;
+const read = location => readFileSync(location, 'utf8');
+
+function validated(raw) {
+  const data = JSON.parse(raw);
+  const snapshot = snapshotRelease(data);
+  const prose = [
+    ...data.capabilities.map(row => row.title),
+    ...data.valueStreamVerification.passed.map(row => row.title),
+    ...data.recipeMap.streams.flatMap(stream => [stream.title, ...stream.recipes.map(recipe => recipe.title)]),
+    ...data.recipeVerifications.flatMap(row => [row.scope, ...row.limits]),
+  ];
+  for (const value of prose) {
+    const reason = unsafePublicText(value);
+    assert.ok(!reason, 'Private text in a public verification snapshot: ' + reason);
+  }
+  assert.match(snapshot.release, versionPattern);
+  assert.match(snapshot.recipeSnapshotId, idPattern);
+  return snapshot;
+}
+
+function importSnapshot(path) {
+  const raw = JSON.stringify(JSON.parse(read(path)), null, 2) + '\n';
+  const snapshot = validated(raw);
+  const {release, recipeSnapshotId: id} = snapshot;
+  const folder = new URL(release + '/', source);
+  mkdirSync(folder, {recursive: true});
+  const pointer = new URL('current.txt', folder);
+  const files = readdirSync(folder);
+  if (files.includes('current.txt')) {
+    const previous = read(pointer).trim();
+    assert.match(previous, idPattern);
+    const current = validated(read(new URL(previous + '.json', folder)));
+    assert.ok(comparePublishedTime(snapshot.publishedAt, current.publishedAt) >= 0,
+      'Refusing to replace the current release with an older snapshot');
+  }
+  const file = id + '.json';
+  const destination = new URL(file, folder);
+  if (files.includes(file)) {
+    assert.deepEqual(JSON.parse(read(destination)), JSON.parse(raw), 'An immutable snapshot already has different content');
+  } else {
+    writeFileSync(destination, raw, {flag: 'wx'});
+  }
+  writeFileSync(pointer, id + '\n');
+}
+
+export function readVerificationSnapshots(root = source) {
+  if (!existsSync(root)) return [];
+  return readdirSync(root).sort().map(release => {
+    assert.match(release, versionPattern);
+    const folder = new URL(release + '/', root);
+    const pointer = read(new URL('current.txt', folder)).trim();
+    assert.match(pointer, idPattern);
+    const entries = readdirSync(folder).filter(name => name !== 'current.txt').map(filename => {
+      assert.match(filename, /^postgres-[a-f0-9]{24}\.json$/);
+      const raw = read(new URL(filename, folder));
+      const entry = validated(raw);
+      assert.equal(entry.release, release, 'Snapshot is in the wrong release directory');
+      assert.equal(entry.recipeSnapshotId + '.json', filename, 'Snapshot ID must match its filename');
+      return {filename, raw, entry};
+    });
+    const current = entries.find(({entry}) => entry.recipeSnapshotId === pointer);
+    assert.ok(current, 'Missing current snapshot for ' + release);
+    assert.ok(entries.every(({entry}) => comparePublishedTime(current.entry.publishedAt, entry.publishedAt) >= 0),
+      'Current verification snapshot is older than a retained snapshot for ' + release);
+    return {release, current, entries};
+  });
+}
+
+export function stageVerificationSnapshots(out = defaultOut, check = false) {
+  const build = new URL('verification/value-streams/', out);
+  const output = check
+    ? (file, raw) => assert.equal(read(file), raw, 'Deployed snapshot artifact differs from its approved source')
+    : writeFileSync;
+  let latest;
+  for (const {release, current, entries} of readVerificationSnapshots()) {
+    const target = new URL(release + '/', build);
+    if (!check) mkdirSync(target, {recursive: true});
+    for (const {filename, raw} of entries) output(new URL(filename, target), raw);
+    output(new URL('current.json', target), current.raw);
+    if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;
+  }
+  if (latest) output(new URL('current.json', build), latest.raw);
+}
+
+const entrypoint = process.argv[1];
+if (entrypoint && existsSync(entrypoint) && import.meta.url === pathToFileURL(realpathSync(entrypoint)).href) {
+  const [mode, path, ...extra] = process.argv.slice(2);
+  if (mode === '--import' && path && !extra.length) importSnapshot(path);
+  else if (mode === undefined || (mode === '--check' && !path)) stageVerificationSnapshots(defaultOut, mode === '--check');
+  else throw new Error('Usage: stage-verification-snapshots.mjs [--import approved.json | --check]');
+}

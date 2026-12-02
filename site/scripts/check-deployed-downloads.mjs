@@ -14,7 +14,8 @@ assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Use the deployed commit to bypas
 async function fetchDeployment(path) {
   const url = new URL(path, origin);
   assert.equal(url.origin, origin, 'Download path escapes the capability site');
-  assert.ok(url.pathname.startsWith('/evidence/'), 'Download path escapes release evidence');
+  assert.ok(url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/'),
+    'Download path escapes release evidence and verification');
   url.searchParams.set('deploy', revision);
   return fetch(url, {headers, redirect: 'manual', signal: AbortSignal.timeout(15000)});
 }
@@ -34,4 +35,16 @@ if (accessRedirect && !clientId) {
     assert.equal(hash, files.zip.sha256, `Deployed ${version} ZIP differs from the reviewed artifact`);
   }));
   console.log(`Verified the live evidence index and ${expected.versions.length} release ZIPs.`);
+}
+
+const snapshotPath = '/verification/value-streams/current.json';
+const snapshot = JSON.parse(readFileSync(new URL('../build' + snapshotPath, import.meta.url)));
+if (!accessRedirect || clientId) {
+  const prefix = '/verification/value-streams/' + snapshot.recipeMap.release + '/';
+  for (const path of [snapshotPath, prefix + 'current.json', prefix + snapshot.recipeMap.snapshot + '.json']) {
+    const deployed = await fetchDeployment(path);
+    assert.ok(deployed.ok, `Deployed verification JSON returned HTTP ${deployed.status}`);
+    assert.deepEqual(await deployed.json(), snapshot, 'Live verification JSON differs from the approved artifact');
+  }
+  console.log(`Verified the live ${snapshot.recipeMap.release} verification JSON.`);
 }

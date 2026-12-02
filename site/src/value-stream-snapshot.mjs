@@ -80,6 +80,17 @@ export function latestPublishedSnapshot(previous, incoming) {
   return incoming;
 }
 
+export function mergeVerificationReleases(staged, current, bundled = []) {
+  const byRelease = new Map(staged.map(entry => [entry.release, entry]));
+  if (current) byRelease.set(current.release, latestPublishedSnapshot(byRelease.get(current.release), current));
+  for (const base of bundled) {
+    const published = byRelease.get(base.release);
+    byRelease.set(base.release, published && latestPublishedSnapshot(base, published) === published
+      ? withBundledCapabilityDetails(published, [base]) : base);
+  }
+  return [...byRelease.values()].sort((left, right) => right.release.localeCompare(left.release, 'en', {numeric: true}));
+}
+
 export async function fetchValueStreamSnapshot(signal, request = fetch) {
   const response = await request(currentSnapshotPath, {signal, cache: 'no-cache', redirect: 'error'});
   if (!response.ok) throw new Error('The current value-stream snapshot is unavailable');

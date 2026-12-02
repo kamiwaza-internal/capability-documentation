@@ -20,6 +20,8 @@ module.exports = async function config() {
   const {dashboardReleases} = await import('./src/dashboard-releases.mjs');
   const dashboard = dashboardReleases({publication: require('./data/publication.json'),
     releaseStamps: require('./data/release-stamps-1.3.2.json'), corpora, currentVerification, releaseWork, streams, releaseMap});
+  const {readVerificationSnapshots} = await import('./scripts/stage-verification-snapshots.mjs');
+  const verificationSnapshots = readVerificationSnapshots().map(({current}) => current.entry);
   return {
     title: 'Kamiwaza Sales Dev Kit',
     tagline: 'Know what is established. See the conditions. Choose your release.',
@@ -33,7 +35,7 @@ module.exports = async function config() {
     staticDirectories: [],
     favicon: 'favicon.svg',
     // The commit this site was built from, when CI provides it. Not a test or publication date.
-    customFields: {dashboardReleases: dashboard, currentVerification, releaseWork, buildRevision: process.env.GITHUB_SHA || null, builtAt: new Date().toISOString()},
+    customFields: {dashboardReleases: dashboard, verificationSnapshots, currentVerification, releaseWork, buildRevision: process.env.GITHUB_SHA || null, builtAt: new Date().toISOString()},
     plugins: ['./scripts/published-bundles.mjs'],
     presets: [['classic', {docs: false, blog: false, theme: {customCss: './src/css/custom.css'}}]],
     themeConfig: {
