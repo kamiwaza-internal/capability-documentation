@@ -61,12 +61,8 @@ function assertReleaseCards(site) {
 // carries its own reading rules, so it can be read with no skill.
 function assertHomeAndDownloads(site, version, expectedInDigest) {
   const home = readFileSync(join(site, 'build/index.html'), 'utf8').replaceAll('<!-- -->', '');
-  for (const expected of ['Verification results', 'Releases', 'Instructions', 'FAQs', 'What do the statuses mean?', 'href="/catalog/"', 'href="/evidence/index.json"']) assert.ok(home.includes(expected), `Missing on home page: ${expected}`);
-  const results = home.match(/<section aria-labelledby="verification"[^>]*>(.*?)<\/section>/s)?.[1];
-  assert.ok(results, 'Missing verification results section');
-  assert.deepEqual(Array.from(results.matchAll(/<li>(.*?)<\/li>/gs), ([, item]) => item.replace(/<[^>]+>/g, '')), [
-    'Value streams verified', 'Recipes succeeded', 'Capabilities demonstrated',
-  ]);
+  for (const expected of ['Releases', 'Instructions', 'FAQs', 'What do the statuses mean?', 'href="/value-streams/"', 'href="/evidence/index.json"']) assert.ok(home.includes(expected), `Missing on home page: ${expected}`);
+  assert.ok(!home.includes('id="verification"'), 'Obsolete verification panel is still on the home page');
   for (const absent of ['Release stamped', 'Source-contract verified', 'scoped stamp', 'stamps.json']) assert.ok(!home.includes(absent), `Stamp content on home page for another publication: ${absent}`);
   const index = JSON.parse(readFileSync(join(site, 'build/evidence/index.json'), 'utf8'));
   assert.deepEqual(index.versions.map(entry => entry.version), [version]);
@@ -266,7 +262,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const map = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
   const home = readFileSync(join(site, 'build/index.html'), 'utf8').replaceAll('<!-- -->', '');
   assert.doesNotMatch(home, /class="homeFlow"|Published mapping for 1\.4\.1/);
-  assert.match(home, /href="\/value-streams\/">Value streams verified<\/a>/);
+  assert.doesNotMatch(home, /id="verification"/);
   assert.ok(map.includes('id="stream-map"'), 'the Value Streams tab keeps the interactive graph');
   assert.ok(map.includes('<option selected="">1.4.1</option>'));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
@@ -274,6 +270,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const streamCount = latest.valueStreamVerification.counts;
   const streamHeadline = `${streamCount.passed} of ${streamCount.parents}`;
   const recipeHeadline = `${latest.recipeVerifications.length} recipes succeeded`;
+  assert.ok(home.includes(`href="/value-streams/">${streamHeadline} value streams verified</a> · ${recipeHeadline}`));
   assert.ok(map.includes('class="streamGraph"'), 'the page renders the interactive diagram');
   assert.match(map, /class="mapFilters"><label>Release<select.*<label>Value stream<select/);
   assert.doesNotMatch(map, /id="(?:stream-results|recipes-succeeded|capability-inventory|roadmap-verification-pending)"/);

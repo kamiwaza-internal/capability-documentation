@@ -1,11 +1,12 @@
-// The private publisher serves this approved projection on the site's origin.
-// Immutable copies are served at /verification/value-streams/<release>/<snapshot-id>.json.
+// The feed serves approved projections and retains a dated copy of each snapshot.
 import {count, id, instant, list, requireValue, shape, text, unique} from '../scripts/local-stamps.mjs';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
 import {releaseMapRecipes, validateReleaseRecipeMap} from '../scripts/release-recipe-map.mjs';
 
 const base = '/verification/value-streams';
 export const currentSnapshotPath = base + '/current.json';
+export const nightlySnapshotPath = base + '/nightly.json';
+export const snapshotFeed = 'https://raw.githubusercontent.com/kamiwaza-internal/capability-documentation/refs/heads/chore/verification-snapshots';
 
 export function snapshotRelease(snapshot) {
   shape(snapshot, ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification']);
@@ -67,8 +68,49 @@ export function withBundledCapabilityDetails(snapshot, releases) {
   return {...snapshot, capabilities: snapshot.capabilities.map(cap => ({...cap, details: details.get(cap.id)}))};
 }
 
+export function latestPublishedSnapshot(previous, incoming) {
+  if (!previous) return incoming;
+  const order = incoming.release.localeCompare(previous.release, 'en', {numeric: true});
+  if (order < 0 || (order === 0 && Date.parse(previous.publishedAt) > Date.parse(incoming.publishedAt))) return previous;
+  return incoming;
+}
+
 export async function fetchValueStreamSnapshot(signal, request = fetch) {
   const response = await request(currentSnapshotPath, {signal, cache: 'no-cache', redirect: 'error'});
   if (!response.ok) throw new Error('The current value-stream snapshot is unavailable');
   return snapshotRelease(await response.json());
+}
+
+export async function fetchPublishedSnapshot(signal, request = fetch) {
+  try {
+    const response = await request(snapshotFeed + currentSnapshotPath, {
+      signal, cache: 'no-cache', credentials: 'omit', redirect: 'error',
+    });
+    if (!response.ok) throw new Error('Published verification feed is unavailable');
+    const snapshot = snapshotRelease(await response.json());
+    return {...snapshot, snapshotPath: snapshotFeed + snapshot.snapshotPath};
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return fetchValueStreamSnapshot(signal, request);
+  }
+}
+
+export function publishedNightly(data) {
+  shape(data, ['schema', 'completedAt', 'runUrl', 'coreRevision', 'result']);
+  requireValue(data.schema === 'published-kajiya-nightly.v1' && data.result === 'passed',
+    'Unsupported published nightly result');
+  instant(data.completedAt);
+  requireValue(typeof data.runUrl === 'string' &&
+    /^https:\/\/github\.com\/kamiwaza-internal\/kajiya\/actions\/runs\/[0-9]+(?:\/attempts\/[0-9]+)?$/.test(data.runUrl),
+    'Invalid Kajiya run link');
+  requireValue(typeof data.coreRevision === 'string' && /^[a-f0-9]{40}$/.test(data.coreRevision), 'Invalid nightly Core revision');
+  return data;
+}
+
+export async function fetchPublishedNightly(signal, request = fetch) {
+  const response = await request(snapshotFeed + nightlySnapshotPath, {
+    signal, cache: 'no-cache', credentials: 'omit', redirect: 'error',
+  });
+  if (!response.ok) throw new Error('Published nightly is unavailable');
+  return publishedNightly(await response.json());
 }

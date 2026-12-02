@@ -743,3 +743,25 @@ ordered recipe steps, declared capability links, and scenario identifiers.
 Download the same map as JSON from the value-stream page or its release ZIP.
 Map entries describe verification scope. Recipe and value-stream pass results
 require separate evidence. Private test selectors and receipts stay in the Kit.
+
+## Live verification feed
+
+The site checks the published feed on load, every minute while visible, and
+when the tab becomes visible again. A feed update does not rebuild the site.
+The `Publish verification feed` workflow updates `current.json` and retains dated
+snapshots in the `chore/verification-snapshots` branch. The latest accepted Kajiya
+nightly appears on the value-stream page as a separate pre-release result.
+
+The publishing job dispatches `publish-verification-feed` to this repository
+after approving the projection for public distribution. Its `client_payload`
+accepts `snapshot` (a `public-value-stream-snapshot.v1` object) or `nightly` (a
+`published-kajiya-nightly.v1` object with `completedAt` in UTC, `runUrl`,
+`coreRevision`, and `result` set to `passed`), or both. The branch is public.
+Keep database credentials, internal run records, and raw evidence in their
+existing private stores.
+
+```sh
+jq -n --slurpfile snapshot "$APPROVED_SNAPSHOT" \
+  '{event_type:"publish-verification-feed",client_payload:{snapshot:$snapshot[0]}}' \
+  | gh api --method POST repos/kamiwaza-internal/capability-documentation/dispatches --input -
+```

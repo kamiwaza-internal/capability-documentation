@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {test} from 'node:test';
-import {currentSnapshotPath, fetchValueStreamSnapshot, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
+import {currentSnapshotPath, fetchPublishedNightly, fetchPublishedSnapshot, fetchValueStreamSnapshot, latestPublishedSnapshot, snapshotFeed, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
+import {publishVerificationFeed} from '../scripts/publish-verification-feed.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
@@ -51,4 +54,60 @@ test('attaches bundled capability details only for the exact release snapshot an
   assert.equal(withBundledCapabilityDetails(live, [{...bundled, recipeSnapshotId: 'older'}]), live);
   assert.equal(withBundledCapabilityDetails(live, [{...bundled, recipeCoreRevision: '0'.repeat(40)}]), live);
   assert.equal(withBundledCapabilityDetails(live, [{...bundled, release: '1.4.0'}]), live);
+});
+
+test('a second live read sees newly published results without a site rebuild', async () => {
+  let snapshot = publishedSnapshot();
+  const fetchPublished = async (url, options) => {
+    assert.equal(url, snapshotFeed + currentSnapshotPath);
+    assert.equal(options.credentials, 'omit');
+    return {ok: true, json: async () => snapshot};
+  };
+  const first = await fetchPublishedSnapshot(undefined, fetchPublished);
+  snapshot = {...snapshot, publishedAt: '2026-12-01T01:10:00Z'};
+  const refreshed = await fetchPublishedSnapshot(undefined, fetchPublished);
+  assert.notEqual(first.publishedAt, refreshed.publishedAt);
+  assert.match(refreshed.snapshotPath, /^https:\/\/raw\.githubusercontent\.com\//);
+});
+
+test('an unavailable live feed uses the same-origin fallback', async () => {
+  const visited = [];
+  const recovered = await fetchPublishedSnapshot(undefined, async url => {
+    visited.push(url);
+    return {ok: url === currentSnapshotPath, json: async () => publishedSnapshot()};
+  });
+  assert.deepEqual(visited, [snapshotFeed + currentSnapshotPath, currentSnapshotPath]);
+  assert.equal(recovered.release, '1.4.1');
+});
+
+test('refreshes keep the latest release and publication during a fallback', () => {
+  const latest = {release: '1.4.10', publishedAt: '2026-12-01T01:10:00Z'};
+  assert.equal(latestPublishedSnapshot(latest, {...latest, publishedAt: '2026-11-30T01:10:00Z'}), latest);
+  assert.equal(latestPublishedSnapshot(latest, {...latest, release: '1.4.9'}), latest);
+  const next = {...latest, publishedAt: '2026-12-02T01:10:00Z'};
+  assert.equal(latestPublishedSnapshot(latest, next), next);
+});
+
+test('publishing a good nightly advances only the pre-release feed', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'verification-feed-'));
+  const snapshot = publishedSnapshot();
+  const nightly = {schema: 'published-kajiya-nightly.v1', result: 'passed',
+    completedAt: '2026-12-01T19:15:00Z', coreRevision: 'a'.repeat(40),
+    runUrl: 'https://github.com/kamiwaza-internal/kajiya/actions/runs/1234'};
+  try {
+    publishVerificationFeed(root, {snapshot});
+    publishVerificationFeed(root, {nightly});
+    publishVerificationFeed(root, {nightly: {...nightly, completedAt: '2026-11-30T12:00:00Z'}});
+    assert.deepEqual(JSON.parse(readFileSync(root + currentSnapshotPath)), snapshot);
+    const latest = await fetchPublishedNightly(undefined, async url => ({
+      ok: true, json: async () => JSON.parse(readFileSync(root + url.slice(snapshotFeed.length))),
+    }));
+    assert.deepEqual(latest, nightly);
+    assert.throws(() => publishVerificationFeed(root, {nightly: {...nightly, result: 'failed'}}), /Unsupported/);
+    assert.throws(() => publishVerificationFeed(root, {
+      snapshot: {...snapshot, publishedAt: '2026-12-01T19:16:00Z'},
+    }), /immutable/);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
 });

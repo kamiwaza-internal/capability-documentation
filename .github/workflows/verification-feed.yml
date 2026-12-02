@@ -1,0 +1,45 @@
+name: Publish verification feed
+
+on:
+  repository_dispatch:
+    types: [publish-verification-feed]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and publish approved results
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=chore/verification-snapshots
+          output="$RUNNER_TEMP/verification-feed"
+          for attempt in 1 2 3; do
+            if [ -d "$output" ]; then git worktree remove "$output"; fi
+            if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+              git fetch --no-tags origin "refs/heads/$branch"
+              git worktree add --detach "$output" FETCH_HEAD
+            else
+              status=$?
+              if [ "$status" -ne 2 ]; then exit "$status"; fi
+              git worktree add --detach "$output" HEAD
+              git -C "$output" switch --orphan "$branch"
+            fi
+            node site/scripts/publish-verification-feed.mjs "$GITHUB_EVENT_PATH" "$output"
+            git -C "$output" add -- verification/value-streams
+            if ! git -C "$output" diff --cached --quiet; then
+              git -C "$output" -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m 'Publish approved verification feed'
+            fi
+            if git -C "$output" push origin "HEAD:refs/heads/$branch"; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
