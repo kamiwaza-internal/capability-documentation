@@ -2,6 +2,7 @@
 import {count, id, instant, list, requireValue, shape, text, unique} from '../scripts/local-stamps.mjs';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
 import {releaseMapRecipes, validateReleaseRecipeMap} from '../scripts/release-recipe-map.mjs';
+import {verifiedFeedRecord} from './verification-feed-signature.mjs';
 
 const base = '/verification/value-streams';
 export const currentSnapshotPath = base + '/current.json';
@@ -87,17 +88,17 @@ export async function fetchValueStreamSnapshot(signal, request = fetch) {
   return snapshotRelease(await response.json());
 }
 
-export async function fetchFeedSnapshot(path, signal, request = fetch) {
+export async function fetchFeedSnapshot(path, signal, request = fetch, verify = verifiedFeedRecord) {
   const response = await request(snapshotFeed + path, {
     signal, cache: 'no-cache', credentials: 'omit', redirect: 'error',
   });
   if (!response.ok) throw new Error('Published verification feed is unavailable');
-  return response.json();
+  return verify(path, await response.json());
 }
 
-export async function fetchPublishedSnapshot(signal, request = fetch) {
+export async function fetchPublishedSnapshot(signal, request = fetch, verify = verifiedFeedRecord) {
   const readFeed = async () => {
-    const snapshot = snapshotRelease(await fetchFeedSnapshot(currentSnapshotPath, signal, request));
+    const snapshot = snapshotRelease(await fetchFeedSnapshot(currentSnapshotPath, signal, request, verify));
     return {...snapshot, snapshotPath: snapshotFeed + snapshot.snapshotPath};
   };
   const [feed, origin] = await Promise.allSettled([readFeed(), fetchValueStreamSnapshot(signal, request)]);
@@ -115,10 +116,6 @@ export function publishedNightly(data) {
   return data;
 }
 
-export async function fetchPublishedNightly(signal, request = fetch) {
-  const response = await request(snapshotFeed + nightlySnapshotPath, {
-    signal, cache: 'no-cache', credentials: 'omit', redirect: 'error',
-  });
-  if (!response.ok) throw new Error('Published nightly is unavailable');
-  return publishedNightly(await response.json());
+export async function fetchPublishedNightly(signal, request = fetch, verify = verifiedFeedRecord) {
+  return publishedNightly(await fetchFeedSnapshot(nightlySnapshotPath, signal, request, verify));
 }

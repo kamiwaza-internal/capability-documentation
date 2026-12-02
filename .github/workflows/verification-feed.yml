@@ -5,11 +5,14 @@ on:
     types: [publish-verification-feed]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment:
+      name: verification-feed
+      deployment: false
     steps:
       - name: Verify the publishing identity
         env:
@@ -20,12 +23,23 @@ jobs:
             echo '::error::Dispatch sender is not the configured verification publisher'
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - name: Create the scoped publisher token
+        id: publisher
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          app-id: ${{ vars.VERIFICATION_FEED_APP_ID }}
+          private-key: ${{ secrets.VERIFICATION_FEED_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          token: ${{ steps.publisher.outputs.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Validate and publish approved results
         shell: bash
+        env:
+          VERIFICATION_FEED_SIGNING_KEY: ${{ secrets.VERIFICATION_FEED_SIGNING_KEY }}
         run: |
           set -euo pipefail
           branch=chore/verification-snapshots

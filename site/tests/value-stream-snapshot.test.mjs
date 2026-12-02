@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
+import {generateKeyPairSync} from 'node:crypto';
 import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {currentSnapshotPath, fetchPublishedNightly, fetchPublishedSnapshot, fetchValueStreamSnapshot, latestPublishedSnapshot, snapshotFeed, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
 import {publishVerificationFeed} from '../scripts/publish-verification-feed.mjs';
+import {verifiedFeedRecord} from '../src/verification-feed-signature.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
+const unsignedFixture = (_, record) => record;
 function publishedSnapshot() {
   const recipeMap = read('release-recipe-map-1.4.1.json');
   const replays = read('publication.json').releaseStamps.filter(row => row.version === recipeMap.release);
@@ -64,9 +67,9 @@ test('a second live read sees newly published results without a site rebuild', a
     assert.equal(options.credentials, 'omit');
     return {ok: true, json: async () => snapshot};
   };
-  const first = await fetchPublishedSnapshot(undefined, fetchPublished);
+  const first = await fetchPublishedSnapshot(undefined, fetchPublished, unsignedFixture);
   snapshot = {...snapshot, publishedAt: '2026-12-01T01:10:00Z'};
-  const refreshed = await fetchPublishedSnapshot(undefined, fetchPublished);
+  const refreshed = await fetchPublishedSnapshot(undefined, fetchPublished, unsignedFixture);
   assert.notEqual(first.publishedAt, refreshed.publishedAt);
   assert.match(refreshed.snapshotPath, /^https:\/\/raw\.githubusercontent\.com\//);
 });
@@ -86,7 +89,7 @@ test('a cached feed cannot override a newer snapshot on the site origin', async 
   const newer = {...older, publishedAt: '2026-12-02T01:10:00Z'};
   const loaded = await fetchPublishedSnapshot(undefined, async url => ({
     ok: true, json: async () => url === currentSnapshotPath ? newer : older,
-  }));
+  }), unsignedFixture);
   assert.equal(loaded.publishedAt, newer.publishedAt);
   assert.ok(loaded.snapshotPath.startsWith(currentSnapshotPath.replace('current.json', '')));
 });
@@ -104,24 +107,29 @@ test('refreshes keep the latest release and publication during a fallback', () =
 test('publishing a good nightly advances only the pre-release feed', async () => {
   const root = mkdtempSync(join(tmpdir(), 'verification-feed-'));
   const snapshot = publishedSnapshot();
+  const {privateKey, publicKey} = generateKeyPairSync('ec', {namedCurve: 'prime256v1'});
+  const verify = (path, envelope) => verifiedFeedRecord(path, envelope, publicKey.export({format: 'jwk'}));
   const nightly = {schema: 'published-kajiya-nightly.v1', result: 'passed',
     completedAt: '2026-12-01T19:15:00.100002Z'};
   try {
-    publishVerificationFeed(root, {snapshot});
-    publishVerificationFeed(root, {nightly});
-    publishVerificationFeed(root, {nightly: {...nightly, completedAt: '2026-11-30T12:00:00Z'}});
-    publishVerificationFeed(root, {nightly: {...nightly, completedAt: '2026-12-01T19:15:00.100001Z'}});
-    assert.deepEqual(JSON.parse(readFileSync(root + currentSnapshotPath)), snapshot);
+    publishVerificationFeed(root, {snapshot}, privateKey);
+    publishVerificationFeed(root, {nightly}, privateKey);
+    publishVerificationFeed(root, {nightly: {...nightly, completedAt: '2026-11-30T12:00:00Z'}}, privateKey);
+    publishVerificationFeed(root, {nightly: {...nightly, completedAt: '2026-12-01T19:15:00.100001Z'}}, privateKey);
+    const envelope = JSON.parse(readFileSync(root + currentSnapshotPath));
+    assert.deepEqual(await verify(currentSnapshotPath, envelope), snapshot);
+    await assert.rejects(verify('/wrong-path', envelope), /signature is invalid/);
+    await assert.rejects(verify(currentSnapshotPath, {...envelope, record: {...envelope.record, publishedAt: '2026-12-02T00:00:00Z'}}), /signature is invalid/);
     const latest = await fetchPublishedNightly(undefined, async url => ({
       ok: true, json: async () => JSON.parse(readFileSync(root + url.slice(snapshotFeed.length))),
-    }));
+    }), verify);
     assert.deepEqual(latest, nightly);
     assert.throws(() => publishVerificationFeed(root, {nightly: {...nightly, result: 'failed'}}), /Unsupported/);
     assert.throws(() => publishVerificationFeed(root, {nightly: {...nightly, internalRunId: '1234'}}));
     assert.throws(() => publishVerificationFeed(root, {snapshot: {...snapshot, recipeMap: {...snapshot.recipeMap, snapshot: 'current'}}}), /Reserved/);
     assert.throws(() => publishVerificationFeed(root, {
       snapshot: {...snapshot, publishedAt: '2026-12-01T19:16:00Z'},
-    }), /immutable/);
+    }, privateKey), /immutable/);
   } finally {
     rmSync(root, {recursive: true, force: true});
   }

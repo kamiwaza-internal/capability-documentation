@@ -70,7 +70,7 @@ test('live MCP lookup returns the newest feed projection without sending site cr
     }
     const publishedAt = fromFeed ? '2026-12-02T00:00:00.100002Z' : '2026-12-02T00:00:00.100001Z';
     return {ok: true, json: async () => ({...data, publishedAt})};
-  });
+  }, (_, record) => record);
   const latest = await lookup({release: '1.4.1'}, load);
   assert.equal(latest.publishedAt, '2026-12-02T00:00:00.100002Z');
   assert.equal(latest.sources.snapshot, snapshotFeed + '/verification/value-streams/1.4.1/' + data.recipeMap.snapshot + '.json');

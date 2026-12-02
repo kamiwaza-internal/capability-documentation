@@ -38,7 +38,7 @@ export async function bundledSnapshot(release) {
   };
 }
 
-export async function liveSnapshot(release, request = fetch) {
+export async function liveSnapshot(release, request = fetch, verify) {
   const path = release ? currentSnapshotPath.replace('/current.json', '/' + release + '/current.json') : currentSnapshotPath;
   const clientId = process.env.CAPABILITIES_ACCESS_CLIENT_ID;
   const secret = process.env.CAPABILITIES_ACCESS_CLIENT_SECRET;
@@ -59,7 +59,7 @@ export async function liveSnapshot(release, request = fetch) {
     return validate(await response.json(), site);
   };
   const [feed, origin] = await Promise.allSettled([
-    fetchFeedSnapshot(path, AbortSignal.timeout(10_000), request).then(data => validate(data, snapshotFeed)),
+    fetchFeedSnapshot(path, AbortSignal.timeout(10_000), request, verify).then(data => validate(data, snapshotFeed)),
     readOrigin(),
   ]);
   if (feed.status === 'fulfilled' && origin.status === 'fulfilled') {

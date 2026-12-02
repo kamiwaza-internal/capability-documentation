@@ -753,6 +753,15 @@ The `Publish verification feed` workflow updates `current.json` and retains date
 snapshots in the `chore/verification-snapshots` branch. The latest accepted Kajiya
 nightly appears on the value-stream page as a separate pre-release result.
 
+Only the approved GitHub App can create or update the feed branch. Install
+the app on this repository with Contents write permission and add it as the
+sole bypass actor for the feed creation and update rules. Separate rules block
+deletion and force pushes for every identity. Set `VERIFICATION_FEED_APP_ID`
+and `VERIFICATION_FEED_APP_PRIVATE_KEY` in the `verification-feed` environment,
+which is accessible from `main` only. The publisher also signs each record and
+its path using that environment's `VERIFICATION_FEED_SIGNING_KEY`. The site and
+MCP verify results against the checked-in public key before showing them.
+
 The publishing job dispatches `publish-verification-feed` to this repository
 after approving the projection for public distribution. Set the repository
 variable `CAPABILITY_FEED_PUBLISHER` to the scoped publishing identity's
