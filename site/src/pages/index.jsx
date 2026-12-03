@@ -16,6 +16,17 @@ function ReleaseVerificationCounts({release, verification, recipes}) {
   return <p><Link to={`/value-streams/?release=${encodeURIComponent(release)}`}>{passed} of {parents} value streams verified</Link> · {recipes} recipes succeeded</p>;
 }
 
+function VerificationDownload({snapshot, includeReports = false}) {
+  if (!snapshot?.snapshotPath) return null;
+  return <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + snapshot.release}>
+    <a href={verificationKitPath(snapshot.snapshotPath)} download>Verification ZIP</a>
+    {includeReports && <>
+      <a href={verificationKitPath(snapshot.snapshotPath, 'pdf')} title="Verification report PDF" download>PDF</a>
+      <a href={verificationKitPath(snapshot.snapshotPath, 'md')} title="Verification report Markdown" download>MD</a>
+    </>}
+  </nav>;
+}
+
 function Changes({entry}) {
   const changes = changesSince(entry, publication, releaseStamps);
   if (!changes) return null;
@@ -57,9 +68,7 @@ export default function Home() {
               <ReleaseVerificationCounts release={entry.version} verification={entry.snapshot.valueStreamVerification}
                 recipes={entry.snapshot.recipes.filter(recipe => recipe.releaseVerification).length}/>
             </div>
-            <div className="releaseFiles"><nav className="fileGroup" aria-label={'Verification kit, ' + entry.version}>
-              <a href={verificationKitPath(entry.snapshot.snapshotPath)} download>Verification ZIP</a>
-            </nav></div></li>;
+            <div className="releaseFiles"><VerificationDownload snapshot={entry.snapshot} includeReports/></div></li>;
             const replay = entry.corpus?.currentVerification ? null : entry.replay ?? currentReplays.get(entry.version);
             const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
             const candidate = publishedByRelease.get(entry.version);
@@ -89,14 +98,16 @@ export default function Home() {
                 <a href={salesKitPath(entry.version) + '.md'} title="Complete Sales Dev Kit Markdown" download>MD</a>
               </nav>
 
+              <VerificationDownload snapshot={live}/>
             </div>
           </li>;})}</ul>}
-        <p className="machineLinks">Each ZIP includes all documents in a human-readable folder and source JSON in a machine-readable folder, with a README and checksums. Reviewed value-stream recipes are included as JSON when available, with untested paths and gaps explicit. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
+        <p className="machineLinks">A Verification ZIP contains the published results and recipe mapping, a README and checksums. The verification report is available as PDF and Markdown. A Sales Dev Kit ZIP includes documents in a human-readable folder and source records in a machine-readable folder. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
       </section>
 
       <section aria-labelledby="instructions" className="panel panelTint">
         <h2 id="instructions">Instructions</h2>
-        <p><span className="betaBadge">Beta</span> To ask what Kamiwaza can do, choose the release version, download its ZIP from <a href="#releases">Releases</a>, attach it to a new chat with any AI assistant and ask. No skill or plugin is needed. The ZIP includes the PDF and Markdown kit, source records and <code>AGENTS.md</code> reading instructions. If your assistant cannot open a ZIP, attach <code>AGENTS.md</code>, <code>README.md</code> and the evidence documents and source records that <code>README.md</code> lists. Keep each status, condition and limit with any answer you share.</p>
+        <p><span className="betaBadge">Beta</span> For capability questions, attach the release’s Sales Dev Kit ZIP from <a href="#releases">Releases</a>, where available. It includes the PDF and Markdown kit, source records and <code>AGENTS.md</code> reading instructions. If your assistant cannot open a ZIP, attach <code>AGENTS.md</code>, <code>README.md</code> and the files listed in the README.</p>
+        <p>For value-stream and recipe results, attach the Verification ZIP. You can also open it and attach <code>verification.json</code> and <code>README.md</code>. Keep the release, status and limits with any answer you share.</p>
         <details className="faq">
           <summary><span className="betaBadge">Dev only</span> Claude Code plugin</summary>
           <p>Add the plugin:</p>

@@ -7,7 +7,7 @@ const base = '/verification/value-streams';
 export const currentSnapshotPath = base + '/current.json';
 export const nightlySnapshotPath = base + '/nightly.json';
 
-export const verificationKitPath = snapshotPath => snapshotPath.replace(/\.json$/, '.zip');
+export const verificationKitPath = (snapshotPath, format = 'zip') => snapshotPath.replace(/\.json$/, '.' + format);
 
 export function snapshotRelease(snapshot) {
   shape(snapshot, ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification']);

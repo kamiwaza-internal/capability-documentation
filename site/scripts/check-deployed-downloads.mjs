@@ -47,10 +47,12 @@ if (!accessRedirect || clientId) {
     assert.ok(deployed.ok, `Deployed verification JSON returned HTTP ${deployed.status}`);
     assert.deepEqual(await deployed.json(), snapshot, 'Live verification JSON differs from the approved artifact');
   }
-  const kitPath = verificationKitPath(prefix + snapshot.recipeMap.snapshot + '.json');
-  const kit = await fetchDeployment(kitPath);
-  assert.ok(kit.ok, `Deployed verification ZIP returned HTTP ${kit.status}`);
-  assert.ok(Buffer.from(await kit.arrayBuffer()).equals(readFileSync(new URL('../build' + kitPath, import.meta.url))),
-    'Live verification ZIP differs from the approved artifact');
-  console.log(`Verified the live ${snapshot.recipeMap.release} verification JSON and ZIP.`);
+  for (const format of ['zip', 'pdf', 'md']) {
+    const path = verificationKitPath(prefix + snapshot.recipeMap.snapshot + '.json', format);
+    const file = await fetchDeployment(path);
+    assert.ok(file.ok, `Deployed verification ${format.toUpperCase()} returned HTTP ${file.status}`);
+    assert.ok(Buffer.from(await file.arrayBuffer()).equals(readFileSync(new URL('../build' + path, import.meta.url))),
+      `Live verification ${format.toUpperCase()} differs from the approved artifact`);
+  }
+  console.log(`Verified the live ${snapshot.recipeMap.release} verification JSON, ZIP, PDF and Markdown.`);
 }

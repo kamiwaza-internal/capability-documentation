@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -39,7 +39,32 @@ function checkHomeDownloadCards(home, index, publication, out) {
   assert.ok(!home.includes('Release build verification'), 'release replay must not render as a second release section');
   const section = home.match(/<section aria-labelledby="releases">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section, 'missing Releases section');
-  const cards = [...section.matchAll(/<li class="releaseRow">([\s\S]*?)<\/li>/g)].map(match => match[1]);
+  const rows = [...section.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
+  const verifiedVersions = new Set();
+  for (const [, , card] of rows) {
+    const version = card.match(/<span class="releaseVersion">([^<]+)<\/span>/)?.[1];
+    assert.ok(version, 'Published release card is missing its version');
+    assert.ok(!verifiedVersions.has(version), `${version} must have exactly one release card`);
+    verifiedVersions.add(version);
+    const downloads = [...card.matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>(PDF|MD)<\/a>/g)];
+    for (const [label, extension] of [['PDF', 'pdf'], ['MD', 'md']]) {
+      const links = downloads.filter(link => link[2] === label);
+      assert.equal(links.length, 1, `${version} must have one ${label} download button`);
+      const href = links[0][1];
+      assert.ok(href.startsWith('/') && !href.startsWith('//') && !href.includes('..') && href.endsWith('.' + extension),
+        `${version} must link to a site ${label} file`);
+      assert.ok(readFileSync(join(out, href)).length > 0, `${version} ${label} download must be nonempty`);
+    }
+  }
+  const verificationRoot = join(out, 'verification/value-streams');
+  if (existsSync(verificationRoot)) {
+    for (const release of readdirSync(verificationRoot)) {
+      if (existsSync(join(verificationRoot, release, 'current.json'))) {
+        assert.ok(verifiedVersions.has(release), `${release} verification snapshot must have a release card`);
+      }
+    }
+  }
+  const cards = rows.filter(match => !match[1]).map(match => match[2]);
   assert.equal(cards.length, index.versions.length, 'one release card per download version');
   for (const entry of index.versions) {
     const cardsForVersion = cards.filter(card => card.includes(`<span class="releaseVersion">${entry.version}</span>`));
