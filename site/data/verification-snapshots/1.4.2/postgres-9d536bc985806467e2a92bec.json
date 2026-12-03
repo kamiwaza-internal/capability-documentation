@@ -1,0 +1,803 @@
+{
+  "schema": "public-value-stream-snapshot.v1",
+  "publishedAt": "2026-12-03T13:18:33.364973Z",
+  "recipeMap": {
+    "schema": "public-release-recipe-map.v1",
+    "release": "1.4.2",
+    "coreRevision": "79d571512972f25ce1bae9a028367d891cbf8cba",
+    "sourceStreamCount": 46,
+    "streams": [
+      {
+        "id": "Analyst:VS1",
+        "title": "VS1: Intake Mission and Create / Manage Projects",
+        "recipes": [
+          {
+            "id": "Analyst:VS1:project-invitation-sdk",
+            "title": "Create and share one Kaizen project by invitation",
+            "definitionRevision": 1,
+            "definitionSha256": "cd1287018dba667207131992e1cd2e95109aba9a45b3ed0e7e00744fc12dcbd2",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "accept-project-invitation",
+                "links": [
+                  {
+                    "role": "uses",
+                    "capabilityId": "kaizen.projects"
+                  }
+                ],
+                "scenarios": [
+                  "project-invitation-acceptance-grants-collaborator-membership"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Analyst:VS2",
+        "title": "VS2: Discover and Select Data Sources",
+        "recipes": [
+          {
+            "id": "Analyst:VS2:core-multimedia-ingest-search-sdk",
+            "title": "Ingest and search synthetic image, audio and video through Core",
+            "definitionRevision": 1,
+            "definitionSha256": "071a329725e7a08ebd54c0bc00834e6b3700a99bc4aedb77e0e1d2f75eb04e0d",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "core-multimedia-ingest-and-search",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "ingestion.multimedia-extraction"
+                  }
+                ],
+                "scenarios": [
+                  "core-mediated-synthetic-png-ocr-wav-transcription-and-mp4-frame-audio-extraction-unique-source-vector-search-and-owned-cleanup-excludes-ui-arbitrary-media-quality-and-physical-storage-erasure"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS2:owned-oauth-two-user",
+            "title": "Connect an owned OAuth provider, isolate two users and disconnect",
+            "definitionRevision": 1,
+            "definitionSha256": "2f0c8936df087419d5724eac66af12f66b4ded69898f504cb9d5a4c72fdb8f42",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "connectors.user-oauth-authorization"
+                  }
+                ],
+                "scenarios": [
+                  "UI-CONNECTOR-USER-OAUTH-01"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS2:registered-dataset-sdk-retrieval",
+            "title": "Register owned S3 datasets and retrieve exact seeded rows over inline and trusted Flight transports",
+            "definitionRevision": 1,
+            "definitionSha256": "61be82c70d8fc3ff073fb53017309e093530e564331081161652e0c6ace4b21d",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "uses",
+                    "capabilityId": "catalog.dataset-registry"
+                  },
+                  {
+                    "role": "verifies",
+                    "capabilityId": "retrieval.async-retrieval-jobs"
+                  }
+                ],
+                "scenarios": [
+                  "scoped-arrow-flight-retrieval-of-an-ingested-s3-dataset",
+                  "scoped-inline-retrieval-of-an-ingested-s3-dataset"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Analyst:VS5",
+        "title": "VS5: Configure, Manage, and Govern Agents / A2A Across the Kamiwaza Mesh",
+        "recipes": [
+          {
+            "id": "Analyst:VS5:canonical-conversation-stream-sdk",
+            "title": "Stream one canonical Kaizen conversation turn over the event stream",
+            "definitionRevision": 1,
+            "definitionSha256": "73b088149119be2afa7e86e63f20400b2688e746c275d8ae0d092ed60bb6bfa6",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "kaizen.conversation-event-streaming"
+                  }
+                ],
+                "scenarios": [
+                  "canonical-conversation-streams-a-replayed-marked-reply"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS5:conversation-streaming",
+            "title": "Follow and replay a primary Kaizen agent conversation turn",
+            "definitionRevision": 1,
+            "definitionSha256": "2d0d3ad27e5fc50304b344378246e7b4e2d7f01947e3104205d0f7397f46f0a4",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "replay-completed-turn",
+                "links": [
+                  {
+                    "role": "uses",
+                    "capabilityId": "kaizen.conversation-event-streaming"
+                  }
+                ],
+                "scenarios": [
+                  "member-replays-exact-reply-from-assistant-cursor"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS5:package-authoring-member-delegation",
+            "title": "Create and approve a skill package, then delegate to its agent",
+            "definitionRevision": 1,
+            "definitionSha256": "0f13e2626a483c08f3d068806cb40264d3df17b9643dfbb295443e6f37836328",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "kaizen.agent-packages"
+                  },
+                  {
+                    "role": "verifies",
+                    "capabilityId": "kaizen.agent-auto-routing"
+                  }
+                ],
+                "scenarios": [
+                  "kaizen-native-package-authoring-141"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS5:prebuilt-agents-selectable-sdk",
+            "title": "List the bundled Kaizen agents and run one selected agent",
+            "definitionRevision": 1,
+            "definitionSha256": "ca1fd143c42e34fad6894de9748a831d14bed048fcd2008210cd4de638614911",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "kaizen.prebuilt-agents"
+                  }
+                ],
+                "scenarios": [
+                  "bundled-specialist-agents-are-listed-and-selectable-for-chat"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS5:shared-chat-collaboration-ui",
+            "title": "Collaborate in a shared conversation with live artifacts, retained history and revocation",
+            "definitionRevision": 1,
+            "definitionSha256": "f594e2dea53783d96d34a0bfac62639ecdfe75d12ef537f8fb096551f34991d5",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "kaizen.conversation-event-streaming"
+                  }
+                ],
+                "scenarios": [
+                  "kaizen-native-shared-chat-streaming-141"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Analyst:VS5:supplied-specialist",
+            "title": "Start a conversation with a supplied Kaizen specialist",
+            "definitionRevision": 1,
+            "definitionSha256": "80ae65abc0ed2ee9c67191dd552d1117240002aea3db9b0dde29290c23888573",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-supplied-specialist-turn",
+                "links": [
+                  {
+                    "role": "uses",
+                    "capabilityId": "kaizen.prebuilt-agents"
+                  }
+                ],
+                "scenarios": [
+                  "bundled-specialist-agents-are-listed-and-selectable-for-chat"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Analyst:VS6",
+        "title": "VS6: Use Ontologies in Workroom",
+        "recipes": [
+          {
+            "id": "Analyst:VS6:federated-retrieval-mesh-sdk",
+            "title": "Discover and retrieve gated remote data inline, over SSE and over Flight through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "d4cd71184b640ff6fe34b7f8f99b5a97e6331d8278946d0aca28a916a510dfd0",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "federation.federated-retrieval"
+                  }
+                ],
+                "scenarios": [
+                  "federated-retrieval-across-a-shared-idp-pair-by-every-transport-under-receiver-authorization"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SysAdmin:Manage-Users-and-Access-Control",
+        "title": "Manage Users and Access Control",
+        "recipes": [
+          {
+            "id": "SysAdmin:Manage-Users-and-Access-Control:local-user-administration-sdk",
+            "title": "Administer one disposable local user end to end through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "ef973c7b0464d30adfedbea43e7afb92ffa6c567521c11f85237538d6d1961a0",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "auth.local-user-administration"
+                  }
+                ],
+                "scenarios": [
+                  "local-user-administration-with-non-admin-denial"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "SysAdmin:Manage-Users-and-Access-Control:personal-access-token-lifecycle-sdk",
+            "title": "Mint, inventory and revoke personal access tokens through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "30ddfcfc21edbd754deaf9ad02df497a23d35ef12d7001685d422511bf382ce9",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "auth.personal-access-tokens"
+                  }
+                ],
+                "scenarios": [
+                  "personal-access-token-authentication-and-revocation",
+                  "personal-access-token-inventory-and-individual-revocation"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "SysAdmin:Manage-Users-and-Access-Control:session-revocation-sdk",
+            "title": "Revoke exactly the targeted login session through admin and logout paths",
+            "definitionRevision": 1,
+            "definitionSha256": "c6e7435f29c46799198e29dfd5c36f8db6c6fc77e845d5c36472f20d2b2877df",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "auth.session-revocation"
+                  }
+                ],
+                "scenarios": [
+                  "logout-and-administrator-session-revocation-lifecycle"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SysAdmin:Support-Audit-and-Compliance",
+        "title": "Support Audit and Compliance",
+        "recipes": [
+          {
+            "id": "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk",
+            "title": "Trace a disposable viewer’s allowed and refused Workroom access through audit export",
+            "definitionRevision": 1,
+            "definitionSha256": "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-audit-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "platform.usage-and-audit"
+                  }
+                ],
+                "scenarios": [
+                  "fresh-attributable-activity-and-authorization-decision-export"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Operator:VS1",
+        "title": "VS1: Configure Models",
+        "recipes": [
+          {
+            "id": "Operator:VS1:cold-gguf-acquisition",
+            "title": "Acquire one previously absent quantized GGUF through the native SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "841a193e288184123be3c5d6025726062c68fb090ae7a994560e1d8c63ea923a",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "models.discover-and-download"
+                  }
+                ],
+                "scenarios": [
+                  "cold-quantized-model-acquisition"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Operator:VS1:cpu-model-lifecycle-and-text-client",
+            "title": "Deploy and retire one CPU model with real native OpenAI arithmetic completions",
+            "definitionRevision": 1,
+            "definitionSha256": "4a7c4363562ff2967bb05e6236e1411d8e141bfc0a1737a23484c9c2a04a0699",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "models.local-deployment"
+                  },
+                  {
+                    "role": "verifies",
+                    "capabilityId": "models.openai-compatible-inference"
+                  }
+                ],
+                "scenarios": [
+                  "cpu-model-lifecycle-and-arithmetic-through-the-sdk"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Operator:VS1:existing-external-chat-sdk",
+            "title": "Use an existing external model for one chat completion",
+            "definitionRevision": 1,
+            "definitionSha256": "7936758e6b5303c918e5f3c59a581dd68f68b2fbb6f9c13d74cda64740c6ff28",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "existing-external-chat",
+                "links": [
+                  {
+                    "role": "uses",
+                    "capabilityId": "models.external-endpoints"
+                  },
+                  {
+                    "role": "verifies",
+                    "capabilityId": "models.openai-compatible-inference"
+                  }
+                ],
+                "scenarios": [
+                  "existing-external-deployment-discovers-one-model-and-answers-through-kamiwaza"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Operator:VS1:nightly-llamacpp-lifecycle",
+            "title": "Deploy and retire one llama.cpp model",
+            "definitionRevision": 1,
+            "definitionSha256": "a55a8c6ad5f05cf2fd7dccb1c7813155fd9ecbbd0952780c0b3df9a0ba95806e",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "models.local-deployment"
+                  }
+                ],
+                "scenarios": [
+                  "model-config-and-local-deployment-lifecycle-through-the-sdk"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Operator:VS2",
+        "title": "VS2: Configure Data Connectors",
+        "recipes": [
+          {
+            "id": "Operator:VS2:catalog-secret-lifecycle-sdk",
+            "title": "Create, find and delete one governed catalog secret through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "c903ffd4b45f5ee768e0bd164de9dca123592afc9eeb109bf1fe26aed1350c96",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "catalog.secrets-management"
+                  }
+                ],
+                "scenarios": [
+                  "catalog-governed-secret-lifecycle"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Operator:VS3",
+        "title": "VS3: Configure MCP Tools and Applications",
+        "recipes": [
+          {
+            "id": "Operator:VS3:app-garden-sdk-lifecycle",
+            "title": "Deploy, inspect and retire one owned App Garden application through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "71c1ec40183444036be69fcdf9b2d955dadf7de6682f1a8a8c8e543c14cd47ce",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "apps.app-garden"
+                  }
+                ],
+                "scenarios": [
+                  "app-garden-deploy-lifecycle-and-reserved-environment-key-boundary"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Operator:VS3:skills-library-lifecycle-sdk",
+            "title": "Import, curate, export and soft-delete one skill package through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "463c87d9afe448cb43deb53253818ab9c095dd39d0c72542731fd6e98303e3ac",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "skills.skills-library"
+                  }
+                ],
+                "scenarios": [
+                  "skills-library-import-curation-export-and-soft-delete"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Operator:VS3:tool-shed-mcp-lifecycle-sdk",
+            "title": "Deploy, discover and stop one MCP tool server from the Tool Shed",
+            "definitionRevision": 1,
+            "definitionSha256": "6cfe96e772257e524b0fa8ad85f416acd4f50b5fd3b0b922f170a379e0b13abd",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "tools.mcp-tool-shed"
+                  }
+                ],
+                "scenarios": [
+                  "tool-shed-deploy-mcp-protocol-handshake-discovery-and-stop"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Operator:VS4",
+        "title": "VS4: Configure Users and Access",
+        "recipes": [
+          {
+            "id": "Operator:VS4:rebac-decisions-sdk",
+            "title": "Grant, check and revoke one ReBAC viewer relation through the SDK",
+            "definitionRevision": 1,
+            "definitionSha256": "39fb8014e911f88b45d833a0daf1a9dccaaa61c8d53240d74f3621770d88991b",
+            "sourceCommit": "4999a56b1d656fa0d0bc3745ebe4658dbac45c65",
+            "steps": [
+              {
+                "id": "complete-native-journey",
+                "links": [
+                  {
+                    "role": "verifies",
+                    "capabilityId": "authz.rebac-access-control"
+                  }
+                ],
+                "scenarios": [
+                  "rebac-attributable-allow-decisions-and-policy-shaped-denies"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "snapshot": "postgres-9d536bc985806467e2a92bec"
+  },
+  "capabilities": [
+    {
+      "id": "apps.app-garden",
+      "title": "apps.app-garden"
+    },
+    {
+      "id": "auth.local-user-administration",
+      "title": "auth.local-user-administration"
+    },
+    {
+      "id": "auth.personal-access-tokens",
+      "title": "auth.personal-access-tokens"
+    },
+    {
+      "id": "auth.session-revocation",
+      "title": "auth.session-revocation"
+    },
+    {
+      "id": "authz.rebac-access-control",
+      "title": "authz.rebac-access-control"
+    },
+    {
+      "id": "catalog.dataset-registry",
+      "title": "catalog.dataset-registry"
+    },
+    {
+      "id": "catalog.secrets-management",
+      "title": "catalog.secrets-management"
+    },
+    {
+      "id": "connectors.user-oauth-authorization",
+      "title": "connectors.user-oauth-authorization"
+    },
+    {
+      "id": "federation.federated-retrieval",
+      "title": "federation.federated-retrieval"
+    },
+    {
+      "id": "ingestion.multimedia-extraction",
+      "title": "ingestion.multimedia-extraction"
+    },
+    {
+      "id": "kaizen.agent-auto-routing",
+      "title": "kaizen.agent-auto-routing"
+    },
+    {
+      "id": "kaizen.agent-packages",
+      "title": "kaizen.agent-packages"
+    },
+    {
+      "id": "kaizen.conversation-event-streaming",
+      "title": "kaizen.conversation-event-streaming"
+    },
+    {
+      "id": "kaizen.prebuilt-agents",
+      "title": "kaizen.prebuilt-agents"
+    },
+    {
+      "id": "kaizen.projects",
+      "title": "kaizen.projects"
+    },
+    {
+      "id": "models.discover-and-download",
+      "title": "models.discover-and-download"
+    },
+    {
+      "id": "models.external-endpoints",
+      "title": "models.external-endpoints"
+    },
+    {
+      "id": "models.local-deployment",
+      "title": "models.local-deployment"
+    },
+    {
+      "id": "models.openai-compatible-inference",
+      "title": "models.openai-compatible-inference"
+    },
+    {
+      "id": "platform.usage-and-audit",
+      "title": "platform.usage-and-audit"
+    },
+    {
+      "id": "retrieval.async-retrieval-jobs",
+      "title": "retrieval.async-retrieval-jobs"
+    },
+    {
+      "id": "skills.skills-library",
+      "title": "skills.skills-library"
+    },
+    {
+      "id": "tools.mcp-tool-shed",
+      "title": "tools.mcp-tool-shed"
+    }
+  ],
+  "recipeVerifications": [
+    {
+      "id": "Analyst:VS2:registered-dataset-sdk-retrieval",
+      "revision": 1,
+      "recipeSha256": "61be82c70d8fc3ff073fb53017309e093530e564331081161652e0c6ace4b21d",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "SysAdmin:Manage-Users-and-Access-Control:local-user-administration-sdk",
+      "revision": 1,
+      "recipeSha256": "ef973c7b0464d30adfedbea43e7afb92ffa6c567521c11f85237538d6d1961a0",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "SysAdmin:Manage-Users-and-Access-Control:personal-access-token-lifecycle-sdk",
+      "revision": 1,
+      "recipeSha256": "30ddfcfc21edbd754deaf9ad02df497a23d35ef12d7001685d422511bf382ce9",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "SysAdmin:Manage-Users-and-Access-Control:session-revocation-sdk",
+      "revision": 1,
+      "recipeSha256": "c6e7435f29c46799198e29dfd5c36f8db6c6fc77e845d5c36472f20d2b2877df",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk",
+      "revision": 1,
+      "recipeSha256": "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS1:cold-gguf-acquisition",
+      "revision": 1,
+      "recipeSha256": "841a193e288184123be3c5d6025726062c68fb090ae7a994560e1d8c63ea923a",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS1:nightly-llamacpp-lifecycle",
+      "revision": 1,
+      "recipeSha256": "a55a8c6ad5f05cf2fd7dccb1c7813155fd9ecbbd0952780c0b3df9a0ba95806e",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS2:catalog-secret-lifecycle-sdk",
+      "revision": 1,
+      "recipeSha256": "c903ffd4b45f5ee768e0bd164de9dca123592afc9eeb109bf1fe26aed1350c96",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS3:app-garden-sdk-lifecycle",
+      "revision": 1,
+      "recipeSha256": "71c1ec40183444036be69fcdf9b2d955dadf7de6682f1a8a8c8e543c14cd47ce",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS3:skills-library-lifecycle-sdk",
+      "revision": 1,
+      "recipeSha256": "463c87d9afe448cb43deb53253818ab9c095dd39d0c72542731fd6e98303e3ac",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS3:tool-shed-mcp-lifecycle-sdk",
+      "revision": 1,
+      "recipeSha256": "6cfe96e772257e524b0fa8ad85f416acd4f50b5fd3b0b922f170a379e0b13abd",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    },
+    {
+      "id": "Operator:VS4:rebac-decisions-sdk",
+      "revision": 1,
+      "recipeSha256": "39fb8014e911f88b45d833a0daf1a9dccaaa61c8d53240d74f3621770d88991b",
+      "scope": "All mapped checks passed in one release run.",
+      "limits": []
+    }
+  ],
+  "valueStreamVerification": {
+    "counts": {
+      "parents": 46,
+      "passed": 4,
+      "failed": 0,
+      "incomplete": 3,
+      "not_run": 3,
+      "undefined": 36
+    },
+    "passed": [
+      {
+        "id": "SysAdmin:Manage-Users-and-Access-Control",
+        "title": "Manage Users and Access Control"
+      },
+      {
+        "id": "SysAdmin:Support-Audit-and-Compliance",
+        "title": "Support Audit and Compliance"
+      },
+      {
+        "id": "Operator:VS2",
+        "title": "VS2: Configure Data Connectors"
+      },
+      {
+        "id": "Operator:VS4",
+        "title": "VS4: Configure Users and Access"
+      }
+    ]
+  }
+}
