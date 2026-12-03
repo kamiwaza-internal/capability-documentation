@@ -757,6 +757,8 @@ public projection with `node site/scripts/stage-verification-snapshots.mjs --imp
 and add it to the release PR. The Capability site workflow publishes global
 and per-release current copies and retains the immutable snapshot URLs. Each
 snapshot also has a verification ZIP with the same JSON, a summary and checksums.
+The build generates PDF and Markdown verification reports from the same snapshot.
+CI checks for both download buttons and their files on every published release card.
 Keep private evidence in PostgreSQL. GitHub Pages artifacts are publicly readable.
 
 MCP reads the same HTTPS endpoint. The custom domain uses its existing Cloudflare

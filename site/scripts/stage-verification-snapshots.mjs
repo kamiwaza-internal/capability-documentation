@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {toZip} from './evidence-files.mjs';
+import {toPdf, toZip} from './evidence-files.mjs';
 import {unsafePublicText} from './public-output-privacy.mjs';
+import {toMarkdown} from '../src/evidence.mjs';
 import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease, verificationKitPath} from '../src/value-stream-snapshot.mjs';
 
 const source = new URL('../data/verification-snapshots/', import.meta.url);
@@ -101,6 +102,33 @@ SHA256SUMS lists the checksum of each file in the kit.
   return toZip([...files, {name: 'SHA256SUMS', data: checksums.join('\n') + '\n'}]);
 }
 
+function verificationReport(entry) {
+  const {release, publishedAt, recipeSnapshotId, recipeCoreRevision, valueStreamVerification, recipes} = entry;
+  const {passed, parents, failed, incomplete, not_run, undefined: undefinedCount} = valueStreamVerification.counts;
+  const title = `Kamiwaza ${release} verification report`;
+  const verifiedRecipes = recipes.filter(recipe => recipe.releaseVerification);
+  const blocks = [
+    {type: 'h', level: 1, text: title},
+    {type: 'p', text: `${passed} of ${parents} value streams verified. ${verifiedRecipes.length} of ${recipes.length} mapped recipes succeeded.`},
+    {type: 'p', text: `Value stream coverage includes ${failed} failed, ${incomplete} incomplete, ${not_run} not run and ${undefinedCount} without a mapped recipe.`},
+    {type: 'p', text: `Snapshot ${recipeSnapshotId} published ${publishedAt}. Core revision ${recipeCoreRevision}.`},
+    {type: 'p', text: 'Technical verification covers the recorded scope for this release. Human release approval is separate.'},
+    {type: 'h', level: 2, text: 'Verified value streams'},
+    ...(passed ? valueStreamVerification.passed.map(stream => ({type: 'li', level: 0, text: stream.title}))
+      : [{type: 'p', text: 'No value stream has a published pass.'}]),
+    {type: 'h', level: 2, text: 'Mapped recipes'},
+    ...recipes.flatMap(recipe => {
+      const outcome = recipe.releaseVerification;
+      return [
+        {type: 'h', level: 3, text: recipe.title},
+        {type: 'p', text: `${recipe.parentTitle} · ${outcome ? 'Succeeded' : 'No published pass'}`},
+        ...(outcome ? [{type: 'p', text: outcome.scope}, ...outcome.limits.map(text => ({type: 'li', level: 0, text}))] : []),
+      ];
+    }),
+  ];
+  return {md: toMarkdown(blocks), pdf: toPdf(blocks, {title, footer: `Kamiwaza ${release} verification`})};
+}
+
 export function stageVerificationSnapshots(out = defaultOut, check = false) {
   const build = new URL('verification/value-streams/', out);
   const output = check
@@ -114,6 +142,9 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
     for (const record of entries) {
       output(new URL(record.filename, target), record.raw);
       output(new URL(verificationKitPath(record.filename), target), verificationKit(record));
+      for (const [format, bytes] of Object.entries(verificationReport(record.entry))) {
+        output(new URL(verificationKitPath(record.filename, format), target), bytes);
+      }
     }
     output(new URL('current.json', target), current.raw);
     if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;

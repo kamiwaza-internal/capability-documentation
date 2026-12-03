@@ -282,6 +282,16 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
   const zipLink = `href="/verification/value-streams/${release}/${snapshotId}.zip"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
+  assert.match(home, /A Verification ZIP contains the published results and recipe mapping/);
+  assert.match(home, /For capability questions, attach the release’s Sales Dev Kit ZIP/);
+  assert.doesNotMatch(home, /Each ZIP includes all documents/);
+  const reportPath = `/verification/value-streams/${release}/${snapshotId}`;
+  assert.match(readFileSync(join(site, 'build', reportPath + '.pdf')).subarray(0, 5).toString(), /^%PDF-/);
+  const verificationReport = readFileSync(join(site, 'build', reportPath + '.md'), 'utf8');
+  assert.ok(verificationReport.includes(`${passed} of ${parents} value streams verified`));
+  for (const [extension, label] of [['pdf', 'PDF'], ['md', 'MD']]) {
+    assert.ok(home.includes(`href="${reportPath}.${extension}"`) && home.includes(`>${label}</a>`));
+  }
 
   assert.ok(home.includes(`href="/value-streams/?release=${release}">${passed} of ${parents} value streams verified</a> · ${succeeded} recipes succeeded`));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
@@ -368,6 +378,20 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(dashboard.indexOf('aria-label="Release verification summary"') < diagramAt);
   assert.ok(diagramAt < dashboard.indexOf('aria-label="Value stream results"'));
   assert.ok(catalog.includes('platform.api-reference'), 'the catalog retains the public API Reference stamp');
+  const homeFile = join(site, 'build/index.html');
+  const originalHome = readFileSync(homeFile, 'utf8');
+  for (const label of ['PDF', 'MD']) {
+    const extension = label.toLowerCase();
+    const href = `href="${reportPath}.${extension}"`;
+    const broken = originalHome.replace(href, `data-removed-${href}`);
+    assert.notEqual(broken, originalHome);
+    writeFileSync(homeFile, broken);
+    const gate = spawnSync(process.execPath, ['scripts/check-release-corpus.mjs'],
+      {cwd: site, encoding: 'utf8', timeout: 120000});
+    assert.notEqual(gate.status, 0, `a verification-only release without ${label} must fail CI`);
+    assert.ok(gate.stderr.includes(`${release} must have one ${label} download button`), gate.stderr);
+  }
+  writeFileSync(homeFile, originalHome);
   console.log(`Offline release-card build evidence: ${root}`);
 });
 
