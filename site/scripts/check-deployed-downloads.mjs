@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {verificationKitPath} from '../src/value-stream-snapshot.mjs';
 
 const origin = 'https://capabilities.kamiwaza.dev';
 const expected = JSON.parse(readFileSync(new URL('../build/evidence/index.json', import.meta.url)));
@@ -46,5 +47,10 @@ if (!accessRedirect || clientId) {
     assert.ok(deployed.ok, `Deployed verification JSON returned HTTP ${deployed.status}`);
     assert.deepEqual(await deployed.json(), snapshot, 'Live verification JSON differs from the approved artifact');
   }
-  console.log(`Verified the live ${snapshot.recipeMap.release} verification JSON.`);
+  const kitPath = verificationKitPath(prefix + snapshot.recipeMap.snapshot + '.json');
+  const kit = await fetchDeployment(kitPath);
+  assert.ok(kit.ok, `Deployed verification ZIP returned HTTP ${kit.status}`);
+  assert.ok(Buffer.from(await kit.arrayBuffer()).equals(readFileSync(new URL('../build' + kitPath, import.meta.url))),
+    'Live verification ZIP differs from the approved artifact');
+  console.log(`Verified the live ${snapshot.recipeMap.release} verification JSON and ZIP.`);
 }

@@ -8,7 +8,7 @@ import releaseCorpora from '../../data/release-corpora.json';
 import {CHANGE_NOTE, changesSince, evidenceVersions, shortList, STATUS_KEY, replayOperations, replayStatusKey} from '../evidence.mjs';
 import {salesKitPath} from '../sales-kit.mjs';
 import usePublishedVerification from '../use-published-verification';
-import {latestPublishedSnapshot, mergeVerificationReleases} from '../value-stream-snapshot.mjs';
+import {latestPublishedSnapshot, mergeVerificationReleases, verificationKitPath} from '../value-stream-snapshot.mjs';
 
 function ReleaseVerificationCounts({release, verification, recipes}) {
   if (!verification) return null;
@@ -56,7 +56,10 @@ export default function Home() {
               <span className="releaseVersion">{entry.version}</span>
               <ReleaseVerificationCounts release={entry.version} verification={entry.snapshot.valueStreamVerification}
                 recipes={entry.snapshot.recipes.filter(recipe => recipe.releaseVerification).length}/>
-            </div></li>;
+            </div>
+            <div className="releaseFiles"><nav className="fileGroup" aria-label={'Verification kit, ' + entry.version}>
+              <a href={verificationKitPath(entry.snapshot.snapshotPath)} download>Verification ZIP</a>
+            </nav></div></li>;
             const replay = entry.corpus?.currentVerification ? null : entry.replay ?? currentReplays.get(entry.version);
             const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
             const candidate = publishedByRelease.get(entry.version);

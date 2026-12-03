@@ -1,4 +1,5 @@
 import React, {useId, useState} from 'react';
+import {verificationKitPath} from '../value-stream-snapshot.mjs';
 import {capabilityVerdict, cleanTitle, linkedCapabilityIds, recipeProof, releaseVerificationSummary, streamPassed} from '../value-stream-map.mjs';
 
 function PassBar({label, result}) {
@@ -17,6 +18,7 @@ export function VerificationSummary({streams, corpus}) {
       Evidence from <a href={snapshotPath ?? `/release-stamps/${recipeSnapshotId}/bundle.json`}>snapshot {recipeSnapshotId}</a>
       {publishedAt && <> · {snapshotPath ? 'Snapshot dated' : 'Publication review opened'}{' '}
         <time dateTime={publishedAt}>{publishedAt.slice(0, 10)}</time> UTC</>}
+      {snapshotPath && <> · <a href={verificationKitPath(snapshotPath)} download>Verification ZIP</a></>}
     </p>}
     <p className="verificationScope">
       Value stream totals cover the published inventory. The map below shows {streams.length} mapped value streams.
