@@ -57,6 +57,18 @@ test('rejects unavailable endpoints and recipe verdicts that are not bound to th
   assert.throws(() => snapshotRelease(snapshot));
 });
 
+test('accepts value-stream row scenario ids in a recipe step and still refuses unsafe ones', () => {
+  // ENG-20606: Kajiya's UI journeys record scenarios such as Analyst:VS1/row-22.
+  const snapshot = publishedSnapshot();
+  snapshot.recipeMap.streams[0].recipes[0].steps[0].scenarios = ['Analyst:VS1/row-22', 'Analyst:VS2/row-6-m365'];
+  assert.doesNotThrow(() => snapshotRelease(snapshot));
+  for (const unsafe of ['/Analyst:VS1/row-22', ':row-22', 'Analyst:VS1/row 22', 'Analyst:VS1/row-22\n']) {
+    const refused = publishedSnapshot();
+    refused.recipeMap.streams[0].recipes[0].steps[0].scenarios = [unsafe];
+    assert.throws(() => snapshotRelease(refused), /Invalid scenario identifier/);
+  }
+});
+
 test('attaches bundled capability details only for the exact release snapshot and Core', () => {
   const live = snapshotRelease(publishedSnapshot());
   const original = live.capabilities[0];

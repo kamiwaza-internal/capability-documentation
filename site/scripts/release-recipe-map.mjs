@@ -2,7 +2,7 @@ import {assertPublicOutputSafe, unsafePublicText} from './public-output-privacy.
 import {id, list, requireValue, shape, text, unique} from './local-stamps.mjs';
 
 const streamId = /^(Analyst|Operator|SysAdmin):[A-Za-z0-9-]+$/;
-const scenarioId = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,239}$/;
+const scenarioId = /^[A-Za-z0-9][A-Za-z0-9._+:/-]{0,239}$/;
 const title = value => {
   text(value);
   requireValue(!unsafePublicText(value), 'Unsafe recipe map title');
