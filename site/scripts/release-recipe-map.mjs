@@ -1,7 +1,8 @@
 import {assertPublicOutputSafe, unsafePublicText} from './public-output-privacy.mjs';
 import {id, list, requireValue, shape, text, unique} from './local-stamps.mjs';
 
-const streamId = /^(Analyst|Operator|SysAdmin):[A-Za-z0-9-]+$/;
+// Persona streams (Operator:VS1) or Linear-inventory streams (Linear:P-EXT-849:extension-development, Linear:P-ENG-1141).
+export const streamId = /^(?:(?:Analyst|Operator|SysAdmin):[A-Za-z0-9-]+|Linear:P-[A-Z]+-\d+(?::[a-z0-9]+(?:-[a-z0-9]+)*)?)$/;
 const scenarioId = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,239}$/;
 const title = value => {
   text(value);
@@ -84,7 +85,7 @@ export function releaseMapRecipes(map, replay) {
     const verdict = verifications.get(recipe.id);
     const releaseVerification = verdict?.revision === recipe.definitionRevision && verdict.recipeSha256 === recipe.definitionSha256
       ? {...verdict, snapshotId: replay.id} : null;
-    return {...recipe, parentTitle: stream.title, releaseVerification,
+    return {...recipe, parentId: stream.id, parentTitle: stream.title, releaseVerification,
       orderedStepCount: recipe.steps.length, sourceVersion: map.release,
       capabilityIds: [...new Set(links.map(link => link.capabilityId))],
       reviewedVerifies: [...new Set(links.filter(link => link.role === 'verifies').map(link => link.capabilityId))],
