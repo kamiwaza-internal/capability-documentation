@@ -776,6 +776,54 @@
           ]
         }
       ]
+    },
+    {
+      "id": "Operator:Configure-Data-Connectors-Service-Accounts",
+      "title": "Configure Data Connectors – Service Accounts",
+      "recipes": [
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:catalog-secret-lifecycle",
+          "title": "Store and replace a connector credential without exposing its secret value",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "store-replace-and-check-secret-metadata",
+              "links": [
+                {
+                  "capabilityId": "catalog.secrets-management",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "catalog-secret-metadata-excludes-values-and-clobber-is-explicit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:service-account-source-access",
+          "title": "Connect a service-account data source and verify end-user access policy",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "connect-query-and-check-individual-access",
+              "links": [
+                {
+                  "capabilityId": "catalog.secrets-management",
+                  "role": "uses"
+                },
+                {
+                  "capabilityId": "connectors.managed-data-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "owned-service-account-source-query-enforces-user-entitlements"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
