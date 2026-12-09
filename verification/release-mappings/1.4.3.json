@@ -732,6 +732,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "Linear:P-EXT-849:extension-development",
+      "title": "Build, iterate and publish an extension",
+      "recipes": [
+        {
+          "id": "Linear:P-EXT-849:extension-development:generated-app-deploy-and-iterate",
+          "title": "Scaffold, validate, deploy, and revise a generated app",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "run-owned-generated-app-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "extensions.developer-path",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "generate-run-and-deploy-an-application-with-kz-ext"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Linear:P-EXT-849:extension-development:publish-extension-catalog-entry",
+          "title": "Publish and read back an extension catalog entry",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "publish-and-confirm-catalog-entry",
+              "links": [
+                {
+                  "capabilityId": "extensions.developer-path",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "publish-extension-catalog-entry-and-confirm-catalog-readback"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
