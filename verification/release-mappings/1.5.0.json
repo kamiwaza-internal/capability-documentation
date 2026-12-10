@@ -3,11 +3,11 @@
   "release": "1.5.0",
   "coreRevision": "0a26555f631397acbc20ae552800cdfcb0a49cb5",
   "predecessor": {
-    "release": "1.4.2",
-    "docsCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84",
-    "kitCommit": "d6bb462e76f8ecd9bcd104352e90797bed49801b",
-    "coreRevision": "79d571512972f25ce1bae9a028367d891cbf8cba",
-    "definitionSha256": "e801b69a19829a5ac7fc034f555980495b50952313f83397f3847d2c9254f851"
+    "release": "1.4.3",
+    "docsCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd",
+    "kitCommit": "d107588023ddb4c0a63ee65ae40c6f13459fe881",
+    "coreRevision": "a5e2582244470fb1413e8da3211896e821660f90",
+    "definitionSha256": "8ff9c4e4f070cc5b4906d0c3fa7b6512d39ff331e6f4c87b07ca097af317be81"
   },
   "streams": [
     {
@@ -20,8 +20,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "cd1287018dba667207131992e1cd2e95109aba9a45b3ed0e7e00744fc12dcbd2",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "b6eb6161d1a8c45ab18860ce4159bfb1a0bb3607a33a35f834cfe957b069a36c",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -229,8 +229,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "071a329725e7a08ebd54c0bc00834e6b3700a99bc4aedb77e0e1d2f75eb04e0d",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "94cc69b19ccfcfb203938b82a6ef3c2dd363676a8bcbc649b9b36ef1eada0d5e",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -253,8 +253,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "2f0c8936df087419d5724eac66af12f66b4ded69898f504cb9d5a4c72fdb8f42",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "908faeb570d4d94abd49435fc5f8bd6e70b8bba038bfc562742e75340a4b302f",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -277,8 +277,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "61be82c70d8fc3ff073fb53017309e093530e564331081161652e0c6ace4b21d",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "ba319faf4b763e3af84d61009a8ac63f096fc12914aa19b0196d25b46d5881b7",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -369,8 +369,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "73b088149119be2afa7e86e63f20400b2688e746c275d8ae0d092ed60bb6bfa6",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "0836e23fe88b8f03ac40979061377d541725dbf6e02ad17fc8f5f0ca0ee2b5e0",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -393,8 +393,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "2d0d3ad27e5fc50304b344378246e7b4e2d7f01947e3104205d0f7397f46f0a4",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "f8087db6e3643f8ad0d8c1d518fc91f12db5658648ebe4162034ab18417a1d70",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -417,8 +417,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "0f13e2626a483c08f3d068806cb40264d3df17b9643dfbb295443e6f37836328",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "8597b9bd7fdfecc233aa3330c13647ae56a8d4b262ac3193c1d0106e15eaae5c",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -445,8 +445,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "ca1fd143c42e34fad6894de9748a831d14bed048fcd2008210cd4de638614911",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "07af2ffdc681a4fa38482a242b245f487cfed29078e866e57322045299913cf5",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -469,8 +469,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "f594e2dea53783d96d34a0bfac62639ecdfe75d12ef537f8fb096551f34991d5",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "d511cc2985dd1cdefb28ed9a0c7be85ed66f9d8706e05790f7e56afe6f52dd38",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -493,8 +493,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "80ae65abc0ed2ee9c67191dd552d1117240002aea3db9b0dde29290c23888573",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "615a07a1685e9f05c63ed0ae990728a85c7c8cbc6ec9b1a0bdf3e1f705e3e51b",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -523,8 +523,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "d4cd71184b640ff6fe34b7f8f99b5a97e6331d8278946d0aca28a916a510dfd0",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "5a5edfda56feab8b9b7f68ec1598bcd6205f9d67f4f72cae47b3c2a9a95c5090",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -553,8 +553,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "ef973c7b0464d30adfedbea43e7afb92ffa6c567521c11f85237538d6d1961a0",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "29b251649d903116d020474713a2472afa0ac4567e86e7f4b757ed9142d39e1c",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -577,8 +577,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "30ddfcfc21edbd754deaf9ad02df497a23d35ef12d7001685d422511bf382ce9",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "6a121f091d291cf2cc76b5d58d7c77448a1dcc79cb177f9dc9d9a41af9f111a5",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -602,8 +602,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "c6e7435f29c46799198e29dfd5c36f8db6c6fc77e845d5c36472f20d2b2877df",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "e9423aef16c85422e11a136286b83b34caaec6507e3e7be674bc1c045fb7d970",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -632,8 +632,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "ae5622e7c4657013bb6b7cc6599b612ffc214793fa829ecca484b6b93b87580e",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -662,8 +662,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "841a193e288184123be3c5d6025726062c68fb090ae7a994560e1d8c63ea923a",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "1d6623d349211a919387487e7e25168e2398785178763aa0daf980bd9e5a44a6",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -686,8 +686,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "4a7c4363562ff2967bb05e6236e1411d8e141bfc0a1737a23484c9c2a04a0699",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "6688c65f98ecde25d7ddd6d40bbaca4dda0102a61a770cd5af47873dd6bbede2",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -714,8 +714,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "7936758e6b5303c918e5f3c59a581dd68f68b2fbb6f9c13d74cda64740c6ff28",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "3810d23193773560e0a5a8413ae7b529282ccfacb99921cf3936c8464cd59377",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -742,8 +742,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "a55a8c6ad5f05cf2fd7dccb1c7813155fd9ecbbd0952780c0b3df9a0ba95806e",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "837bae8ff9c97a28b8aac336822278e198c9c1da634aa5f620efa28c7e4a8eca",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -772,8 +772,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "c903ffd4b45f5ee768e0bd164de9dca123592afc9eeb109bf1fe26aed1350c96",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "4002a02813b1cd46703cabe16cc2c40344d817fbee5f07579c52540bc3b2391e",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -802,8 +802,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "71c1ec40183444036be69fcdf9b2d955dadf7de6682f1a8a8c8e543c14cd47ce",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "a5d3eb9a426cbdc9b1a4ab79038fafdf18712f00fd627c065397ede3fe82196c",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -826,8 +826,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "463c87d9afe448cb43deb53253818ab9c095dd39d0c72542731fd6e98303e3ac",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "8f8b5a54abb932f0cc5b3671d796713120a67fb1091865acb87b7912b5719ef4",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -850,8 +850,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "6cfe96e772257e524b0fa8ad85f416acd4f50b5fd3b0b922f170a379e0b13abd",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "368676767410ea2aef326a401948add7666809418fe1e5527e83e125bf8070d6",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -880,8 +880,8 @@
           "definitionRevision": 1,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "39fb8014e911f88b45d833a0daf1a9dccaaa61c8d53240d74f3621770d88991b",
-            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
+            "definitionSha256": "5edd2a98dce0e2354e8703ca463547cf2e4c574c4e606dbe25cbb0557fe809ca",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
           },
           "steps": [
             {
@@ -897,6 +897,202 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:Workroom",
+      "title": "Workroom",
+      "recipes": [
+        {
+          "id": "Analyst:Workroom:scoped-document-search-sdk",
+          "title": "Index and find a synthetic document within its Workroom",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "index-search-and-check-scope",
+              "links": [
+                {
+                  "capabilityId": "context.workroom-document-search",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "index-a-document-and-enforce-workroom-scoped-search"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "c37987f58ca2ae823001703894061ca329869c4a2b6fa0ae6c226d6a491f06fb",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Operator:VS7",
+      "title": "VS7: Create and Manage Workrooms",
+      "recipes": [
+        {
+          "id": "Operator:VS7:owned-workroom-lifecycle-sdk",
+          "title": "Create, find, update, and archive owned Workrooms",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "exercise-sdk-workroom-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "workrooms.create",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "workroom-creation-and-crud-lifecycle"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "0200405d8678de2663fa387bd1595785d220467232b56ff0246abf3425b07251",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
+        },
+        {
+          "id": "Operator:VS7:metadata-only-export-sdk",
+          "title": "Export a populated Workroom inventory without its file contents",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "export-and-check-inventory-without-payloads",
+              "links": [
+                {
+                  "capabilityId": "workrooms.export-bundle",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "a-populated-workroom-exports-metadata-and-inventory-never-its-payloads"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "3227fbdedf139d99c98b85e11acd1c50794eb6c36f4ca65dd5a4c1c84caeafc2",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Linear:P-EXT-849:extension-development",
+      "title": "Build, iterate and publish an extension",
+      "recipes": [
+        {
+          "id": "Linear:P-EXT-849:extension-development:generated-app-deploy-and-iterate",
+          "title": "Scaffold, validate, deploy, and revise a generated app",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "run-owned-generated-app-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "extensions.developer-path",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "generate-run-and-deploy-an-application-with-kz-ext"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "70137cc28a7d32b91551b058672b154d8e085650649eec317106b2e474deaa49",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
+        },
+        {
+          "id": "Linear:P-EXT-849:extension-development:publish-extension-catalog-entry",
+          "title": "Publish and read back an extension catalog entry",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "publish-and-confirm-catalog-entry",
+              "links": [
+                {
+                  "capabilityId": "extensions.developer-path",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "publish-extension-catalog-entry-and-confirm-catalog-readback"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "c18f6652b5223ad714a53a2ab440b5031011a7210e0981d635353e64084d09f1",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Operator:Configure-Data-Connectors-Service-Accounts",
+      "title": "Configure Data Connectors – Service Accounts",
+      "recipes": [
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:catalog-secret-lifecycle",
+          "title": "Store and replace a connector credential without exposing its secret value",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "store-replace-and-check-secret-metadata",
+              "links": [
+                {
+                  "capabilityId": "catalog.secrets-management",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "catalog-secret-metadata-excludes-values-and-clobber-is-explicit"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "5d0b8df5e107cf8436998772237619be597cb782d609a4e2ea0ec533ca10ba4a",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
+        },
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:service-account-source-access",
+          "title": "Connect a service-account data source and verify end-user access policy",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "connect-query-and-check-individual-access",
+              "links": [
+                {
+                  "capabilityId": "catalog.secrets-management",
+                  "role": "uses"
+                },
+                {
+                  "capabilityId": "connectors.managed-data-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "owned-service-account-source-query-enforces-user-entitlements"
+              ]
+            }
+          ],
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "86760d1eb85684eeae91da36ab700e7e42afbcc2d87a6323b279346253f54943",
+            "sourceCommit": "bad7a7cf079b71198811ca8172d87688a52c4ddd"
+          }
         }
       ]
     }
