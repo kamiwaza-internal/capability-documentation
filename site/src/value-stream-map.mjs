@@ -1,5 +1,6 @@
 // Group definitions by their stable persona/parent ID, never by a blended title.
-export const parentId = id => id.split(':').slice(0, 2).join(':');
+// Release maps carry the parent ID; splitting the recipe ID only works for two-part persona IDs.
+export const parentId = recipe => recipe.parentId ?? recipe.id.split(':').slice(0, 2).join(':');
 export const linkedCapabilityIds = recipe => recipe.capabilityIds ?? recipe.reviewedVerifies;
 export const cleanTitle = title => title.replace(/^VS[\d.-]+:\s*/, '');
 export const gapLabels = {
@@ -12,7 +13,7 @@ export const gapLabels = {
 export function streamInventory(corpus) {
   const groups = new Map();
   for (const recipe of corpus.recipes) {
-    const id = parentId(recipe.id);
+    const id = parentId(recipe);
     if (!groups.has(id)) groups.set(id, {id, persona: id.split(':')[0], recipes: []});
     groups.get(id).recipes.push(recipe);
   }

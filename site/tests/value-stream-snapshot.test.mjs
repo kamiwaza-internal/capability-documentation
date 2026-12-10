@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
+import {streamInventory} from '../src/value-stream-map.mjs';
 import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, mergeVerificationReleases, nightlySnapshotPath, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
@@ -67,6 +68,27 @@ test('accepts value-stream row scenario ids in a recipe step and still refuses u
     refused.recipeMap.streams[0].recipes[0].steps[0].scenarios = [unsafe];
     assert.throws(() => snapshotRelease(refused), /Invalid scenario identifier/);
   }
+});
+
+function renameStream(snapshot, to) {
+  const stream = snapshot.recipeMap.streams[0];
+  const from = stream.id;
+  const rename = value => value === from || value.startsWith(from + ':') ? to + value.slice(from.length) : value;
+  stream.id = to;
+  for (const recipe of stream.recipes) recipe.id = rename(recipe.id);
+  for (const row of [...snapshot.recipeVerifications, ...snapshot.valueStreamVerification.passed]) row.id = rename(row.id);
+  return stream;
+}
+
+test('accepts Linear-inventory parent stream IDs and groups their recipes under the full parent', () => {
+  const snapshot = publishedSnapshot();
+  const stream = renameStream(snapshot, 'Linear:P-EXT-849:extension-development');
+  const groups = streamInventory({recipes: snapshotRelease(snapshot).recipes});
+  assert.deepEqual(groups.find(group => group.id === stream.id).recipes.map(recipe => recipe.id),
+    stream.recipes.map(recipe => recipe.id));
+  const bad = publishedSnapshot();
+  renameStream(bad, 'Linear:extension-development');
+  assert.throws(() => snapshotRelease(bad), /Invalid parent value stream ID/);
 });
 
 test('attaches bundled capability details only for the exact release snapshot and Core', () => {
