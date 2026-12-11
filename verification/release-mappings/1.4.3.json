@@ -563,7 +563,7 @@
         {
           "id": "Operator:VS3:app-garden-sdk-lifecycle",
           "title": "Deploy, inspect and retire one owned App Garden application through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "71c1ec40183444036be69fcdf9b2d955dadf7de6682f1a8a8c8e543c14cd47ce",
@@ -587,7 +587,7 @@
         {
           "id": "Operator:VS3:skills-library-lifecycle-sdk",
           "title": "Import, curate, export and soft-delete one skill package through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "463c87d9afe448cb43deb53253818ab9c095dd39d0c72542731fd6e98303e3ac",
@@ -611,7 +611,7 @@
         {
           "id": "Operator:VS3:tool-shed-mcp-lifecycle-sdk",
           "title": "Deploy, discover and stop one MCP tool server from the Tool Shed",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "6cfe96e772257e524b0fa8ad85f416acd4f50b5fd3b0b922f170a379e0b13abd",
@@ -819,6 +819,95 @@
               ],
               "scenarios": [
                 "owned-service-account-source-query-enforces-user-entitlements"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents",
+      "title": "Monitor Health and Respond to Incidents",
+      "recipes": [
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:read-diagnostics-readiness-and-active-operations-sdk",
+          "title": "Read cluster diagnostics, resource readiness, and active operations using the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "read-cluster-diagnostics-resource-readiness-and-active-operations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:detect-investigate-and-respond-to-incident",
+          "title": "Detect, investigate and respond to a synthetic incident",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "detect-investigate-and-respond-to-incident"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:System-High-and-Banner-Configuration",
+      "title": "System High and Banner Configuration",
+      "recipes": [
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:consent-banner-embed-behavior-sdk",
+          "title": "Verify the served embed enforces consent and renders classification banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "capabilityId": "security.consent-and-banners",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "require-consent-per-browser-session-in-the-served-embed",
+                "render-top-and-bottom-classification-banners-in-the-served-embed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:configure-system-high-and-live-banners",
+          "title": "Configure System High and confirm the deployed UI displays the classification banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "capabilityId": "security.consent-and-banners",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "configure-system-high-and-verify-live-banners"
               ]
             }
           ]
