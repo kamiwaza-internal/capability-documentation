@@ -16,8 +16,8 @@
       "recipes": [
         {
           "id": "Analyst:VS1:project-invitation-sdk",
-          "title": "Create and share one Kaizen project by invitation",
-          "definitionRevision": 1,
+          "title": "Verify Kaizen project invitations, membership and Library link access",
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "cd1287018dba667207131992e1cd2e95109aba9a45b3ed0e7e00744fc12dcbd2",
@@ -33,7 +33,7 @@
                 }
               ],
               "scenarios": [
-                "project-invitation-acceptance-grants-collaborator-membership"
+                "project-invitations-membership-access-and-library-link-access-rules"
               ]
             }
           ]
@@ -95,7 +95,7 @@
         {
           "id": "Analyst:VS2:registered-dataset-sdk-retrieval",
           "title": "Register owned S3 datasets and retrieve exact seeded rows over inline and trusted Flight transports",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "61be82c70d8fc3ff073fb53017309e093530e564331081161652e0c6ace4b21d",
@@ -111,12 +111,12 @@
                 },
                 {
                   "capabilityId": "retrieval.async-retrieval-jobs",
-                  "role": "verifies"
+                  "role": "uses"
                 }
               ],
               "scenarios": [
-                "scoped-arrow-flight-retrieval-of-an-ingested-s3-dataset",
-                "scoped-inline-retrieval-of-an-ingested-s3-dataset"
+                "arrow-flight-retrieval-of-an-ingested-s3-dataset",
+                "inline-retrieval-of-an-ingested-s3-dataset"
               ]
             }
           ]
@@ -523,6 +523,44 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Operator:VS1:default-embedding-sdk",
+          "title": "Use the default local embedding model through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "native-default-embedding",
+              "links": [
+                {
+                  "capabilityId": "models.openai-compatible-inference",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "the-platform-default-embedding-model-serves-two-vectors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:text-inference",
+          "title": "Existing model deployment through native streamed text inference",
+          "definitionRevision": 2,
+          "steps": [
+            {
+              "id": "native-text-inference",
+              "links": [
+                {
+                  "capabilityId": "models.openai-compatible-inference",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "existing-deployment-streams-exact-native-sdk-text"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -550,6 +588,25 @@
               ],
               "scenarios": [
                 "catalog-governed-secret-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS2:managed-connector-lifecycle-sdk",
+          "title": "Deploy, check and retire one disposable managed connector",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "managed-connector-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "connectors.managed-data-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "disposable-managed-connector-registration-and-availability-lifecycle"
               ]
             }
           ]
@@ -908,6 +965,225 @@
               ],
               "scenarios": [
                 "configure-system-high-and-verify-live-banners"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS7",
+      "title": "VS7: Manage Ontologies",
+      "recipes": [
+        {
+          "id": "Analyst:VS7:seeded-workroom-subgraph-sdk",
+          "title": "Seed a scoped Workroom graph and exercise its chat model pin lifecycle",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "seeded-graph-and-model-pin",
+              "links": [
+                {
+                  "capabilityId": "ontology.workroom-knowledge-graph",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "seeded-workroom-graph-and-model-pin-lifecycle"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:Provision-and-Configure-Platform",
+      "title": "Provision and Configure Platform",
+      "recipes": [
+        {
+          "id": "SysAdmin:Provision-and-Configure-Platform:platform-readiness-smoke-sdk",
+          "title": "Check readiness counts during a disposable connector registration",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "check-post-install-readiness",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "platform-resource-counts-across-an-undeployed-connector-registration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Provision-and-Configure-Platform:install-and-recover-platform",
+          "title": "Install, configure and recover the platform",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-platform-provisioning",
+              "links": [],
+              "scenarios": [
+                "install-core-broker-customer-identity-check-telemetry-and-verify-reboot-recovery"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:Track-Usage-by-Users",
+      "title": "Track Usage by Users",
+      "recipes": [
+        {
+          "id": "SysAdmin:Track-Usage-by-Users:attributable-dataset-activity-sdk",
+          "title": "Find one member's fresh dataset activity and access decisions",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "correlate-owned-member-activity",
+              "links": [
+                {
+                  "capabilityId": "platform.usage-and-audit",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "attributed-allow-and-deny-activity-appears-in-platform-audit-records"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Track-Usage-by-Users:report-user-usage",
+          "title": "Produce a time-bounded user usage report and timeline",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-usage-report",
+              "links": [],
+              "scenarios": [
+                "report-user-usage-correlate-telemetry-and-validate-session-teardown"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions",
+      "title": "SysAdmin Assistant for Operational Questions",
+      "recipes": [
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:copilot-governed-protocol-sdk",
+          "title": "Check Copilot action visibility and a governed scripted run",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "check-role-and-run-boundaries",
+              "links": [
+                {
+                  "capabilityId": "platform.admin-copilot",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "copilot-questions-explicit-confirmation-ownership-and-turn-budgets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:answer-grounded-operational-questions",
+          "title": "Answer operational questions with grounded deployment evidence",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-grounded-operational-questions",
+              "links": [],
+              "scenarios": [
+                "ground-operational-answers-in-approved-docs-logs-metrics-and-inventory"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:VS9",
+      "title": "VS9: Provision, Operate, and Govern Agent/A2A Mesh Infrastructure",
+      "recipes": [
+        {
+          "id": "SysAdmin:VS9:cluster-pairing-shared-idp-sdk",
+          "title": "Pair, inspect, allowlist, diagnose and disconnect a shared_idp federation through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.cluster-pairing",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "pair-inspect-select-identity-allowlist-diagnose-strip-source-authority-and-disconnect-a-shared-idp-federation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:execution-gates-layers-sdk",
+          "title": "Install, bind, layer, clear and enforce a cluster execution gate through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.execution-gates",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "execution-gates-on-a-shared-idp-receiver-install-discover-bind-read-clear-and-every-refusal-before-dispatch"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:remote-jobs-mesh-sdk",
+          "title": "Submit, run, monitor, cancel and bound remote jobs across a shared_idp pair through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.remote-jobs",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "submit-run-monitor-and-cancel-remote-jobs-across-a-shared-idp-pair"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:operate-agent-a2a-mesh",
+          "title": "Provision and operate Agent/A2A gateways and task services",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-agent-a2a-mesh-operations",
+              "links": [],
+              "scenarios": [
+                "provision-gateways-discover-agent-cards-run-a2a-tasks-and-verify-failover"
               ]
             }
           ]
