@@ -824,6 +824,95 @@
           ]
         }
       ]
+    },
+    {
+      "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents",
+      "title": "Monitor Health and Respond to Incidents",
+      "recipes": [
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:read-diagnostics-readiness-and-active-operations-sdk",
+          "title": "Read cluster diagnostics, resource readiness, and active operations using the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "read-cluster-diagnostics-resource-readiness-and-active-operations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:detect-investigate-and-respond-to-incident",
+          "title": "Detect, investigate and respond to a synthetic incident",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "detect-investigate-and-respond-to-incident"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:System-High-and-Banner-Configuration",
+      "title": "System High and Banner Configuration",
+      "recipes": [
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:consent-banner-embed-behavior-sdk",
+          "title": "Verify the served embed enforces consent and renders classification banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "capabilityId": "security.consent-and-banners",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "require-consent-per-browser-session-in-the-served-embed",
+                "render-top-and-bottom-classification-banners-in-the-served-embed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:configure-system-high-and-live-banners",
+          "title": "Configure System High and confirm the deployed UI displays the classification banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "capabilityId": "security.consent-and-banners",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "configure-system-high-and-verify-live-banners"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
