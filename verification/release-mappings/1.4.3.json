@@ -284,7 +284,7 @@
         {
           "id": "Analyst:VS6:federated-retrieval-mesh-sdk",
           "title": "Discover and retrieve gated remote data inline, over SSE and over Flight through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "d4cd71184b640ff6fe34b7f8f99b5a97e6331d8278946d0aca28a916a510dfd0",
@@ -393,7 +393,7 @@
         {
           "id": "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk",
           "title": "Trace a disposable viewer’s allowed and refused Workroom access through audit export",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38",
@@ -571,7 +571,7 @@
         {
           "id": "Operator:VS2:catalog-secret-lifecycle-sdk",
           "title": "Create, find and delete one governed catalog secret through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "c903ffd4b45f5ee768e0bd164de9dca123592afc9eeb109bf1fe26aed1350c96",
