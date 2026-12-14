@@ -19,7 +19,7 @@ function ReleaseVerificationCounts({release, verification, recipes}) {
 function VerificationDownload({snapshot, includeReports = false}) {
   if (!snapshot?.snapshotPath) return null;
   return <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + snapshot.release}>
-    <a href={verificationKitPath(snapshot.snapshotPath)} download>Verification ZIP</a>
+    <a href={verificationKitPath(snapshot.snapshotPath)} download>ZIP</a>
     {includeReports && <>
       <a href={verificationKitPath(snapshot.snapshotPath, 'pdf')} title="Verification report PDF" download>PDF</a>
       <a href={verificationKitPath(snapshot.snapshotPath, 'md')} title="Verification report Markdown" download>MD</a>
