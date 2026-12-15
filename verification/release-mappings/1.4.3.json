@@ -446,8 +446,8 @@
         },
         {
           "id": "Operator:VS1:cpu-model-lifecycle-and-text-client",
-          "title": "Deploy and retire one CPU model with real native OpenAI arithmetic completions",
-          "definitionRevision": 1,
+          "title": "Deploy one CPU model, check arithmetic and logs, and retire its configuration",
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "4a7c4363562ff2967bb05e6236e1411d8e141bfc0a1737a23484c9c2a04a0699",
@@ -463,7 +463,7 @@
                 },
                 {
                   "capabilityId": "models.openai-compatible-inference",
-                  "role": "verifies"
+                  "role": "uses"
                 }
               ],
               "scenarios": [
