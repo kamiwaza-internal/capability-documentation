@@ -393,7 +393,7 @@
         {
           "id": "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk",
           "title": "Trace a disposable viewer’s allowed and refused Workroom access through audit export",
-          "definitionRevision": 2,
+          "definitionRevision": 3,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38",
