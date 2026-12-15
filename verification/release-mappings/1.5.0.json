@@ -856,7 +856,7 @@
               "links": [
                 {
                   "capabilityId": "models.external-endpoints",
-                  "role": "verifies"
+                  "role": "uses"
                 }
               ],
               "scenarios": [
