@@ -356,6 +356,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Analyst:VS2:run-now-managed-ingest",
+          "title": "Run on-demand ingestion, check dataset ownership and poll job status, then trigger a managed connector",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "ingestion.scheduled-ingest",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "run-now-ingestion-requester-ownership-pollable-job-and-managed-dde-trigger"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -619,6 +638,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "SysAdmin:Manage-Users-and-Access-Control:projected-workload-discovery",
+          "title": "Discover an attestation profile from a registered workload and reject anonymous discovery",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "delegation.workload-identity-and-attestation",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "scoped-projected-workload-attested-discovery-and-anonymous-refusal"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -807,6 +845,44 @@
             "definitionSha256": "87014b9fee530c6d76b76cec054357632b0026b9af57ba7f5b97168c2a4b7582",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "Operator:VS1:owned-external-models",
+          "title": "Discover, register, serve and retire chat and embedding models on an owned private provider",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "models.external-endpoints",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "owned-external-models-discover-register-serve-and-retire"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:tenant-two-device-vllm",
+          "title": "Serve with vLLM on two same-node NVIDIA devices and verify topology refusals and cleanup",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "models.tensor-parallel-serving",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "tenant-nvidia-vllm-two-device-same-node-serving-peer-topology-refusal-and-cleanup"
+              ]
+            }
+          ]
         }
       ]
     },
