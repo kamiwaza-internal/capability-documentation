@@ -115,3 +115,61 @@ test('validates pass membership in both directions and renders all supported lab
     'A required check failed in the decisive attempt.',
   ]);
 });
+
+const partialSnapshotId = 'postgres-6f9ce8c55e2293c716089e64';
+const partialPin = {snapshotId: partialSnapshotId, sha256: '462bc054ace519ddf43152a1de5a8751f9a9ee020ab0fc865b9e41727332f4f6'};
+const partialBytes = readFileSync(new URL('../data/verification-snapshots/1.4.3/' + partialSnapshotId + '.json', import.meta.url));
+
+function partialFixture(sysadminStatuses = ['incomplete', 'incomplete', 'passed', 'not_run']) {
+  const input = fixture();
+  input.snapshot = partialSnapshotId;
+  let index = 0;
+  input.rows = input.rows.map(row => row.streamId === sysadmin
+    ? {...row, status: sysadminStatuses[index++]} : row);
+  return input;
+}
+
+test('the exact retained partial snapshot rejects a failed stream when the published count is zero', () => {
+  assert.equal(JSON.parse(partialBytes).valueStreamVerification.counts.failed, 0);
+  assert.equal(read(partialFixture(), partialBytes, partialPin).rows[0].status, 'incomplete');
+  const invalid = partialFixture(['failed', 'incomplete', 'passed', 'not_run']);
+  assert.throws(() => read(invalid, partialBytes, partialPin), /exceed historical aggregate counts/);
+});
+
+test('two pilot stream rows cannot both claim the same single aggregate slot', () => {
+  const base = JSON.parse(partialBytes);
+  const summary = base.valueStreamVerification;
+  summary.passed = summary.passed.filter(row => row.id !== operator);
+  summary.counts.passed -= 1;
+  summary.counts.incomplete += summary.counts.not_run;
+  summary.counts.not_run = 1;
+  base.recipeVerifications = base.recipeVerifications.filter(
+    row => !row.id.startsWith(sysadmin + ':') && !row.id.startsWith(operator + ':'));
+  const frozen = bytes(base);
+  const sidecar = partialFixture();
+  sidecar.rows = sidecar.rows.map(row => ({...row, status: 'not_run'}));
+  assert.throws(() => read(sidecar, frozen, {...partialPin, sha256: sha(frozen)}), /exceed historical aggregate counts/);
+});
+
+test('rejects impossible stream and recipe combinations within the published count budget', () => {
+  const failedRecipe = partialFixture(['incomplete', 'failed', 'passed', 'not_run']);
+  assert.throws(() => read(failedRecipe, partialBytes, partialPin), /Contradictory stream and recipe verdicts/);
+  const unobservedWithPass = partialFixture(['not_run', 'not_run', 'passed', 'not_run']);
+  assert.throws(() => read(unobservedWithPass, partialBytes, partialPin), /Contradictory stream and recipe verdicts/);
+
+  const input = fixture();
+  input.rows[2] = {...input.rows[2], status: 'not_run'};
+  assert.throws(() => read(input), /approved pass membership/);
+
+  const altered = JSON.parse(partialBytes);
+  const summary = altered.valueStreamVerification;
+  summary.passed = summary.passed.filter(row => row.id !== operator);
+  summary.counts.passed -= 1;
+  summary.counts.incomplete += 1;
+  altered.recipeVerifications = altered.recipeVerifications.filter(row => !row.id.startsWith(operator + ':'));
+  const frozen = bytes(altered);
+  const oneRecipe = partialFixture();
+  oneRecipe.rows = oneRecipe.rows.map(row => row.streamId === operator
+    ? {...row, status: row.recipeId === null ? 'incomplete' : 'not_run'} : row);
+  assert.throws(() => read(oneRecipe, frozen, {...partialPin, sha256: sha(frozen)}), /Contradictory stream and recipe verdicts/);
+});

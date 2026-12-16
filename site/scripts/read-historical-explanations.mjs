@@ -33,7 +33,30 @@ function approvedMembership(snapshot) {
   return membership;
 }
 
-function explainedRows(rows, membership) {
+function consistentVerdicts(stream, recipes) {
+  if (recipes.length === 1) return stream === recipes[0];
+  switch (stream) {
+    case 'passed': return recipes.every(status => status === 'passed');
+    // An older stream failure can coexist with newer passing recipe attempts.
+    case 'failed': return recipes.some(status => status === 'failed' || status === 'passed');
+    case 'incomplete': return !recipes.includes('failed') && recipes.some(status => status !== 'not_run');
+    case 'not_run': return recipes.every(status => status === 'not_run');
+    default: return false;
+  }
+}
+
+function checkStreamVerdicts(statuses, counts) {
+  const remaining = {...counts};
+  for (const scoped of statuses.values()) {
+    const stream = scoped.get(null);
+    remaining[stream] -= 1;
+    requireValue(remaining[stream] >= 0, 'Pilot stream verdicts exceed historical aggregate counts');
+    const recipes = [...scoped].filter(([id]) => id !== null).map(([, status]) => status);
+    requireValue(consistentVerdicts(stream, recipes), 'Contradictory stream and recipe verdicts');
+  }
+}
+
+function explainedRows(rows, membership, counts) {
   requireValue(Array.isArray(rows) && rows.length === 6, 'Expected all six pilot explanation rows');
   const statuses = new Map([...membership.keys()].map(id => [id, new Map()]));
   for (const row of rows) {
@@ -47,6 +70,7 @@ function explainedRows(rows, membership) {
     requireValue((status === 'passed') === expected.get(recipeId), 'Explanation differs from approved pass membership');
     scoped.set(recipeId, status);
   }
+  checkStreamVerdicts(statuses, counts);
   return [...membership].flatMap(([streamId, recipes]) => [...recipes.keys()].map(recipeId => {
     const status = statuses.get(streamId).get(recipeId);
     return {streamId, recipeId, status, label: labels[status]};
@@ -66,7 +90,7 @@ export function readHistoricalExplanations(snapshotBytes, snapshotPin, sidecarBy
   requireValue(sidecar.release === '1.4.3' && sidecar.release === snapshot.release &&
     sidecar.snapshot === snapshot.recipeSnapshotId, 'Explanation targets a different historical snapshot');
   return {release: snapshot.release, snapshot: snapshot.recipeSnapshotId,
-    rows: explainedRows(sidecar.rows, approvedMembership(snapshot))};
+    rows: explainedRows(sidecar.rows, approvedMembership(snapshot), snapshot.valueStreamVerification.counts)};
 }
 
 export function renderHistoricalExplanations(snapshotBytes, snapshotPin, sidecarBytes, sidecarSha256) {
