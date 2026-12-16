@@ -12,10 +12,11 @@ import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, me
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
 
-test('1.5 scoped SDK recipes preserve scenario and claim boundaries without replay credit', () => {
+test('1.5 scoped SDK recipes preserve scenario and claim boundaries against stale replay credit', () => {
   const mapping = JSON.parse(readFileSync(new URL('../../verification/release-mappings/1.5.0.json', import.meta.url)));
   const recipes = releaseMapRecipes(mapping);
-  // The workload producer uses the scoped SDK evidence map, distinct from default discovery.
+  // SDK 3d0fb22ad847920a70eef915e78dc4da42324435, tests/e2e/capability_map.yaml
+  // and tests/e2e/scoped/workload-identity-134.yaml for scoped workload discovery.
   const expected = [
     ['Analyst:VS2:run-now-managed-ingest', 'run-now-ingestion-requester-ownership-pollable-job-and-managed-dde-trigger',
       ['ingestion.scheduled-ingest']],
@@ -32,7 +33,14 @@ test('1.5 scoped SDK recipes preserve scenario and claim boundaries without repl
     assert.deepEqual(recipe.steps.map(step => [step.id, step.scenarios]), [['complete-native-journey', [scenario]]], id);
     assert.deepEqual(recipe.reviewedVerifies, verifies, id);
     assert.deepEqual(recipe.capabilityIds, verifies.length ? verifies : ['models.external-endpoints'], id);
-    assert.equal(recipe.releaseVerification, null, id);
+    const digest = 'a'.repeat(64);
+    const pinned = {...recipe, definitionSha256: digest};
+    const map = {...mapping, streams: [{recipes: [pinned]}]};
+    const verdict = {id, revision: recipe.definitionRevision, recipeSha256: digest};
+    const credit = row => releaseMapRecipes(map, {id: 'replay', recipeVerifications: [row]})[0].releaseVerification;
+    assert.equal(credit({...verdict, revision: verdict.revision + 1}), null, id);
+    assert.equal(credit({...verdict, recipeSha256: 'b'.repeat(64)}), null, id);
+    assert.deepEqual(credit(verdict), {...verdict, snapshotId: 'replay'}, id);
   }
 });
 
