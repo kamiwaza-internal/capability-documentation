@@ -9,8 +9,27 @@ export const nightlySnapshotPath = base + '/nightly.json';
 
 export const verificationKitPath = (snapshotPath, format = 'zip') => snapshotPath.replace(/\.json$/, '.' + format);
 
-export function snapshotRelease(snapshot) {
-  shape(snapshot, ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification']);
+const historicalStreams = new Set(['SysAdmin:Manage-Users-and-Access-Control', 'Operator:VS4']);
+
+function historicalExclusions(exclusions, recipeMap) {
+  requireValue(recipeMap.release === '1.4.3' && recipeMap.sourceStreamCount === 1 &&
+    recipeMap.streams.length === 1 && historicalStreams.has(recipeMap.streams[0].id),
+    'Snapshot exclusions are limited to the two 1.4.3 historical streams');
+  // Closed vocabulary for the local pilot. Only approved public labels may pass through.
+  const labels = [...list(exclusions, 1)];
+  requireValue(labels.every(value => value === 'Live evidence'), 'Unsupported snapshot exclusion');
+  return labels;
+}
+
+export function snapshotRelease(snapshot, historicalSnapshotId) {
+  const fields = ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification'];
+  const hasExclusions = Object.hasOwn(snapshot ?? {}, 'exclusions');
+  if (historicalSnapshotId !== undefined) {
+    requireValue(typeof historicalSnapshotId === 'string' && /^postgres-[a-f0-9]{24}$/.test(historicalSnapshotId) &&
+      snapshot?.recipeMap?.snapshot === historicalSnapshotId, 'Historical snapshot identity mismatch');
+    if (hasExclusions) fields.push('exclusions');
+  }
+  shape(snapshot, fields);
   requireValue(snapshot.schema === 'public-value-stream-snapshot.v1', 'Unsupported value-stream snapshot');
   instant(snapshot.publishedAt);
   const {recipeMap, capabilities, recipeVerifications, valueStreamVerification} = snapshot;
@@ -50,12 +69,13 @@ export function snapshotRelease(snapshot) {
     capabilities: renderedCapabilities, recipeVerifications, valueStreamVerification,
   };
   validateReleaseRecipeMap(recipeMap, {releaseStamps: [entry]});
+  const exclusionFields = hasExclusions ? {exclusions: historicalExclusions(snapshot.exclusions, recipeMap)} : {};
   assertPublicOutputSafe(JSON.stringify(snapshot));
   const snapshotPath = base + '/' + release + '/' + snapshotId + '.json';
   return {
     release, capabilities: renderedCapabilities, recipes: releaseMapRecipes(recipeMap, entry),
     establishedScopedProofs: [], sourceStreamCount: recipeMap.sourceStreamCount,
-    valueStreamVerification, snapshotPath, publishedAt: snapshot.publishedAt,
+    valueStreamVerification, snapshotPath, publishedAt: snapshot.publishedAt, ...exclusionFields,
     recipeSnapshotId: snapshotId, recipeCoreRevision: coreRevision,
     sourceIdentity: [`Publication ${snapshotId}`, `Core revision ${coreRevision}`], gaps: [],
   };
