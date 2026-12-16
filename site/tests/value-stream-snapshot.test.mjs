@@ -3,6 +3,7 @@ import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {releaseMapRecipes} from '../scripts/release-recipe-map.mjs';
 import {readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
 import {streamInventory} from '../src/value-stream-map.mjs';
@@ -10,6 +11,38 @@ import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, me
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
+
+test('1.5 scoped SDK recipes preserve scenario and claim boundaries against stale replay credit', () => {
+  const mapping = JSON.parse(readFileSync(new URL('../../verification/release-mappings/1.5.0.json', import.meta.url)));
+  const recipes = releaseMapRecipes(mapping);
+  // SDK 3d0fb22ad847920a70eef915e78dc4da42324435, tests/e2e/capability_map.yaml
+  // and tests/e2e/scoped/workload-identity-134.yaml for scoped workload discovery.
+  const expected = [
+    ['Analyst:VS2:run-now-managed-ingest', 'run-now-ingestion-requester-ownership-pollable-job-and-managed-dde-trigger',
+      ['ingestion.scheduled-ingest']],
+    ['SysAdmin:Manage-Users-and-Access-Control:projected-workload-discovery',
+      'scoped-projected-workload-attested-discovery-and-anonymous-refusal', ['delegation.workload-identity-and-attestation']],
+    ['Operator:VS1:owned-external-models', 'owned-external-models-discover-register-serve-and-retire', []],
+    ['Operator:VS1:tenant-two-device-vllm', 'tenant-nvidia-vllm-two-device-same-node-serving-peer-topology-refusal-and-cleanup',
+      ['models.tensor-parallel-serving']],
+  ];
+  for (const [id, scenario, verifies] of expected) {
+    const matches = recipes.filter(recipe => recipe.id === id);
+    assert.equal(matches.length, 1, id);
+    const [recipe] = matches;
+    assert.deepEqual(recipe.steps.map(step => [step.id, step.scenarios]), [['complete-native-journey', [scenario]]], id);
+    assert.deepEqual(recipe.reviewedVerifies, verifies, id);
+    assert.deepEqual(recipe.capabilityIds, verifies.length ? verifies : ['models.external-endpoints'], id);
+    const digest = 'a'.repeat(64);
+    const pinned = {...recipe, definitionSha256: digest};
+    const map = {...mapping, streams: [{recipes: [pinned]}]};
+    const verdict = {id, revision: recipe.definitionRevision, recipeSha256: digest};
+    const credit = row => releaseMapRecipes(map, {id: 'replay', recipeVerifications: [row]})[0].releaseVerification;
+    assert.equal(credit({...verdict, revision: verdict.revision + 1}), null, id);
+    assert.equal(credit({...verdict, recipeSha256: 'b'.repeat(64)}), null, id);
+    assert.deepEqual(credit(verdict), {...verdict, snapshotId: 'replay'}, id);
+  }
+});
 
 test('reads nightly status from the authenticated site origin', async () => {
   const expected = {schema: 'published-kajiya-nightly.v1', completedAt: '2026-12-02T00:00:01Z', result: 'passed'};
@@ -56,6 +89,18 @@ test('rejects unavailable endpoints and recipe verdicts that are not bound to th
   const snapshot = publishedSnapshot();
   snapshot.recipeVerifications[0].recipeSha256 = '0'.repeat(64);
   assert.throws(() => snapshotRelease(snapshot));
+});
+
+test('accepts value-stream row scenario ids in a recipe step and still refuses unsafe ones', () => {
+  // ENG-20606: Kajiya's UI journeys record scenarios such as Analyst:VS1/row-22.
+  const snapshot = publishedSnapshot();
+  snapshot.recipeMap.streams[0].recipes[0].steps[0].scenarios = ['Analyst:VS1/row-22', 'Analyst:VS2/row-6-m365'];
+  assert.doesNotThrow(() => snapshotRelease(snapshot));
+  for (const unsafe of ['/Analyst:VS1/row-22', ':row-22', 'Analyst:VS1/row 22', 'Analyst:VS1/row-22\n']) {
+    const refused = publishedSnapshot();
+    refused.recipeMap.streams[0].recipes[0].steps[0].scenarios = [unsafe];
+    assert.throws(() => snapshotRelease(refused), /Invalid scenario identifier/);
+  }
 });
 
 function renameStream(snapshot, to) {

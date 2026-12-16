@@ -3,7 +3,7 @@ import {id, list, requireValue, shape, text, unique} from './local-stamps.mjs';
 
 // Persona streams (Operator:VS1) or Linear-inventory streams (Linear:P-EXT-849:extension-development, Linear:P-ENG-1141).
 export const streamId = /^(?:(?:Analyst|Operator|SysAdmin):[A-Za-z0-9-]+|Linear:P-[A-Z]+-\d+(?::[a-z0-9]+(?:-[a-z0-9]+)*)?)$/;
-const scenarioId = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,239}$/;
+const scenarioId = /^[A-Za-z0-9][A-Za-z0-9._+:/-]{0,239}$/;
 const title = value => {
   text(value);
   requireValue(!unsafePublicText(value), 'Unsafe recipe map title');
