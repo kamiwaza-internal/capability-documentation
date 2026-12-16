@@ -3,6 +3,7 @@ import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {releaseMapRecipes} from '../scripts/release-recipe-map.mjs';
 import {readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
 import {streamInventory} from '../src/value-stream-map.mjs';
@@ -10,6 +11,30 @@ import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, me
 
 const read = name => JSON.parse(readFileSync(new URL('../data/' + name, import.meta.url)));
 const projection = (rows, fields) => rows.map(row => Object.fromEntries(fields.map(key => [key, row[key]])));
+
+test('1.5 scoped SDK recipes preserve scenario and claim boundaries without replay credit', () => {
+  const mapping = JSON.parse(readFileSync(new URL('../../verification/release-mappings/1.5.0.json', import.meta.url)));
+  const recipes = releaseMapRecipes(mapping);
+  // The workload producer uses the scoped SDK evidence map, distinct from default discovery.
+  const expected = [
+    ['Analyst:VS2:run-now-managed-ingest', 'run-now-ingestion-requester-ownership-pollable-job-and-managed-dde-trigger',
+      ['ingestion.scheduled-ingest']],
+    ['SysAdmin:Manage-Users-and-Access-Control:projected-workload-discovery',
+      'scoped-projected-workload-attested-discovery-and-anonymous-refusal', ['delegation.workload-identity-and-attestation']],
+    ['Operator:VS1:owned-external-models', 'owned-external-models-discover-register-serve-and-retire', []],
+    ['Operator:VS1:tenant-two-device-vllm', 'tenant-nvidia-vllm-two-device-same-node-serving-peer-topology-refusal-and-cleanup',
+      ['models.tensor-parallel-serving']],
+  ];
+  for (const [id, scenario, verifies] of expected) {
+    const matches = recipes.filter(recipe => recipe.id === id);
+    assert.equal(matches.length, 1, id);
+    const [recipe] = matches;
+    assert.deepEqual(recipe.steps.map(step => [step.id, step.scenarios]), [['complete-native-journey', [scenario]]], id);
+    assert.deepEqual(recipe.reviewedVerifies, verifies, id);
+    assert.deepEqual(recipe.capabilityIds, verifies.length ? verifies : ['models.external-endpoints'], id);
+    assert.equal(recipe.releaseVerification, null, id);
+  }
+});
 
 test('reads nightly status from the authenticated site origin', async () => {
   const expected = {schema: 'published-kajiya-nightly.v1', completedAt: '2026-12-02T00:00:01Z', result: 'passed'};
