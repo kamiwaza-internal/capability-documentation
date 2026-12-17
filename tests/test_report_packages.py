@@ -2,6 +2,7 @@ import hashlib
 import runpy
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -32,6 +33,24 @@ class ReportPackages(unittest.TestCase):
         with ZipFile(self.folder / "kit.zip", "w") as kit:
             for name, data in files.items():
                 kit.writestr(name, data)
+
+    def test_only_complete_pending_report_can_be_withdrawn(self):
+        root = self.folder.parent
+        report = root / "reports" / self.folder.name
+        deleted = f"D\0reports/{report.name}/results.json\0"
+        pending = b'{"status":"release_verification_pending"}'
+        approved = b'{"recipeMap":{"release":"2.0.1"}}'
+        base = "b" * 40
+        with patch("subprocess.check_output", side_effect=[deleted, pending]):
+            guard["check_changes"](root, base)
+        with patch("subprocess.check_output", side_effect=[deleted, approved]):
+            with self.assertRaisesRegex(ValueError, "complete withdrawal"):
+                guard["check_changes"](root, base)
+        report.mkdir(parents=True)
+        (report / "results.md").write_text("Leftover file")
+        with patch("subprocess.check_output", side_effect=[deleted, pending]):
+            with self.assertRaisesRegex(ValueError, "complete withdrawal"):
+                guard["check_changes"](root, base)
 
     def test_complete_and_linked(self):
         check_package(self.folder, self.links)
