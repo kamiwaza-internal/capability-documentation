@@ -8,6 +8,8 @@ This repository is for developers building on Kamiwaza and for partners who need
 answer "does the platform do X?" accurately. Every claim states its conditions and
 limits, and says whether it is only documented or also verified.
 
+**[1.4.4 test results · December 17, 2026](reports/1.4.4-2026-12-17/results.md)** — Review the observed outcomes for all 49 recipes and the gaps that remain before release verification.
+
 ## Three ways to use it
 
 | You want to | Do this |
