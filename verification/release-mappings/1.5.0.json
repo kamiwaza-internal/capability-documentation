@@ -1,7 +1,7 @@
 {
   "schema": "release-recipe-definition.v1",
   "release": "1.5.0",
-  "coreRevision": "0a26555f631397acbc20ae552800cdfcb0a49cb5",
+  "coreRevision": "5cd8d76e6e5350492cc408491453158f1f1f8b69",
   "predecessor": {
     "release": "1.4.3",
     "docsCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa",
