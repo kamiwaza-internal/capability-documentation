@@ -16,15 +16,37 @@ function ReleaseVerificationCounts({release, verification, recipes}) {
   return <p><Link to={`/value-streams/?release=${encodeURIComponent(release)}`}>{passed} of {parents} value streams verified</Link> · {recipes} recipes succeeded</p>;
 }
 
-function VerificationDownload({snapshot, includeReports = false}) {
-  if (!snapshot?.snapshotPath) return null;
-  return <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + snapshot.release}>
-    <a href={verificationKitPath(snapshot.snapshotPath)} download>ZIP</a>
-    {includeReports && <>
-      <a href={verificationKitPath(snapshot.snapshotPath, 'pdf')} title="Verification report PDF" download>PDF</a>
-      <a href={verificationKitPath(snapshot.snapshotPath, 'md')} title="Verification report Markdown" download>MD</a>
-    </>}
-  </nav>;
+function ReleaseDownloads({entry, live}) {
+  const {version, snapshot, id} = entry;
+  const base = id && '/reports/' + id + '/';
+  const zip = base ? base + 'kit.zip' : snapshot ? verificationKitPath(snapshot.snapshotPath) : entry.path + '.zip';
+  const report = ext => base ? base + 'results.' + ext : snapshot ? verificationKitPath(snapshot.snapshotPath, ext) : salesKitPath(version) + '.' + ext;
+  const title = base || snapshot ? 'Verification report' : 'Complete Sales Dev Kit';
+  return <div className="releaseFiles">
+    <nav className="fileGroup" aria-label={'For agents, ' + version}>
+      <span className="fileGroupLabel">For agents</span>
+      <a href={zip} title={base || snapshot ? 'Verification kit' : 'All readable documents and machine-readable source records, in labeled folders'} download>ZIP</a>
+    </nav>
+    {live?.snapshotPath && <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + version}>
+      <a href={verificationKitPath(live.snapshotPath)} download>Verification ZIP</a>
+    </nav>}
+    <nav className="fileGroup" aria-label={'For people, ' + version}>
+      <span className="fileGroupLabel">For people</span>
+      <a href={report('pdf')} title={title + ' PDF'} download>PDF</a>
+      <a href={report('md')} title={title + ' Markdown'} download>MD</a>
+      {base && <a href={report('docx')} title="Verification report Word document" download>DOCX</a>}
+    </nav>
+  </div>;
+}
+
+function Observation({report}) {
+  const {date, streams, recipes} = report;
+  return <article data-report={report.id}>
+    <p><strong>Verification pending</strong> · Test results from <time dateTime={date}>{date}</time></p>
+    <p>Tests passed for {streams.passed} of {streams.total} value streams and {recipes.passed} of {recipes.total} recipes.
+      {' '}These results have no release credit.</p>
+    <ReleaseDownloads entry={report}/>
+  </article>;
 }
 
 function Changes({entry}) {
@@ -45,7 +67,12 @@ export default function Home() {
   const publishedByRelease = new Map(published.map(entry => [entry.release, entry]));
   const standalone = published.filter(entry => !versions.some(version => version.version === entry.release))
     .map(snapshot => ({version: snapshot.release, snapshot}));
-  const cards = [...versions, ...standalone].sort((left, right) => right.version.localeCompare(left.version, 'en', {numeric: true}));
+  const observations = siteConfig.customFields.observations ?? [];
+  const cards = [...versions, ...standalone];
+  for (const {version} of observations) {
+    if (!cards.some(card => card.version === version)) cards.push({version, reportOnly: true});
+  }
+  cards.sort((left, right) => right.version.localeCompare(left.version, 'en', {numeric: true}));
   const kinds = Array.from(new Set(versions.map(entry => entry.kind)));
   const currentReplays = new Map();
   for (const snapshot of publication.releaseStamps ?? []) {
@@ -63,12 +90,18 @@ export default function Home() {
         {cards.length === 0 ? <p>No releases are published yet. No verification is implied.</p> :
           <ul className="releaseList">
           {cards.map(entry => {
+            const reports = observations.filter(report => report.version === entry.version)
+              .map(report => <Observation key={report.id} report={report}/>);
+            if (entry.reportOnly) return <li key={entry.version} className="releaseRow" data-report-only="true">
+              <span className="releaseVersion">{entry.version}</span>
+              {reports}
+            </li>;
             if (entry.snapshot) return <li key={entry.version} className="releaseRow" data-verification-only="true"><div className="releaseText">
               <span className="releaseVersion">{entry.version}</span>
               <ReleaseVerificationCounts release={entry.version} verification={entry.snapshot.valueStreamVerification}
                 recipes={entry.snapshot.recipes.filter(recipe => recipe.releaseVerification).length}/>
             </div>
-            <div className="releaseFiles"><VerificationDownload snapshot={entry.snapshot} includeReports/></div></li>;
+            <ReleaseDownloads entry={entry}/>{reports}</li>;
             const replay = entry.corpus?.currentVerification ? null : entry.replay ?? currentReplays.get(entry.version);
             const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
             const candidate = publishedByRelease.get(entry.version);
@@ -87,19 +120,7 @@ export default function Home() {
               </details>
               <Changes entry={entry} />
             </div>
-            <div className="releaseFiles">
-              <nav className="fileGroup" aria-label={'For AI, ' + entry.version}>
-                <span className="fileGroupLabel">For AI</span>
-                <a href={entry.path + '.zip'} title="All readable documents and machine-readable source records, in labeled folders" download>ZIP</a>
-              </nav>
-              <nav className="fileGroup" aria-label={'For people, ' + entry.version}>
-                <span className="fileGroupLabel">For people</span>
-                <a href={salesKitPath(entry.version) + '.pdf'} title="Complete Sales Dev Kit PDF" download>PDF</a>
-                <a href={salesKitPath(entry.version) + '.md'} title="Complete Sales Dev Kit Markdown" download>MD</a>
-              </nav>
-
-              <VerificationDownload snapshot={live}/>
-            </div>
+            <ReleaseDownloads entry={entry} live={live}/>{reports}
           </li>;})}</ul>}
         <p className="machineLinks">A Verification ZIP contains the published results and recipe mapping, a README and checksums. The verification report is available as PDF and Markdown. A Sales Dev Kit ZIP includes documents in a human-readable folder and source records in a machine-readable folder. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
       </section>

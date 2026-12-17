@@ -7,6 +7,7 @@ import {dirname, join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
+import {checkObservationLinks, observationFiles, observationReports} from '../scripts/verification-reports.mjs';
 import {zipMembers} from '../scripts/check-release-corpus.mjs';
 import {publicationDigest} from '../scripts/sales-guidance.mjs';
 import {historicalPublication} from './fixtures/historical-publication.mjs';
@@ -38,7 +39,7 @@ function assertReleaseCards(site) {
     const matches = cards.filter(card => card.includes(`<span class="releaseVersion">${entry.version}</span>`));
     assert.equal(matches.length, 1, `${entry.version} renders exactly once`);
     const groups = [...matches[0].matchAll(/<nav class="fileGroup" aria-label="([^"]+)">([\s\S]*?)<\/nav>/g)];
-    assert.deepEqual(groups.map(group => group[1]), [`For AI, ${entry.version}`, `For people, ${entry.version}`]);
+    assert.deepEqual(groups.map(group => group[1]), [`For agents, ${entry.version}`, `For people, ${entry.version}`]);
     const actions = groups.flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*download[^>]*>([^<]+)<\/a>/g)]
       .map(match => ({label: match[2], path: match[1]})));
     assert.deepEqual(actions, [
@@ -72,7 +73,7 @@ function assertHomeAndDownloads(site, version, expectedInDigest) {
   }
   const zip = readFileSync(join(site, 'build', index.versions[0].files.zip.path));
   for (const name of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS']) assert.ok(zip.includes(name), `Missing in zip: ${name}`);
-  for (const label of ['For AI', 'For people', 'human-readable folder', 'machine-readable folder']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
+  for (const label of ['For agents', 'For people', 'human-readable folder', 'machine-readable folder']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
   assertReleaseCards(site);
   const summary = readFileSync(join(site, 'build', index.versions[0].files.summaryMd.path), 'utf8');
   assert.ok(summary.includes(`# Kamiwaza ${version}: features at a glance`));
@@ -241,6 +242,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const site = join(root, 'site');
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/verification-results', 'docusaurus.config.js', 'package.json', 'package-lock.json'])
     cpSync(join(source, path), join(site, path), {recursive: true});
+  cpSync(join(source, '../reports'), join(root, 'reports'), {recursive: true});
   cpSync(join(source, '../corpus'), join(root, 'corpus'), {recursive: true});
   if (existsSync(join(source, 'static/current-verification'))) cpSync(join(source, 'static/current-verification'), join(site, 'static/current-verification'), {recursive:true});
   // Exercise the new source-intake path without changing evidence or production bindings.
@@ -263,6 +265,14 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.equal(build.status, 0, build.stdout + build.stderr);
   const map = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
   const home = readFileSync(join(site, 'build/index.html'), 'utf8').replaceAll('<!-- -->', '');
+  const reports = observationReports();
+  assert.ok(reports.length, 'Expected a dated observation report');
+  checkObservationLinks(home, reports);
+  for (const {path, bytes} of observationFiles()) {
+    assert.ok(readFileSync(join(site, 'build', path)).equals(bytes), path);
+    assert.throws(() => checkObservationLinks(home.replace(path, '/missing'), reports), /Missing/);
+  }
+  assert.throws(() => checkObservationLinks(home.replaceAll('Verification pending', 'Verified'), reports), /Missing pending/);
   assert.doesNotMatch(home, /class="homeFlow"|Published mapping for 1\.4\.1/);
   assert.doesNotMatch(home, /id="verification"/);
   assert.ok(map.includes('id="stream-map"'), 'the Value Streams tab keeps the interactive graph');
@@ -280,6 +290,11 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.deepEqual([...verificationZip.keys()], ['README.md', 'verification.json', 'SHA256SUMS']);
   assert.deepEqual(verificationZip.get('verification.json'), currentBytes);
   assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
+  const verificationCard = [...home.matchAll(/<li class="releaseRow" data-verification-only="true">([\s\S]*?)<\/li>/g)]
+    .find(match => match[1].includes(`<span class="releaseVersion">${release}</span>`))?.[1];
+  assert.ok(verificationCard, `missing verification card for ${release}`);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>ZIP<\/a><\/nav>/);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a><\/nav>/);
   const zipLink = `href="/verification/value-streams/${release}/${snapshotId}.zip"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
   assert.match(home, /A Verification ZIP contains the published results and recipe mapping/);

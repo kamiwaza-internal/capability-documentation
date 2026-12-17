@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {appendFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {stageVerificationSnapshots} from './stage-verification-snapshots.mjs';
 import {publishCurrentVerification, publishVerificationHistory} from './current-verification.mjs';
@@ -16,7 +16,7 @@ import {validateGuidance} from './sales-guidance.mjs';
 import {validateReleaseRecipeMap} from './release-recipe-map.mjs';
 import {loadRoadmapVerification, roadmapBlocks, roadmapFilename} from './roadmap-verification.mjs';
 import {validateStreams} from './value-streams.mjs';
-import {loadVerificationReports} from './verification-reports.mjs';
+import {loadVerificationReports, observationFiles} from './verification-reports.mjs';
 import {salesKitDocument, salesKitPath} from '../src/sales-kit.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -216,7 +216,10 @@ export function emitBundles(publication, out) {
 
 export default function bundlePlugin() {
   return {name: 'published-evidence-bundles', async postBuild({outDir}) {
-    // Keep staticDirectories disabled; copy only the reviewed site icon.
+    for (const file of observationFiles()) {
+      mkdirSync(dirname(join(outDir, file.path)), {recursive: true});
+      writeFileSync(join(outDir, file.path), file.bytes);
+    }
     writeFileSync(join(outDir, 'favicon.svg'), readFileSync(new URL('../static/favicon.svg', import.meta.url)));
     const data = JSON.parse(readFileSync(new URL('../data/publication.json', import.meta.url), 'utf8'));
     emitBundles(data, outDir);
