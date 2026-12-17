@@ -8,7 +8,7 @@ import {emitBundles, emitEvidence} from './published-bundles.mjs';
 import {validateDescriptions} from './project-descriptions.mjs';
 import {loadReleaseCorpora, sha256} from './release-corpora.mjs';
 import {loadReleaseWork} from './release-work.mjs';
-import {loadVerificationReports} from './verification-reports.mjs';
+import {loadVerificationReports, observationFiles, checkObservationLinks} from './verification-reports.mjs';
 import {assertPublicOutputSafe} from './public-output-privacy.mjs';
 import {validateReleaseStamps} from './release-stamps.mjs';
 import {replayOperations} from '../src/evidence.mjs';
@@ -51,12 +51,14 @@ function checkHomeDownloadCards(home, index, publication, out) {
   assert.ok(!home.includes('Release build verification'), 'release replay must not render as a second release section');
   const section = home.match(/<section aria-labelledby="releases">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section, 'missing Releases section');
-  const rows = [...section.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
+  const catalog = section.replace(/<article data-report="[^"]+">[\s\S]*?<\/article>/g, '');
+  const rows = [...catalog.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
   const verifiedVersions = new Set();
   for (const [, attributes, card] of rows) {
     const version = card.match(/<span class="releaseVersion">([^<]+)<\/span>/)?.[1];
     assert.ok(version, 'Published release card is missing its version');
     assert.ok(!verifiedVersions.has(version), `${version} must have exactly one release card`);
+    if (attributes.includes('data-report-only="true"')) continue;
     verifiedVersions.add(version);
     if (attributes) downloadGroups(card, version);
     const downloads = [...card.matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>(PDF|MD)<\/a>/g)];
@@ -204,5 +206,10 @@ export function checkReleaseCorpusBuild({repo = root, out = join(repo, 'site/bui
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const build = join(root, 'site/build');
+  checkObservationLinks(readFileSync(join(build, 'index.html'), 'utf8'));
+  for (const file of observationFiles()) {
+    assert.ok(readFileSync(join(build, file.path)).equals(file.bytes), 'Changed download ' + file.path);
+  }
   checkReleaseCorpusBuild();
 }

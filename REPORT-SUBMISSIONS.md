@@ -15,7 +15,10 @@ Include those six files and `SHA256SUMS` at the root of the ZIP, byte-for-byte.
 Run `python3 site/scripts/check_report_packages.py "$(git merge-base origin/main HEAD)"` after committing.
 Review all formats for matching outcomes and public-safe content. Preserve prior reports in place.
 
-Repository reports provide dated observations on GitHub. Only the approved publication flow can update the release catalog or grant verified status.
+The site lists each new report under its release on the Releases page, including versions with no approved snapshot. The dated report stays separate when official results arrive. Use the packaged report schema with `evidence_date`, `status` set to `release_verification_pending`, zero `accepted_from_run`, `observed` outcome counts and `defined_streams` with recipe outcomes. Never combine results from different dates.
+
+Run `npm run build` and `npm run check:release-corpus` in `site/`. Confirm the release card shows the observed counts and pending status. The checker compares all four downloads against the submitted files. Verify the live page and downloads after deployment. A successful artifact check alone cannot establish live publication.
+Only the approved publication flow can update the release catalog or grant verified status.
 
 ## Site supplements
 

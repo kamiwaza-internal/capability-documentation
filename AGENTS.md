@@ -2,7 +2,7 @@
 
 ## Before preparing verification results
 
-Read [report submissions](REPORT-SUBMISSIONS.md) and [verification status](VERIFICATION-STATUS.md). Identify the requested publication destination and check the existing download format. A mapping PR defines the tests. A repository report shares observations on GitHub. A site publication requires an approved snapshot and a successful deployment. Report the actual destination and status.
+Read [report submissions](REPORT-SUBMISSIONS.md) and [verification status](VERIFICATION-STATUS.md). Identify the requested publication destination and check the existing download format. A mapping PR defines the tests. A repository report must appear on GitHub and the site’s Releases page as a dated observation. Official verification requires an approved snapshot. Report the actual destination and status.
 
 ## Before opening a repository report PR
 
@@ -16,4 +16,4 @@ Read [report submissions](REPORT-SUBMISSIONS.md) and [verification status](VERIF
 
 Use the shared release download component on every release card, including verification-only releases. Keep **For agents** visible beside ZIP and **For people** beside PDF and Markdown. Run the site build and `npm run check:release-corpus` in `site/` to check the rendered labels and links.
 
-Use the approved release publication workflow for catalog changes. Preserve the separate dated supplement format under `site/static/verification-results/`. If the requested release has no published download, flag the missing prerequisite before presenting a GitHub report as an alternative. Do not claim site publication until the deployed page and its downloads have been checked.
+Use the approved release publication workflow for catalog changes. Preserve the separate dated supplement format under `site/static/verification-results/`. Never stop at a README link. Inspect the built Releases page for the version, observed counts, pending label and all four downloads. Compare every file to the submitted bytes. A missing approved snapshot must keep the observations separate from verified totals, without hiding the report. If Cloudflare prevents live checks, explicitly report that gap. Do not claim site publication until the deployed page and its downloads have been checked.
