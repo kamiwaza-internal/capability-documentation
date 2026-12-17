@@ -35,6 +35,13 @@ jobs:
       - name: Verify the Capabilities MCP tool
         working-directory: mcp
         run: npm ci --ignore-scripts && npm test
+      - name: Verify repository report downloads and agent ZIP contents
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          PUBLICATION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 -B -m unittest discover -s ../tests -p test_report_packages.py
+          python3 -B scripts/check_report_packages.py "$PUBLICATION_BASE_SHA"
       - name: Keep report submissions separate from site changes
         if: github.event_name == 'pull_request'
         env:

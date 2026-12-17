@@ -1,5 +1,24 @@
 # Verification report submissions
 
+## Repository reports
+
+For an observation report in `reports/X.Y.Z-YYYY-MM-DD-topic/`, link these four downloads from the repository README.
+
+- For agents (ZIP) — `kit.zip`
+- Markdown — `results.md`
+- Word — `results.docx`
+- PDF — `results.pdf`
+
+Include `README.md`, `AGENTS.md` and `results.json` with a top-level `release` matching the directory version.
+List SHA-256 checksums for those three files and the three report formats in `SHA256SUMS`.
+Include those six files and `SHA256SUMS` at the root of the ZIP, byte-for-byte.
+Run `python3 site/scripts/check_report_packages.py "$(git merge-base origin/main HEAD)"` after committing.
+Review all formats for matching outcomes and public-safe content. Preserve prior reports in place.
+
+Repository reports provide dated observations on GitHub. Only the approved publication flow can update the release catalog or grant verified status.
+
+## Site supplements
+
 For an already published version, add exactly two files in a new directory:
 
 ```

@@ -1,0 +1,57 @@
+import hashlib
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+guard = runpy.run_path(str(ROOT / "site/scripts/check_report_packages.py"))
+check_package = guard["check_package"]
+
+
+class ReportPackages(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name) / "2.0.1-2026-12-01-example"
+        self.folder.mkdir()
+        self.links = "".join(f"[download](reports/{self.folder.name}/{n})" for n in guard["DOWNLOADS"])
+        for name in guard["CONTENTS"]:
+            (self.folder / name).write_text("Report")
+        (self.folder / "results.pdf").write_bytes(b"%PDF-1.7")
+        (self.folder / "results.json").write_text('{"release":"2.0.1"}')
+        with ZipFile(self.folder / "results.docx", "w") as doc:
+            doc.writestr("[Content_Types].xml", "<Types/>")
+            doc.writestr("word/document.xml", "<document/>")
+        files = {name: (self.folder / name).read_bytes() for name in guard["CONTENTS"]}
+        files["SHA256SUMS"] = "".join(
+            f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in files.items()
+        ).encode()
+        (self.folder / "SHA256SUMS").write_bytes(files["SHA256SUMS"])
+        with ZipFile(self.folder / "kit.zip", "w") as kit:
+            for name, data in files.items():
+                kit.writestr(name, data)
+
+    def test_complete_and_linked(self):
+        check_package(self.folder, self.links)
+        with self.assertRaisesRegex(ValueError, "link results.docx"):
+            check_package(self.folder, self.links.replace("results.docx", "results.pdf"))
+
+    def test_missing_companions(self):
+        for path in self.folder.iterdir():
+            if path.name != "results.md":
+                path.unlink()
+        with self.assertRaisesRegex(ValueError, "missing.*kit.zip.*results.docx"):
+            check_package(self.folder, self.links)
+
+    def test_stale_checksum(self):
+        (self.folder / "results.md").write_text("Changed outcomes")
+        with self.assertRaisesRegex(ValueError, "stale SHA256SUMS"):
+            check_package(self.folder, self.links)
+
+    def test_changed_archive(self):
+        with ZipFile(self.folder / "kit.zip", "a") as kit:
+            kit.writestr("unreviewed.txt", "unexpected")
+        with self.assertRaisesRegex(ValueError, "ZIP members"):
+            check_package(self.folder, self.links)
