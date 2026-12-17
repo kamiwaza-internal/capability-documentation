@@ -24,7 +24,7 @@ const fixtureHome = (index, source = publication) => `<section aria-labelledby="
     .sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
   return `<li class="releaseRow"><span class="releaseVersion">${entry.version}</span>${replay
     ? `<span>${replay.counts.releaseStamped} of ${replay.counts.included} included capabilities; ${replayOperations(replay) ? `${replayOperations(replay).headline}; ${replayOperations(replay).breakdown}` : `${replay.counts.failed} failed selections; ${replay.counts.notStamped} not stamped`}; Human release sign-off: ${replay.approval.status}</span>`
-    : ''}<nav class="fileGroup" aria-label="For AI, ${entry.version}"><a href="${entry.files.zip.path}" download="">ZIP</a></nav><nav class="fileGroup" aria-label="For people, ${entry.version}"><a href="${entry.files.salesPdf.path}" download="">PDF</a><a href="${entry.files.salesMd.path}" download="">MD</a></nav></li>`;
+    : ''}<nav class="fileGroup" aria-label="For agents, ${entry.version}"><span class="fileGroupLabel">For agents</span><a href="${entry.files.zip.path}" download="">ZIP</a></nav><nav class="fileGroup" aria-label="For people, ${entry.version}"><span class="fileGroupLabel">For people</span><a href="${entry.files.salesPdf.path}" download="">PDF</a><a href="${entry.files.salesMd.path}" download="">MD</a></nav></li>`;
 }).join('')}</ul></section>`;
 
 test('site workflow runs the consistency check after the production build', () => {
@@ -60,7 +60,8 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
   assert.equal(checkReleaseCorpusBuild({out}), index.versions.length);
   for (const [changed, reason] of [
     [validHome.replace(entry.files.salesPdf.path, entry.files.summaryPdf.path), /exactly one ZIP, PDF and MD download/],
-    [validHome.replace('For AI, 1.3.4', 'For assistants, 1.3.4'), /download group labels/],
+    [validHome.replace('For agents, 1.3.4', 'For assistants, 1.3.4'), /download group labels/],
+    [validHome.replace('>For agents</span>', '></span>'), /missing visible For agents label/],
     [validHome + '<h2>Release build verification</h2>', /second release section/],
   ]) {
     writeFileSync(homePath, changed);

@@ -35,17 +35,30 @@ export function zipMembers(bytes) {
   return members;
 }
 
+function downloadGroups(card, version) {
+  const groups = [...card.matchAll(/<nav class="fileGroup" aria-label="([^"]+)">([\s\S]*?)<\/nav>/g)];
+  const labels = ['For agents', 'For people'];
+  assert.deepEqual(groups.map(group => group[1]), labels.map(label => label + ', ' + version),
+    `${version} download group labels`);
+  for (const [i, group] of groups.entries()) {
+    assert.ok(group[2].includes(`<span class="fileGroupLabel">${labels[i]}</span>`),
+      `${version} missing visible ${labels[i]} label`);
+  }
+  return groups;
+}
+
 function checkHomeDownloadCards(home, index, publication, out) {
   assert.ok(!home.includes('Release build verification'), 'release replay must not render as a second release section');
   const section = home.match(/<section aria-labelledby="releases">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section, 'missing Releases section');
   const rows = [...section.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
   const verifiedVersions = new Set();
-  for (const [, , card] of rows) {
+  for (const [, attributes, card] of rows) {
     const version = card.match(/<span class="releaseVersion">([^<]+)<\/span>/)?.[1];
     assert.ok(version, 'Published release card is missing its version');
     assert.ok(!verifiedVersions.has(version), `${version} must have exactly one release card`);
     verifiedVersions.add(version);
+    if (attributes) downloadGroups(card, version);
     const downloads = [...card.matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>(PDF|MD)<\/a>/g)];
     for (const [label, extension] of [['PDF', 'pdf'], ['MD', 'md']]) {
       const links = downloads.filter(link => link[2] === label);
@@ -70,10 +83,7 @@ function checkHomeDownloadCards(home, index, publication, out) {
     const cardsForVersion = cards.filter(card => card.includes(`<span class="releaseVersion">${entry.version}</span>`));
     assert.equal(cardsForVersion.length, 1, `exactly one release card for ${entry.version}`);
     const card = cardsForVersion[0];
-    const groups = [...card.matchAll(/<nav class="fileGroup" aria-label="([^"]+)">([\s\S]*?)<\/nav>/g)];
-    assert.deepEqual(groups.map(group => group[1]), [`For AI, ${entry.version}`, `For people, ${entry.version}`],
-      `${entry.version} download group labels`);
-    const links = groups.flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>([^<]+)<\/a>/g)]
+    const links = downloadGroups(card, entry.version).flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>([^<]+)<\/a>/g)]
       .map(match => [match[2], match[1]]));
     assert.deepEqual(links, [['ZIP', entry.files.zip.path], ['PDF', entry.files.salesPdf.path], ['MD', entry.files.salesMd.path]],
       `${entry.version} must show its exactly one ZIP, PDF and MD download`);

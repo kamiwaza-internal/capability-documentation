@@ -14,4 +14,6 @@ Read [report submissions](REPORT-SUBMISSIONS.md) and [verification status](VERIF
 
 ## Site publication
 
+Use the shared release download component on every release card, including verification-only releases. Keep **For agents** visible beside ZIP and **For people** beside PDF and Markdown. Run the site build and `npm run check:release-corpus` in `site/` to check the rendered labels and links.
+
 Use the approved release publication workflow for catalog changes. Preserve the separate dated supplement format under `site/static/verification-results/`. If the requested release has no published download, flag the missing prerequisite before presenting a GitHub report as an alternative. Do not claim site publication until the deployed page and its downloads have been checked.

@@ -38,7 +38,7 @@ function assertReleaseCards(site) {
     const matches = cards.filter(card => card.includes(`<span class="releaseVersion">${entry.version}</span>`));
     assert.equal(matches.length, 1, `${entry.version} renders exactly once`);
     const groups = [...matches[0].matchAll(/<nav class="fileGroup" aria-label="([^"]+)">([\s\S]*?)<\/nav>/g)];
-    assert.deepEqual(groups.map(group => group[1]), [`For AI, ${entry.version}`, `For people, ${entry.version}`]);
+    assert.deepEqual(groups.map(group => group[1]), [`For agents, ${entry.version}`, `For people, ${entry.version}`]);
     const actions = groups.flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*download[^>]*>([^<]+)<\/a>/g)]
       .map(match => ({label: match[2], path: match[1]})));
     assert.deepEqual(actions, [
@@ -72,7 +72,7 @@ function assertHomeAndDownloads(site, version, expectedInDigest) {
   }
   const zip = readFileSync(join(site, 'build', index.versions[0].files.zip.path));
   for (const name of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS']) assert.ok(zip.includes(name), `Missing in zip: ${name}`);
-  for (const label of ['For AI', 'For people', 'human-readable folder', 'machine-readable folder']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
+  for (const label of ['For agents', 'For people', 'human-readable folder', 'machine-readable folder']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
   assertReleaseCards(site);
   const summary = readFileSync(join(site, 'build', index.versions[0].files.summaryMd.path), 'utf8');
   assert.ok(summary.includes(`# Kamiwaza ${version}: features at a glance`));
@@ -280,6 +280,11 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.deepEqual([...verificationZip.keys()], ['README.md', 'verification.json', 'SHA256SUMS']);
   assert.deepEqual(verificationZip.get('verification.json'), currentBytes);
   assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
+  const verificationCard = [...home.matchAll(/<li class="releaseRow" data-verification-only="true">([\s\S]*?)<\/li>/g)]
+    .find(match => match[1].includes(`<span class="releaseVersion">${release}</span>`))?.[1];
+  assert.ok(verificationCard, `missing verification card for ${release}`);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>ZIP<\/a><\/nav>/);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a><\/nav>/);
   const zipLink = `href="/verification/value-streams/${release}/${snapshotId}.zip"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
   assert.match(home, /A Verification ZIP contains the published results and recipe mapping/);
