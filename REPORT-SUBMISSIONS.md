@@ -2,23 +2,22 @@
 
 ## Repository reports
 
-For an observation report in `reports/X.Y.Z-YYYY-MM-DD-topic/`, link these four downloads from the repository README.
+For an approved report in `reports/X.Y.Z-YYYY-MM-DD-topic/`, link these four downloads from the repository README.
 
 - For agents (ZIP) — `kit.zip`
 - Markdown — `results.md`
 - Word — `results.docx`
 - PDF — `results.pdf`
 
-Include `README.md`, `AGENTS.md` and `results.json` with a top-level `release` matching the directory version.
+Include `README.md`, `AGENTS.md` and `results.json` matching the exact current approved snapshot in `site/data/verification-snapshots/X.Y.Z/`.
 List SHA-256 checksums for those three files and the three report formats in `SHA256SUMS`.
 Include those six files and `SHA256SUMS` at the root of the ZIP, byte-for-byte.
 Run `python3 site/scripts/check_report_packages.py "$(git merge-base origin/main HEAD)"` after committing.
 Review all formats for matching outcomes and public-safe content. Preserve prior reports in place.
 
-The site lists each new report under its release on the Releases page, including versions with no approved snapshot. The dated report stays separate when official results arrive. Use the packaged report schema with `evidence_date`, `status` set to `release_verification_pending`, zero `accepted_from_run`, `observed` outcome counts and `defined_streams` with recipe outcomes. Never combine results from different dates.
+Only the approved PostgreSQL export feeds new verification cards. Never publish pending observations or create an alternate report layout. Keep unaccepted results in the private evidence archive.
 
-Run `npm run build` and `npm run check:release-corpus` in `site/`. Confirm the release card shows the observed counts and pending status. The checker compares all four downloads against the submitted files. Verify the live page and downloads after deployment. A successful artifact check alone cannot establish live publication.
-Only the approved publication flow can update the release catalog or grant verified status.
+Run `npm run build` and `npm run check:release-corpus` in `site/`. Compare the standard release card and its downloads with the approved snapshot. Verify the live page and downloads after deployment.
 
 ## Site supplements
 

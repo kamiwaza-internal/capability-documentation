@@ -55,3 +55,19 @@ class ReportPackages(unittest.TestCase):
             kit.writestr("unreviewed.txt", "unexpected")
         with self.assertRaisesRegex(ValueError, "ZIP members"):
             check_package(self.folder, self.links)
+
+    def test_package_requires_exact_current_snapshot(self):
+        snapshots = self.folder.parent / "snapshots"
+        check = guard["require_approved_snapshot"]
+        with self.assertRaisesRegex(ValueError, "no approved snapshot"):
+            check(self.folder, snapshots)
+        version = snapshots / "2.0.1"
+        version.mkdir(parents=True)
+        identifier = "postgres-" + "a" * 24
+        (version / "current.txt").write_text(identifier)
+        approved = '{"recipeMap":{"release":"2.0.1"}}'
+        (version / (identifier + ".json")).write_text(approved)
+        with self.assertRaisesRegex(ValueError, "must match"):
+            check(self.folder, snapshots)
+        (self.folder / "results.json").write_text(approved)
+        check(self.folder, snapshots)

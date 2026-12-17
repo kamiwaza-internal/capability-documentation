@@ -7,7 +7,6 @@ import {dirname, join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
-import {checkObservationLinks, observationFiles, observationReports} from '../scripts/verification-reports.mjs';
 import {zipMembers} from '../scripts/check-release-corpus.mjs';
 import {publicationDigest} from '../scripts/sales-guidance.mjs';
 import {historicalPublication} from './fixtures/historical-publication.mjs';
@@ -242,7 +241,6 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const site = join(root, 'site');
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/verification-results', 'docusaurus.config.js', 'package.json', 'package-lock.json'])
     cpSync(join(source, path), join(site, path), {recursive: true});
-  cpSync(join(source, '../reports'), join(root, 'reports'), {recursive: true});
   cpSync(join(source, '../corpus'), join(root, 'corpus'), {recursive: true});
   if (existsSync(join(source, 'static/current-verification'))) cpSync(join(source, 'static/current-verification'), join(site, 'static/current-verification'), {recursive:true});
   // Exercise the new source-intake path without changing evidence or production bindings.
@@ -265,14 +263,6 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.equal(build.status, 0, build.stdout + build.stderr);
   const map = readFileSync(join(site, 'build/value-streams/index.html'), 'utf8').replaceAll('<!-- -->', '');
   const home = readFileSync(join(site, 'build/index.html'), 'utf8').replaceAll('<!-- -->', '');
-  const reports = observationReports();
-  assert.ok(reports.length, 'Expected a dated observation report');
-  checkObservationLinks(home, reports);
-  for (const {path, bytes} of observationFiles()) {
-    assert.ok(readFileSync(join(site, 'build', path)).equals(bytes), path);
-    assert.throws(() => checkObservationLinks(home.replace(path, '/missing'), reports), /Missing/);
-  }
-  assert.throws(() => checkObservationLinks(home.replaceAll('Verification pending', 'Verified'), reports), /Missing pending/);
   assert.doesNotMatch(home, /class="homeFlow"|Published mapping for 1\.4\.1/);
   assert.doesNotMatch(home, /id="verification"/);
   assert.ok(map.includes('id="stream-map"'), 'the Value Streams tab keeps the interactive graph');

@@ -8,10 +8,6 @@ This repository is for developers building on Kamiwaza and for partners who need
 answer "does the platform do X?" accurately. Every claim states its conditions and
 limits, and says whether it is only documented or also verified.
 
-**1.4.4 test results · December 17, 2026** — Release verification pending.
-
-[For agents (ZIP)](reports/1.4.4-2026-12-17/kit.zip) · [Markdown](reports/1.4.4-2026-12-17/results.md) · [Word (DOCX)](reports/1.4.4-2026-12-17/results.docx) · [PDF](reports/1.4.4-2026-12-17/results.pdf)
-
 ## Three ways to use it
 
 | You want to | Do this |
