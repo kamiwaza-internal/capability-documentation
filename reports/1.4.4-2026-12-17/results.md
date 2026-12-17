@@ -31,7 +31,7 @@ Four more recipe checks passed in streams that still have gaps. Two covered mode
 
 ## Evidence
 
-The [1.4.4 recipe definition](../../verification/release-mappings/1.4.4.json) identifies the required steps. The execution used a provisional definition. A subsequent comparison found identical test steps across all 49 recipes in the merged mapping. The review checked SDK scenario records against JUnit outcomes and matched the chart archive and 11 chart image digests to the shipped release.
+The [1.4.4 recipe definition](https://github.com/kamiwaza-internal/capability-documentation/blob/f71d9ab6bf5f4a70a15a29eace197deeb1f27b03/verification/release-mappings/1.4.4.json) identifies the required steps. The execution used a provisional definition. A subsequent comparison found identical test steps across all 49 recipes in the merged mapping. The review checked SDK scenario records against JUnit outcomes and matched the chart archive and 11 chart image digests to the shipped release.
 
 | Build component | Identifier |
 |---|---|
@@ -41,7 +41,7 @@ The [1.4.4 recipe definition](../../verification/release-mappings/1.4.4.json) id
 
 ## Limits and assumptions
 
-The archive signature protects the retained records from later changes. The original installation and execution lack the signed receipts required for release credit. No previous release results or prerelease passes are included. This report makes no whole-release approval claim. See [how release verification works](../../VERIFICATION-STATUS.md).
+The archive signature protects the retained records from later changes. The original installation and execution lack the signed receipts required for release credit. No previous release results or prerelease passes are included. This report makes no whole-release approval claim. See [how release verification works](https://github.com/kamiwaza-internal/capability-documentation/blob/7caec1e56bbb9be3f09e2a59e80607116a12690d/VERIFICATION-STATUS.md).
 
 An incomplete result means required observations were missing. An undefined stream has no mapped recipe. Neither outcome establishes that the feature is unsupported. A later browser check passed two consent and banner tests outside this run. The totals exclude that check.
 
