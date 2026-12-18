@@ -1,4 +1,4 @@
-import {hasReadableVerificationReport, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
+import {hasReadableVerificationReport, latestPublishedSnapshot, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -64,6 +64,16 @@ function checkSnapshotCard(card, version, snapshot) {
     `${version} must use the standard verification downloads`);
 }
 
+function shouldLinkReport(snapshot, index, publication) {
+  if (!hasReadableVerificationReport(snapshot)) return false;
+  const {release} = snapshot;
+  const bundled = index.versions.find(row => row.version === release);
+  const replay = bundled?.source?.currentVerification ? null : (publication.releaseStamps ?? [])
+    .filter(row => row.version === release)
+    .sort((left, right) => right.publicationRevision - left.publicationRevision)[0];
+  return latestPublishedSnapshot(replay && {release, publishedAt: replay.publishedAt}, snapshot) === snapshot;
+}
+
 function checkHomeDownloadCards(home, index, publication, out) {
   assert.ok(!home.includes('Release build verification'), 'release replay must not render as a second release section');
   const section = home.match(/<section aria-labelledby="releases">([\s\S]*?)<\/section>/)?.[1];
@@ -72,6 +82,7 @@ function checkHomeDownloadCards(home, index, publication, out) {
   assert.ok(!existsSync(join(out, 'reports')), 'Unapproved report downloads in site output');
   const snapshots = new Map(readVerificationSnapshots().map(({release, current}) => [release, current.entry]));
   const rows = [...section.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
+  const currentReports = new Set();
   const verifiedVersions = new Set();
   for (const [, attributes, card] of rows) {
     const version = card.match(/<span class="releaseVersion">([^<]+)<\/span>/)?.[1];
@@ -89,8 +100,9 @@ function checkHomeDownloadCards(home, index, publication, out) {
       assert.ok(readFileSync(join(out, href)).length > 0, `${version} ${label} download must be nonempty`);
     }
     const snapshot = snapshots.get(version);
-    if (attributes || (hasReadableVerificationReport(snapshot) && card.includes(verificationDownloadPath(snapshot)))) {
+    if (attributes || shouldLinkReport(snapshot, index, publication)) {
       checkSnapshotCard(card, version, snapshot);
+      currentReports.add(version);
     }
   }
   const verificationRoot = join(out, 'verification/value-streams');
@@ -109,9 +121,7 @@ function checkHomeDownloadCards(home, index, publication, out) {
     const card = cardsForVersion[0];
     const links = downloadGroups(card, entry.version).flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>([^<]+)<\/a>/g)]
       .map(match => [match[2], match[1]]));
-    const snapshot = snapshots.get(entry.version);
-    const published = hasReadableVerificationReport(snapshot) && card.includes(verificationDownloadPath(snapshot));
-    if (published) {
+    if (currentReports.has(entry.version)) {
       assert.ok(card.includes(`href="${entry.files.zip.path}"`), `${entry.version} must retain its original Sales Dev Kit download`);
     } else {
       assert.deepEqual(links, [['ZIP', entry.files.zip.path], ['PDF', entry.files.salesPdf.path], ['MD', entry.files.salesMd.path]],
