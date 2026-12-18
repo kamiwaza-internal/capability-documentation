@@ -4,10 +4,10 @@
   "coreRevision": "f615ce9d599f2bd09768791b082d1bbe73af9acc",
   "predecessor": {
     "release": "1.4.1",
-    "docsCommit": "a951f427ea9547ffaa5704616948536f1a6ad9cd",
-    "snapshot": "1.4.1-release-replay-r16",
-    "kitCommit": "de893db832b21c37a46b6d9ac481303f7432eb58",
-    "coreRevision": "f615ce9d599f2bd09768791b082d1bbe73af9acc"
+    "docsCommit": "837919a3f4b896344bc096651d33ed8b4ccf2c7c",
+    "kitCommit": "d5b444d84a4f0c7022407bcafe63a63838a1148b",
+    "coreRevision": "f615ce9d599f2bd09768791b082d1bbe73af9acc",
+    "definitionSha256": "8dd532ed08bfa90934a03638693880f5d489d22129d441bdd2356cbf19ed45fc"
   },
   "streams": [
     {
@@ -16,12 +16,12 @@
       "recipes": [
         {
           "id": "Analyst:VS1:project-invitation-sdk",
-          "title": "Create and share one Kaizen project by invitation",
-          "definitionRevision": 1,
+          "title": "Verify Kaizen project invitations, membership and Library link access",
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
-            "definitionSha256": "785439d73ecb79f9feedba25713b342f95222a609b2f6b8a980cdff85681df2a",
-            "sourceCommit": "3c20ebf68230d04243773c65244997ecaf5df08e"
+            "definitionSha256": "cd1287018dba667207131992e1cd2e95109aba9a45b3ed0e7e00744fc12dcbd2",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -33,7 +33,7 @@
                 }
               ],
               "scenarios": [
-                "project-invitation-acceptance-grants-collaborator-membership"
+                "project-invitations-membership-access-and-library-link-access-rules"
               ]
             }
           ]
@@ -49,9 +49,9 @@
           "title": "Ingest and search synthetic image, audio and video through Core",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "427736937282b200d8b3f50207ba939ea7c303fa0fb3f09739b69f4c9a130acc",
-            "sourceCommit": "8e0400803b0abf626b641ab83dd169b657ece30e"
+            "definitionRevision": 1,
+            "definitionSha256": "071a329725e7a08ebd54c0bc00834e6b3700a99bc4aedb77e0e1d2f75eb04e0d",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -73,9 +73,9 @@
           "title": "Connect an owned OAuth provider, isolate two users and disconnect",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "ad325de5b51895939189d1641cc3b794bf70396215e27fe244712a5aac77de00",
-            "sourceCommit": "1ca79eb98cdffeb32c35386deda53f340c8aa800"
+            "definitionRevision": 1,
+            "definitionSha256": "2f0c8936df087419d5724eac66af12f66b4ded69898f504cb9d5a4c72fdb8f42",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -95,11 +95,11 @@
         {
           "id": "Analyst:VS2:registered-dataset-sdk-retrieval",
           "title": "Register owned S3 datasets and retrieve exact seeded rows over inline and trusted Flight transports",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "0a059795f16162f06044ad841a0a4555759ff18a1293640f038d893b482976de",
-            "sourceCommit": "e82cb01ab0de3bb12868e27ac0cadb5a59d2df09"
+            "definitionRevision": 1,
+            "definitionSha256": "61be82c70d8fc3ff073fb53017309e093530e564331081161652e0c6ace4b21d",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -111,12 +111,12 @@
                 },
                 {
                   "capabilityId": "retrieval.async-retrieval-jobs",
-                  "role": "verifies"
+                  "role": "uses"
                 }
               ],
               "scenarios": [
-                "scoped-arrow-flight-retrieval-of-an-ingested-s3-dataset",
-                "scoped-inline-retrieval-of-an-ingested-s3-dataset"
+                "arrow-flight-retrieval-of-an-ingested-s3-dataset",
+                "inline-retrieval-of-an-ingested-s3-dataset"
               ]
             }
           ]
@@ -132,9 +132,9 @@
           "title": "Stream one canonical Kaizen conversation turn over the event stream",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "bf11c3b4f8c7b37ef3f6feeb4c833b548dd97b12ed496e06ef2f2e5f6da4a800",
-            "sourceCommit": "11b34b313d73c83fcc5653bfc438cc739fb6b9f3"
+            "definitionRevision": 1,
+            "definitionSha256": "73b088149119be2afa7e86e63f20400b2688e746c275d8ae0d092ed60bb6bfa6",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -156,9 +156,9 @@
           "title": "Follow and replay a primary Kaizen agent conversation turn",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "0b0ccb56c227e49ecf71b6a5f004df78e9f062830b6cc5c9ab0ef93edab37291",
-            "sourceCommit": "890408e5b2b4004021e54ef1b9bc1c34c15d47c4"
+            "definitionRevision": 1,
+            "definitionSha256": "2d0d3ad27e5fc50304b344378246e7b4e2d7f01947e3104205d0f7397f46f0a4",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -180,9 +180,9 @@
           "title": "Create and approve a skill package, then delegate to its agent",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "670683810d4dc829835fb33aa9ce403d844214ffc24f1225744e59ddb8737171",
-            "sourceCommit": "07dd73d3cb819152ce50a9f829e1113a9443413d"
+            "definitionRevision": 1,
+            "definitionSha256": "0f13e2626a483c08f3d068806cb40264d3df17b9643dfbb295443e6f37836328",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -208,9 +208,9 @@
           "title": "List the bundled Kaizen agents and run one selected agent",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "381f72b1dd81d5679861a9b33e310b9287a0b43928387cd2d945a5dc305bacda",
-            "sourceCommit": "07dd73d3cb819152ce50a9f829e1113a9443413d"
+            "definitionRevision": 1,
+            "definitionSha256": "ca1fd143c42e34fad6894de9748a831d14bed048fcd2008210cd4de638614911",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -232,9 +232,9 @@
           "title": "Collaborate in a shared conversation with live artifacts, retained history and revocation",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "43321fb6bb27b6d9a0af38e33b733fcd48c8d96a5c592f6c312b2da5eb38524c",
-            "sourceCommit": "07dd73d3cb819152ce50a9f829e1113a9443413d"
+            "definitionRevision": 1,
+            "definitionSha256": "f594e2dea53783d96d34a0bfac62639ecdfe75d12ef537f8fb096551f34991d5",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -256,9 +256,9 @@
           "title": "Start a conversation with a supplied Kaizen specialist",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "9bff4601b55de9e77e351c4ee102078cd7e12dad68f6fb4e86de873fe1f0871c",
-            "sourceCommit": "07dd73d3cb819152ce50a9f829e1113a9443413d"
+            "definitionRevision": 1,
+            "definitionSha256": "80ae65abc0ed2ee9c67191dd552d1117240002aea3db9b0dde29290c23888573",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -284,11 +284,11 @@
         {
           "id": "Analyst:VS6:federated-retrieval-mesh-sdk",
           "title": "Discover and retrieve gated remote data inline, over SSE and over Flight through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "05fe02786e6ac3563fb826e12afd0a59b9f9edd61865027bdd97249d52d67cc8",
-            "sourceCommit": "1194f409ff8f3e754f9797cc001b6ccde563ed76"
+            "definitionRevision": 1,
+            "definitionSha256": "d4cd71184b640ff6fe34b7f8f99b5a97e6331d8278946d0aca28a916a510dfd0",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -316,9 +316,9 @@
           "title": "Administer one disposable local user end to end through the SDK",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "c7051e87ab7bb3bd345ae14d3b849b05b456a33c5e76c9ad49607f05e4adea25",
-            "sourceCommit": "1d4877f1940a0a6ddbb57a5d1a59413542a94e15"
+            "definitionRevision": 1,
+            "definitionSha256": "ef973c7b0464d30adfedbea43e7afb92ffa6c567521c11f85237538d6d1961a0",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -340,9 +340,9 @@
           "title": "Mint, inventory and revoke personal access tokens through the SDK",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "9b774b56a7b222abc73c0cb6c3e94e28e98bc1fd2ff36ed8c9520a360de2ec35",
-            "sourceCommit": "53591e696f5c2378dc2e058cd996c536ce11bdcc"
+            "definitionRevision": 1,
+            "definitionSha256": "30ddfcfc21edbd754deaf9ad02df497a23d35ef12d7001685d422511bf382ce9",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -365,9 +365,9 @@
           "title": "Revoke exactly the targeted login session through admin and logout paths",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "29849e10c07be6c545755384dc7c43d8dc2abce119e5400e3b9b16127f45372e",
-            "sourceCommit": "890408e5b2b4004021e54ef1b9bc1c34c15d47c4"
+            "definitionRevision": 1,
+            "definitionSha256": "c6e7435f29c46799198e29dfd5c36f8db6c6fc77e845d5c36472f20d2b2877df",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -393,11 +393,11 @@
         {
           "id": "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk",
           "title": "Trace a disposable viewer’s allowed and refused Workroom access through audit export",
-          "definitionRevision": 1,
+          "definitionRevision": 3,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "c42b2d21e3160d2276b48b99d45569890786e4b3626bd6236670907fe93528cc",
-            "sourceCommit": "13ba7ebb5eecf4e9de1744d706e052ed51db1b89"
+            "definitionRevision": 1,
+            "definitionSha256": "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -425,9 +425,9 @@
           "title": "Acquire one previously absent quantized GGUF through the native SDK",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "a6fb235b3420ede6b82bd22241d820f84bdfab50feddac266f988082e6b09090",
-            "sourceCommit": "532ab993be7721dd6a717d9d1c01615db899ee81"
+            "definitionRevision": 1,
+            "definitionSha256": "841a193e288184123be3c5d6025726062c68fb090ae7a994560e1d8c63ea923a",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -446,12 +446,12 @@
         },
         {
           "id": "Operator:VS1:cpu-model-lifecycle-and-text-client",
-          "title": "Deploy and retire one CPU model with real native OpenAI arithmetic completions",
-          "definitionRevision": 1,
+          "title": "Deploy one CPU model, check arithmetic and logs, and retire its configuration",
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "e5841ed841d43cd3fe2e2590fafd7be786a3607412ce052b2d7ee8fd99ddc55e",
-            "sourceCommit": "a5c8f2c2e5244c0613dc87109d2b2b8cd592cc3c"
+            "definitionRevision": 1,
+            "definitionSha256": "4a7c4363562ff2967bb05e6236e1411d8e141bfc0a1737a23484c9c2a04a0699",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -463,7 +463,7 @@
                 },
                 {
                   "capabilityId": "models.openai-compatible-inference",
-                  "role": "verifies"
+                  "role": "uses"
                 }
               ],
               "scenarios": [
@@ -477,9 +477,9 @@
           "title": "Use an existing external model for one chat completion",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "41e561e2f1b2195d66837d2d7e6a9ceee0e8d86502b818568e06ef39e204c937",
-            "sourceCommit": "53591e696f5c2378dc2e058cd996c536ce11bdcc"
+            "definitionRevision": 1,
+            "definitionSha256": "7936758e6b5303c918e5f3c59a581dd68f68b2fbb6f9c13d74cda64740c6ff28",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -505,9 +505,9 @@
           "title": "Deploy and retire one llama.cpp model",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "59dc67bb5d4ff54a28081c7ab16874870337f0d1de7ff40799426d02579a4a62",
-            "sourceCommit": "ed59c89c2ca8486694697abc1cd4465af1f23a1d"
+            "definitionRevision": 1,
+            "definitionSha256": "a55a8c6ad5f05cf2fd7dccb1c7813155fd9ecbbd0952780c0b3df9a0ba95806e",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -523,6 +523,44 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Operator:VS1:default-embedding-sdk",
+          "title": "Use the default local embedding model through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "native-default-embedding",
+              "links": [
+                {
+                  "capabilityId": "models.openai-compatible-inference",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "the-platform-default-embedding-model-serves-two-vectors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:text-inference",
+          "title": "Existing model deployment through native streamed text inference",
+          "definitionRevision": 2,
+          "steps": [
+            {
+              "id": "native-text-inference",
+              "links": [
+                {
+                  "capabilityId": "models.openai-compatible-inference",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "existing-deployment-streams-exact-native-sdk-text"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -533,11 +571,11 @@
         {
           "id": "Operator:VS2:catalog-secret-lifecycle-sdk",
           "title": "Create, find and delete one governed catalog secret through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "9e97368cf57b64eca79669aa8b8e75fc0c817ba8fe89c091f488e843fa9cb81f",
-            "sourceCommit": "61333cd85de01631bfbebee41be7190fcd598dc9"
+            "definitionRevision": 1,
+            "definitionSha256": "c903ffd4b45f5ee768e0bd164de9dca123592afc9eeb109bf1fe26aed1350c96",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -553,6 +591,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Operator:VS2:managed-connector-lifecycle-sdk",
+          "title": "Deploy, check and retire one disposable managed connector",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "managed-connector-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "connectors.managed-data-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "disposable-managed-connector-registration-and-availability-lifecycle"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -563,11 +620,11 @@
         {
           "id": "Operator:VS3:app-garden-sdk-lifecycle",
           "title": "Deploy, inspect and retire one owned App Garden application through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "5153de8d881958804d269fbb7925a0d786366a1fefa3e8db5c84badbe16b7cc8",
-            "sourceCommit": "13dbde33608ad9153cbed40bed0237c612864296"
+            "definitionRevision": 1,
+            "definitionSha256": "71c1ec40183444036be69fcdf9b2d955dadf7de6682f1a8a8c8e543c14cd47ce",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -587,11 +644,11 @@
         {
           "id": "Operator:VS3:skills-library-lifecycle-sdk",
           "title": "Import, curate, export and soft-delete one skill package through the SDK",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 2,
-            "definitionSha256": "7fdbdc476fda9b04278eb7c1c875b9d578cc1247e6adc86ead0f39fc92129c0b",
-            "sourceCommit": "e0307992a28402ac111d10a0baa3d3cb3ea7163e"
+            "definitionRevision": 1,
+            "definitionSha256": "463c87d9afe448cb43deb53253818ab9c095dd39d0c72542731fd6e98303e3ac",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -611,11 +668,11 @@
         {
           "id": "Operator:VS3:tool-shed-mcp-lifecycle-sdk",
           "title": "Deploy, discover and stop one MCP tool server from the Tool Shed",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "ed2e766a0436910902b807c4e360f2092261893183682ff361e4d227ebb83307",
-            "sourceCommit": "e311e5afb270555c18461f90aee49715679c434a"
+            "definitionRevision": 1,
+            "definitionSha256": "6cfe96e772257e524b0fa8ad85f416acd4f50b5fd3b0b922f170a379e0b13abd",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -643,9 +700,9 @@
           "title": "Grant, check and revoke one ReBAC viewer relation through the SDK",
           "definitionRevision": 1,
           "predecessor": {
-            "definitionRevision": 3,
-            "definitionSha256": "721f0591c1af0521914e86ef790b35a10c7427d27792cfc86b19acc7cab1c0f6",
-            "sourceCommit": "a9bb8fb1538afb248e0b749a3e5002d4695f6a31"
+            "definitionRevision": 1,
+            "definitionSha256": "39fb8014e911f88b45d833a0daf1a9dccaaa61c8d53240d74f3621770d88991b",
+            "sourceCommit": "6e28c95adb3f8b5f633c9c92828be421308c4a84"
           },
           "steps": [
             {
@@ -658,6 +715,475 @@
               ],
               "scenarios": [
                 "rebac-attributable-allow-decisions-and-policy-shaped-denies"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:Workroom",
+      "title": "Workroom",
+      "recipes": [
+        {
+          "id": "Analyst:Workroom:scoped-document-search-sdk",
+          "title": "Index and find a synthetic document within its Workroom",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "index-search-and-check-scope",
+              "links": [
+                {
+                  "capabilityId": "context.workroom-document-search",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "index-a-document-and-enforce-workroom-scoped-search"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Operator:VS7",
+      "title": "VS7: Create and Manage Workrooms",
+      "recipes": [
+        {
+          "id": "Operator:VS7:owned-workroom-lifecycle-sdk",
+          "title": "Create, find, update, and archive owned Workrooms",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "exercise-sdk-workroom-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "workrooms.create",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "workroom-creation-and-crud-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:metadata-only-export-sdk",
+          "title": "Export a populated Workroom inventory without its file contents",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "export-and-check-inventory-without-payloads",
+              "links": [
+                {
+                  "capabilityId": "workrooms.export-bundle",
+                  "role": "verifies"
+                }
+              ],
+              "scenarios": [
+                "a-populated-workroom-exports-metadata-and-inventory-never-its-payloads"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Linear:P-EXT-849:extension-development",
+      "title": "Build, iterate and publish an extension",
+      "recipes": [
+        {
+          "id": "Linear:P-EXT-849:extension-development:generated-app-deploy-and-iterate",
+          "title": "Scaffold, validate, deploy, and revise a generated app",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "run-owned-generated-app-lifecycle",
+              "links": [
+                {
+                  "capabilityId": "extensions.developer-path",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "generate-run-and-deploy-an-application-with-kz-ext"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Linear:P-EXT-849:extension-development:publish-extension-catalog-entry",
+          "title": "Publish and read back an extension catalog entry",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "publish-and-confirm-catalog-entry",
+              "links": [
+                {
+                  "capabilityId": "extensions.developer-path",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "publish-extension-catalog-entry-and-confirm-catalog-readback"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Operator:Configure-Data-Connectors-Service-Accounts",
+      "title": "Configure Data Connectors – Service Accounts",
+      "recipes": [
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:catalog-secret-lifecycle",
+          "title": "Store and replace a connector credential without exposing its secret value",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "store-replace-and-check-secret-metadata",
+              "links": [
+                {
+                  "capabilityId": "catalog.secrets-management",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "catalog-secret-metadata-excludes-values-and-clobber-is-explicit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:service-account-source-access",
+          "title": "Connect a service-account data source and verify end-user access policy",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "connect-query-and-check-individual-access",
+              "links": [
+                {
+                  "capabilityId": "catalog.secrets-management",
+                  "role": "uses"
+                },
+                {
+                  "capabilityId": "connectors.managed-data-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "owned-service-account-source-query-enforces-user-entitlements"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents",
+      "title": "Monitor Health and Respond to Incidents",
+      "recipes": [
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:read-diagnostics-readiness-and-active-operations-sdk",
+          "title": "Read cluster diagnostics, resource readiness, and active operations using the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "read-cluster-diagnostics-resource-readiness-and-active-operations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:detect-investigate-and-respond-to-incident",
+          "title": "Detect, investigate and respond to a synthetic incident",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "detect-investigate-and-respond-to-incident"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:System-High-and-Banner-Configuration",
+      "title": "System High and Banner Configuration",
+      "recipes": [
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:consent-banner-embed-behavior-sdk",
+          "title": "Verify the served embed enforces consent and renders classification banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "capabilityId": "security.consent-and-banners",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "require-consent-per-browser-session-in-the-served-embed",
+                "render-top-and-bottom-classification-banners-in-the-served-embed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:configure-system-high-and-live-banners",
+          "title": "Configure System High and confirm the deployed UI displays the classification banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "capabilityId": "security.consent-and-banners",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "configure-system-high-and-verify-live-banners"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS7",
+      "title": "VS7: Manage Ontologies",
+      "recipes": [
+        {
+          "id": "Analyst:VS7:seeded-workroom-subgraph-sdk",
+          "title": "Seed a scoped Workroom graph and exercise its chat model pin lifecycle",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "seeded-graph-and-model-pin",
+              "links": [
+                {
+                  "capabilityId": "ontology.workroom-knowledge-graph",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "seeded-workroom-graph-and-model-pin-lifecycle"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:Provision-and-Configure-Platform",
+      "title": "Provision and Configure Platform",
+      "recipes": [
+        {
+          "id": "SysAdmin:Provision-and-Configure-Platform:platform-readiness-smoke-sdk",
+          "title": "Check readiness counts during a disposable connector registration",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "check-post-install-readiness",
+              "links": [
+                {
+                  "capabilityId": "platform.observability",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "platform-resource-counts-across-an-undeployed-connector-registration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Provision-and-Configure-Platform:install-and-recover-platform",
+          "title": "Install, configure and recover the platform",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-platform-provisioning",
+              "links": [],
+              "scenarios": [
+                "install-core-broker-customer-identity-check-telemetry-and-verify-reboot-recovery"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:Track-Usage-by-Users",
+      "title": "Track Usage by Users",
+      "recipes": [
+        {
+          "id": "SysAdmin:Track-Usage-by-Users:attributable-dataset-activity-sdk",
+          "title": "Find one member's fresh dataset activity and access decisions",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "correlate-owned-member-activity",
+              "links": [
+                {
+                  "capabilityId": "platform.usage-and-audit",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "attributed-allow-and-deny-activity-appears-in-platform-audit-records"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Track-Usage-by-Users:report-user-usage",
+          "title": "Produce a time-bounded user usage report and timeline",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-usage-report",
+              "links": [],
+              "scenarios": [
+                "report-user-usage-correlate-telemetry-and-validate-session-teardown"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions",
+      "title": "SysAdmin Assistant for Operational Questions",
+      "recipes": [
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:copilot-governed-protocol-sdk",
+          "title": "Check Copilot action visibility and a governed scripted run",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "check-role-and-run-boundaries",
+              "links": [
+                {
+                  "capabilityId": "platform.admin-copilot",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "copilot-questions-explicit-confirmation-ownership-and-turn-budgets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:answer-grounded-operational-questions",
+          "title": "Answer operational questions with grounded deployment evidence",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-grounded-operational-questions",
+              "links": [],
+              "scenarios": [
+                "ground-operational-answers-in-approved-docs-logs-metrics-and-inventory"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SysAdmin:VS9",
+      "title": "VS9: Provision, Operate, and Govern Agent/A2A Mesh Infrastructure",
+      "recipes": [
+        {
+          "id": "SysAdmin:VS9:cluster-pairing-shared-idp-sdk",
+          "title": "Pair, inspect, allowlist, diagnose and disconnect a shared_idp federation through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.cluster-pairing",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "pair-inspect-select-identity-allowlist-diagnose-strip-source-authority-and-disconnect-a-shared-idp-federation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:execution-gates-layers-sdk",
+          "title": "Install, bind, layer, clear and enforce a cluster execution gate through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.execution-gates",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "execution-gates-on-a-shared-idp-receiver-install-discover-bind-read-clear-and-every-refusal-before-dispatch"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:remote-jobs-mesh-sdk",
+          "title": "Submit, run, monitor, cancel and bound remote jobs across a shared_idp pair through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.remote-jobs",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "submit-run-monitor-and-cancel-remote-jobs-across-a-shared-idp-pair"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:operate-agent-a2a-mesh",
+          "title": "Provision and operate Agent/A2A gateways and task services",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-agent-a2a-mesh-operations",
+              "links": [],
+              "scenarios": [
+                "provision-gateways-discover-agent-cards-run-a2a-tasks-and-verify-failover"
               ]
             }
           ]
