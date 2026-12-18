@@ -286,3 +286,11 @@ domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smo
 - [Markdown](reports/1.4.3-2026-12-18-approved-fdb1402a/results.md)
 - [Word (DOCX)](reports/1.4.3-2026-12-18-approved-fdb1402a/results.docx)
 - [PDF](reports/1.4.3-2026-12-18-approved-fdb1402a/results.pdf)
+
+## 1.4.1 verification downloads (postgres-bcf9788058c4052d93e62944)
+
+<!-- approved-verification:1.4.1:postgres-bcf9788058c4052d93e62944 -->
+- [For agents (ZIP)](reports/1.4.1-2026-12-18-approved-bcf97880/kit.zip)
+- [Markdown](reports/1.4.1-2026-12-18-approved-bcf97880/results.md)
+- [Word (DOCX)](reports/1.4.1-2026-12-18-approved-bcf97880/results.docx)
+- [PDF](reports/1.4.1-2026-12-18-approved-bcf97880/results.pdf)
