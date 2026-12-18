@@ -3,6 +3,7 @@ import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {readableVerificationReport} from '../scripts/readable-verification-report.mjs';
 import {releaseMapRecipes} from '../scripts/release-recipe-map.mjs';
 import {proofSnapshotId, readVerificationSnapshots, verificationKit} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
@@ -225,4 +226,17 @@ test('ENG-22325 requires mapped proof and archives the exact approved snapshot w
   assert.throws(() => snapshotRelease({...snapshot, recipeEvidence: []}), /Missing recipe evidence/);
   snapshot.recipeEvidence[0].checks[0].scenario = 'unmapped';
   assert.throws(() => snapshotRelease(snapshot), /Recipe evidence does not cover the mapped steps/);
+});
+
+test('readable reports from approved 1.4.x snapshots are deterministic', () => {
+  const releases = readVerificationSnapshots().filter(record => record.release.startsWith('1.4.'));
+  assert.ok(releases.length > 0);
+  for (const {current} of releases) {
+    if (!current.entry.recipeEvidence) continue;
+    const first = readableVerificationReport(current.entry);
+    assert.deepEqual(readableVerificationReport(current.entry), first);
+    assert.match(first.md, /## What we verified/);
+    assert.match(first.md, /## What remains unverified/);
+    assert.doesNotMatch(first.md, /Attempt seal SHA-256/);
+  }
 });
