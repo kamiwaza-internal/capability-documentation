@@ -16,23 +16,28 @@ test('1.5 scoped SDK recipes preserve scenario and claim boundaries against stal
   const mapping = JSON.parse(readFileSync(new URL('../../verification/release-mappings/1.5.0.json', import.meta.url)));
   const recipes = releaseMapRecipes(mapping);
   // SDK 3d0fb22ad847920a70eef915e78dc4da42324435, tests/e2e/capability_map.yaml
-  // and tests/e2e/scoped/workload-identity-134.yaml for scoped workload discovery.
+  // and tests/e2e/scoped/workload-identity-134.yaml for scoped workload discovery;
+  // SDK 9801a960f867c6fd8c8ec742c11c86a019505ce7 for the managed dataset index.
+  // A recipe whose SDK entry still lists unverified operations only uses its capability.
   const expected = [
     ['Analyst:VS2:run-now-managed-ingest', 'run-now-ingestion-requester-ownership-pollable-job-and-managed-dde-trigger',
       ['ingestion.scheduled-ingest']],
     ['SysAdmin:Manage-Users-and-Access-Control:projected-workload-discovery',
       'scoped-projected-workload-attested-discovery-and-anonymous-refusal', ['delegation.workload-identity-and-attestation']],
-    ['Operator:VS1:owned-external-models', 'owned-external-models-discover-register-serve-and-retire', []],
+    ['Operator:VS1:owned-external-models', 'owned-external-models-discover-register-serve-and-retire', [],
+      ['models.external-endpoints']],
     ['Operator:VS1:tenant-two-device-vllm', 'tenant-nvidia-vllm-two-device-same-node-serving-peer-topology-refusal-and-cleanup',
       ['models.tensor-parallel-serving']],
+    ['Analyst:VS2:managed-dataset-index-sdk', 'dataset-index-syncs-managed-revisions-and-retires', [],
+      ['context.dataset-indexing']],
   ];
-  for (const [id, scenario, verifies] of expected) {
+  for (const [id, scenario, verifies, used = verifies] of expected) {
     const matches = recipes.filter(recipe => recipe.id === id);
     assert.equal(matches.length, 1, id);
     const [recipe] = matches;
     assert.deepEqual(recipe.steps.map(step => [step.id, step.scenarios]), [['complete-native-journey', [scenario]]], id);
     assert.deepEqual(recipe.reviewedVerifies, verifies, id);
-    assert.deepEqual(recipe.capabilityIds, verifies.length ? verifies : ['models.external-endpoints'], id);
+    assert.deepEqual(recipe.capabilityIds, used, id);
     const digest = 'a'.repeat(64);
     const pinned = {...recipe, definitionSha256: digest};
     const map = {...mapping, streams: [{recipes: [pinned]}]};
@@ -42,6 +47,8 @@ test('1.5 scoped SDK recipes preserve scenario and claim boundaries against stal
     assert.equal(credit({...verdict, recipeSha256: 'b'.repeat(64)}), null, id);
     assert.deepEqual(credit(verdict), {...verdict, snapshotId: 'replay'}, id);
   }
+  // Revision 1 of this recipe ID named a different test, so the mapped definition is revision 2.
+  assert.equal(recipes.find(recipe => recipe.id === 'Analyst:VS2:managed-dataset-index-sdk').definitionRevision, 2);
 });
 
 test('reads nightly status from the authenticated site origin', async () => {
