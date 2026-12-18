@@ -816,7 +816,7 @@
         {
           "id": "Linear:P-EXT-849:extension-development:publish-extension-catalog-entry",
           "title": "Publish and read back an extension catalog entry",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "publish-and-confirm-catalog-entry",
@@ -1042,7 +1042,7 @@
         {
           "id": "SysAdmin:Track-Usage-by-Users:attributable-dataset-activity-sdk",
           "title": "Find one member's fresh dataset activity and access decisions",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "correlate-owned-member-activity",
@@ -1061,7 +1061,7 @@
         {
           "id": "SysAdmin:Track-Usage-by-Users:report-user-usage",
           "title": "Produce a time-bounded user usage report and timeline",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "complete-usage-report",
