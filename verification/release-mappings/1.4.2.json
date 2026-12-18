@@ -95,7 +95,7 @@
         {
           "id": "Analyst:VS2:registered-dataset-sdk-retrieval",
           "title": "Register owned S3 datasets and retrieve exact seeded rows over inline and trusted Flight transports",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 2,
             "definitionSha256": "0a059795f16162f06044ad841a0a4555759ff18a1293640f038d893b482976de",
@@ -111,7 +111,7 @@
                 },
                 {
                   "capabilityId": "retrieval.async-retrieval-jobs",
-                  "role": "verifies"
+                  "role": "uses"
                 }
               ],
               "scenarios": [
