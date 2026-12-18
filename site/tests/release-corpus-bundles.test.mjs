@@ -37,6 +37,8 @@ test('site workflow runs the consistency check after the production build', () =
 
 test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digests and home links', () => {
   const out = mkdtempSync(join(tmpdir(), 'release-corpus-bundle-'));
+  // This fixture emits the corpus bundles without staging the independently published snapshots.
+  const checkCoreBundles = () => checkReleaseCorpusBuild({out, verificationSnapshots: []});
   emitBundles(publication, out);
   writeFileSync(join(out, 'release-stamps-1.3.2.json'), readFileSync(join(root, 'site/data/release-stamps-1.3.2.json')));
   emitEvidence(publication, stamps, out, descriptions, guidance, streams, loadReleaseCorpora({publication}), loadVerificationReports(), loadReleaseWork({publication}), releaseMap);
@@ -57,7 +59,7 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
   assert.deepEqual(readFileSync(join(out, 'releases/index.json')), readFileSync(join(prior, 'releases/index.json')));
   const homePath = join(out, 'index.html'), validHome = fixtureHome(index);
   writeFileSync(homePath, validHome);
-  assert.equal(checkReleaseCorpusBuild({out}), index.versions.length);
+  assert.equal(checkCoreBundles(), index.versions.length);
   for (const [changed, reason] of [
     [validHome.replace(entry.files.salesPdf.path, entry.files.summaryPdf.path), /exactly one ZIP, PDF and MD download/],
     [validHome.replace('For agents, 1.3.4', 'For assistants, 1.3.4'), /download group labels/],
@@ -68,7 +70,7 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
     [validHome + '<h2>Release build verification</h2>', /second release section/],
   ]) {
     writeFileSync(homePath, changed);
-    assert.throws(() => checkReleaseCorpusBuild({out}), reason);
+    assert.throws(() => checkCoreBundles(), reason);
   }
   writeFileSync(homePath, validHome);
   const members = zipMembers(readFileSync(join(out, entry.files.zip.path)));
@@ -94,10 +96,10 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
       const path = join(out, download.files[file].path);
       const valid = readFileSync(path);
       rmSync(path);
-      assert.throws(() => checkReleaseCorpusBuild({out}), `missing ${version}/${file} must fail`);
+      assert.throws(() => checkCoreBundles(), `missing ${version}/${file} must fail`);
       writeFileSync(path, valid);
       const corrupt = Buffer.from(valid); corrupt[0] ^= 1; writeFileSync(path, corrupt);
-      assert.throws(() => checkReleaseCorpusBuild({out}), `stale ${version}/${file} must fail`);
+      assert.throws(() => checkCoreBundles(), `stale ${version}/${file} must fail`);
       writeFileSync(path, valid);
     }
   }
@@ -111,7 +113,7 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
     const changed = structuredClone(index);
     mutate(changed.versions.find(row => row.version === entry.version));
     writeFileSync(indexPath, JSON.stringify(changed));
-    assert.throws(() => checkReleaseCorpusBuild({out}), reason);
+    assert.throws(() => checkCoreBundles(), reason);
     writeFileSync(indexPath, JSON.stringify(index));
   }
   for (const [mutate, reason] of [
@@ -125,10 +127,10 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
     const changed = structuredClone(index), row = changed.versions.find(row => row.version === entry.version);
     row.files.zip.sha256 = sha256(changedZip); row.files.zip.bytes = changedZip.length;
     writeFileSync(zipPath, changedZip); writeFileSync(indexPath, JSON.stringify(changed));
-    assert.throws(() => checkReleaseCorpusBuild({out}), reason);
+    assert.throws(() => checkCoreBundles(), reason);
     writeFileSync(zipPath, validZip); writeFileSync(indexPath, JSON.stringify(index));
   }
-  assert.equal(checkReleaseCorpusBuild({out}), index.versions.length);
+  assert.equal(checkCoreBundles(), index.versions.length);
 });
 
 test('a replay-only release gets a complete kit and cannot be omitted from the gate', () => {

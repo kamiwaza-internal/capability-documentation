@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {readVerificationSnapshots} from './stage-verification-snapshots.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {emitBundles, emitEvidence} from './published-bundles.mjs';
@@ -74,13 +74,13 @@ function shouldLinkReport(snapshot, index, publication) {
   return latestPublishedSnapshot(replay && {release, publishedAt: replay.publishedAt}, snapshot) === snapshot;
 }
 
-function checkHomeDownloadCards(home, index, publication, out) {
+function checkHomeDownloadCards(home, index, publication, {out, verificationSnapshots}) {
   assert.ok(!home.includes('Release build verification'), 'release replay must not render as a second release section');
   const section = home.match(/<section aria-labelledby="releases">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section, 'missing Releases section');
   assert.doesNotMatch(section, /data-report|verification pending|href="\/reports\//i, 'Unapproved report on Releases');
   assert.ok(!existsSync(join(out, 'reports')), 'Unapproved report downloads in site output');
-  const snapshots = new Map(readVerificationSnapshots().map(({release, current}) => [release, current.entry]));
+  const snapshots = new Map(verificationSnapshots.map(({release, current}) => [release, current.entry]));
   const rows = [...section.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
   const currentReports = new Set();
   const verifiedVersions = new Set();
@@ -143,7 +143,10 @@ function checkHomeDownloadCards(home, index, publication, out) {
   }
 }
 
-export function checkReleaseCorpusBuild({repo = root, out = join(repo, 'site/build')} = {}) {
+export function checkReleaseCorpusBuild({
+  repo = root, out = join(repo, 'site/build'),
+  verificationSnapshots = readVerificationSnapshots(pathToFileURL(join(repo, 'site/data/verification-snapshots') + '/')),
+} = {}) {
   const publication = JSON.parse(readFileSync(join(repo, 'site/data/publication.json')));
   const stampBytes = readFileSync(join(repo, 'site/data/release-stamps-1.3.2.json'));
   const candidateStamps = JSON.parse(stampBytes);
@@ -169,7 +172,7 @@ export function checkReleaseCorpusBuild({repo = root, out = join(repo, 'site/bui
       'every source release version needs one complete download');
     assert.deepEqual(index, expectedIndex, 'evidence index must match all current source versions and digests');
     const home = readFileSync(join(out, 'index.html'), 'utf8');
-    checkHomeDownloadCards(home, index, publication, out);
+    checkHomeDownloadCards(home, index, publication, {out, verificationSnapshots});
     for (const entry of index.versions) {
       for (const [key, file] of Object.entries(entry.files)) {
         const bytes = readFileSync(join(out, file.path));
