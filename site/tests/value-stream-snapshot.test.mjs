@@ -4,8 +4,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {releaseMapRecipes} from '../scripts/release-recipe-map.mjs';
-import {readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
+import {proofSnapshotId, readVerificationSnapshots, verificationKit} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
+import {zipMembers} from '../scripts/check-release-corpus.mjs';
 import {streamInventory} from '../src/value-stream-map.mjs';
 import {currentSnapshotPath, fetchPublishedNightly, fetchValueStreamSnapshot, mergeVerificationReleases, nightlySnapshotPath, snapshotRelease, withBundledCapabilityDetails} from '../src/value-stream-snapshot.mjs';
 
@@ -180,4 +181,48 @@ test('rejects internal links in prose before it reaches public Pages', t => {
   save(id, snapshot);
   point(id);
   assert.throws(() => readVerificationSnapshots(root), /Private text in a public verification snapshot/);
+});
+
+test('ENG-22325 requires mapped proof and archives the exact approved snapshot with a readable report', () => {
+  const pointer = readFileSync(new URL('../data/verification-snapshots/1.4.4/current.txt', import.meta.url), 'utf8').trim();
+  const snapshot = read('verification-snapshots/1.4.4/' + pointer + '.json');
+  snapshot.schema = 'public-value-stream-snapshot.v2';
+  snapshot.recipeMap.snapshot = 'postgres-' + 'a'.repeat(24);
+  snapshot.releaseIdentitySha256 = 'b'.repeat(64);
+  const definitions = new Map(snapshot.recipeMap.streams.flatMap(stream => stream.recipes.map(recipe => [recipe.id, recipe])));
+  snapshot.recipeEvidence = snapshot.recipeVerifications.map(({id}) => ({
+    id, attemptSha256: 'c'.repeat(64), source: 'kajiya', basis: 'recorded',
+    originalMappingCommit: 'd'.repeat(40), evaluatedMappingCommit: 'd'.repeat(40),
+    observedAt: '2026-11-24T00:00:00Z', evaluatedAt: '2026-11-25T00:00:00Z',
+    checks: definitions.get(id).steps.flatMap(step => step.scenarios.map(scenario => ({
+      stepId: step.id, scenario, passedChecks: 1,
+    }))),
+  }));
+  snapshot.recipeMap.snapshot = proofSnapshotId(snapshot);
+  const raw = JSON.stringify(snapshot);
+  const archive = zipMembers(verificationKit({entry: snapshotRelease(snapshot), raw}));
+  assert.deepEqual([...archive.keys()].sort(),
+    ['AGENTS.md', 'README.md', 'SHA256SUMS', 'results.md', 'results.pdf', 'verification.json']);
+  assert.equal(archive.get('verification.json').toString(), raw);
+  assert.match(archive.get('results.md').toString(), /Observed 2026-11-24T00:00:00Z/);
+  assert.match(archive.get('results.md').toString(), /c{64}/);
+  assert.match(archive.get('SHA256SUMS').toString(), /results\.md/);
+  const root = mkdtempSync(join(tmpdir(), 'recipe-proof-'));
+  try {
+    const release = join(root, snapshot.recipeMap.release);
+    mkdirSync(release);
+    const file = join(release, snapshot.recipeMap.snapshot + '.json');
+    writeFileSync(join(release, 'current.txt'), snapshot.recipeMap.snapshot + '\n');
+    writeFileSync(file, raw);
+    assert.equal(readVerificationSnapshots(pathToFileURL(root + '/')).length, 1);
+    const changed = structuredClone(snapshot);
+    changed.recipeEvidence[0].attemptSha256 = 'e'.repeat(64);
+    writeFileSync(file, JSON.stringify(changed));
+    assert.throws(() => readVerificationSnapshots(pathToFileURL(root + '/')), /must bind the approved recipe evidence/);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+  assert.throws(() => snapshotRelease({...snapshot, recipeEvidence: []}), /Missing recipe evidence/);
+  snapshot.recipeEvidence[0].checks[0].scenario = 'unmapped';
+  assert.throws(() => snapshotRelease(snapshot), /Recipe evidence does not cover the mapped steps/);
 });
