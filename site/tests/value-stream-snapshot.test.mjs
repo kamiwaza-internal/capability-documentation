@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -180,4 +181,20 @@ test('rejects internal links in prose before it reaches public Pages', t => {
   save(id, snapshot);
   point(id);
   assert.throws(() => readVerificationSnapshots(root), /Private text in a public verification snapshot/);
+});
+
+test('local staging preserves the approved central projection through build and readback', t => {
+  const root = mkdtempSync(join(tmpdir(), 'verification-import-'));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  for (const name of ['scripts', 'src']) cpSync(new URL(`../${name}`, import.meta.url), join(root, name), {recursive: true});
+  const script = join(root, 'scripts', 'stage-verification-snapshots.mjs');
+  const input = join(root, 'snapshot.json');
+  const snapshot = read('verification-snapshots/1.4.2/postgres-1dac4fd0b6d635714bab4176.json');
+  snapshot.recipeMap.release = '1.5.0';
+  const raw = JSON.stringify(snapshot, null, 2) + '\n';
+  writeFileSync(input, raw);
+  execFileSync(process.execPath, [script, '--import', input]);
+  execFileSync(process.execPath, [script]);
+  execFileSync(process.execPath, [script, '--check']);
+  assert.equal(readFileSync(join(root, 'build/verification/value-streams/1.5.0/current.json'), 'utf8'), raw);
 });

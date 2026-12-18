@@ -53,6 +53,17 @@ test('the real 1.4.0 candidate retains its native 87-capability prerelease axes'
   assert.deepEqual(result.releases.slice(0,-1), base().publication.releases);
 });
 
+test('legacy intake refuses central releases before writing the catalog or target work', () => {
+  for (const version of ['1.5.0', '1.10.0', '2.0.0']) {
+    const candidate = nativePublication(version);
+    assert.equal(validatePublication(candidate), candidate);
+    const source = base();
+    assert.throws(() => intakePublication(source, candidate, review), /Kajiya Releases after shipment/);
+    source.work.releases = [{version}];
+    assert.throws(() => intakePublication(source, candidate, review), /Kajiya Releases after shipment/);
+  }
+});
+
 test('privacy failures stop intake before any target file is returned', () => {
   const candidate=nativePublication();
   candidate.releases[0].capabilities[2].assessment.scope='Bearer PRIVATE_CANARY_SECRET';

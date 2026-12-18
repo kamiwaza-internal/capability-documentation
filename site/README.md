@@ -718,7 +718,7 @@ bytes as the downloads. Agent instructions remain requirement-support reporting,
 not vendor response generation. General publication intake does not accept this
 new basis; only the hash-bound target-work loader does. No layout change is needed.
 
-## Native automatic publication intake
+## Historical native publication intake
 
 Schema 9 carries native cycle candidates with independent scenario, local-contract,
 agent-observation, historical-carry and recipe-proof axes. Missing observed source
@@ -732,8 +732,8 @@ transport. `scripts/intake-publication.mjs` applies an already reviewed candidat
 an append-only publication revision, or to a separately hash-bound target-work
 projection while retaining prior history. Frozen tagged releases reject intake.
 Duplicate candidates are no-ops; conflicting bytes under one identity are refused.
-The Kit's automation owns candidate generation, private review and public PR
-creation; the existing site workflow still validates and deploys reviewed main.
+Kit automation owns the historical path through 1.4.x. The site workflow
+validates and deploys reviewed main.
 
 ## Release recipe maps
 
@@ -752,14 +752,17 @@ page also reads `/verification/value-streams/nightly.json` for published nightly
 results, separately from release verification. The site checks these paths when
 visible and keeps the bundled release results available during an outage.
 
-Release verification uses the approved PostgreSQL snapshot. Import the
-public projection with `node site/scripts/stage-verification-snapshots.mjs --import <export.json>`
-and add it to the release PR. The Capability site workflow publishes global
-and per-release current copies and retains the immutable snapshot URLs. Each
-snapshot also has a verification ZIP with the same JSON, a summary and checksums.
-The build generates PDF and Markdown verification reports from the same snapshot.
-CI checks for both download buttons and their files on every published release card.
-Keep private evidence in PostgreSQL. GitHub Pages artifacts are publicly readable.
+For 1.5.0 and later, central Kajiya PostgreSQL holds the reviewed mapping and
+accepted evidence. After activation, valid evidence in the approved scope is
+accepted automatically. After shipment, the release manager authorizes the
+frozen snapshot from Kajiya Releases. Kajiya stages the approved export and
+report package in a Documentation PR. The snapshot importer supports local
+staging and validation of an existing export.
+
+The Capability site build serves current snapshots and retains immutable
+snapshot URLs. It generates the verification ZIP, PDF and Markdown from the
+same snapshot. CI checks the downloads and their files. Keep private evidence
+in PostgreSQL. GitHub Pages artifacts are publicly readable.
 
 MCP reads the same HTTPS endpoint. The custom domain uses its existing Cloudflare
 Access policy. Nightly status is a separate feed.
