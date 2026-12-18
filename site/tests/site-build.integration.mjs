@@ -45,7 +45,7 @@ function assertReleaseCards(site) {
     const current = join(site, 'build/verification/value-streams', entry.version, 'current.json');
     const snapshot = existsSync(current) ? snapshotRelease(JSON.parse(readFileSync(current))) : null;
     const report = snapshot && matches[0].includes(verificationDownloadPath(snapshot)) &&
-      verificationDownloadPath(snapshot).endsWith('-report-v1.zip');
+      verificationDownloadPath(snapshot).endsWith('-report-v2.zip');
     assert.deepEqual(actions, [
       {label: 'ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
       {label: 'PDF', path: report ? verificationDownloadPath(snapshot, 'pdf') : entry.files.salesPdf.path},
@@ -291,6 +291,15 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
         readFileSync(join(site, 'build', download(format))));
     }
   }
+  if (download('zip').endsWith('-report-v2.zip')) {
+    members.push('replay/README.md');
+    for (const [index, proof] of snapshot.recipeEvidence.entries()) {
+      const path = 'replay/recipe-' + String(index + 1).padStart(3, '0');
+      members.push(path + '.json');
+      assert.deepEqual(JSON.parse(verificationZip.get(path + '.json')).proof, proof);
+      if (verificationZip.has(path + '.md')) members.push(path + '.md');
+    }
+  }
   assert.deepEqual([...verificationZip.keys()], [...members, 'SHA256SUMS']);
   assert.deepEqual(verificationZip.get('verification.json'), currentBytes);
   assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
@@ -306,7 +315,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.doesNotMatch(home, /Each ZIP includes all documents/);
   assert.match(readFileSync(join(site, 'build', download('pdf'))).subarray(0, 5).toString(), /^%PDF-/);
   const verificationReport = readFileSync(join(site, 'build', download('md')), 'utf8');
-  if (download('md').endsWith('-report-v1.md')) {
+  if (download('md').endsWith('-report-v2.md')) {
     assert.ok(verificationReport.includes(`We verified ${passed} of ${parents} value streams and ${succeeded} of `));
     assert.match(verificationReport, /## What we verified[\s\S]*## What remains unverified[\s\S]*## Replay and evidence/);
   } else {

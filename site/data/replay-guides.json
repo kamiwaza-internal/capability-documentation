@@ -1,0 +1,290 @@
+{
+  "Analyst:VS2:registered-dataset-sdk-retrieval": {
+    "definitions": [
+      "f4f73ee2990e42d341a370fe016800698e77f0999c63bd8320237015c3674cda",
+      "babb21890c6512006fedb129737ad7fa69232e65ddafe5c8fab6f954f4be3372",
+      "08727adbee7be7480d19e2e9ef29b0fa6417f345b0712e11d536b75a306bef99"
+    ],
+    "setup": "An S3 test bucket, SDK access and a trusted Flight endpoint.",
+    "action": "Write a small Parquet file with unique rows and ingest just that file as a dataset.",
+    "check": "Retrieve it inline and over Arrow Flight. Compare each result with the original rows.",
+    "cleanup": "Delete the test dataset, object and test credential. Confirm each is gone."
+  },
+  "SysAdmin:Manage-Users-and-Access-Control:local-user-administration-sdk": {
+    "definitions": [
+      "29b251649d903116d020474713a2472afa0ac4567e86e7f4b757ed9142d39e1c",
+      "ef973c7b0464d30adfedbea43e7afb92ffa6c567521c11f85237538d6d1961a0",
+      "a731d8cb6a26d9f692c3ecac04f172493bebcb3143222f68a2f05783459ddd35"
+    ],
+    "setup": "An administrator and a separate ordinary test account.",
+    "action": "Create a disposable user and update its display name. Read the user back.",
+    "check": "Try the same administrative change as the ordinary user. Expect denial and verify the name stayed unchanged.",
+    "cleanup": "Delete the disposable user as administrator."
+  },
+  "SysAdmin:Manage-Users-and-Access-Control:personal-access-token-lifecycle-sdk": {
+    "definitions": [
+      "6a121f091d291cf2cc76b5d58d7c77448a1dcc79cb177f9dc9d9a41af9f111a5",
+      "30ddfcfc21edbd754deaf9ad02df497a23d35ef12d7001685d422511bf382ce9",
+      "1fdd69c6bf1cd348b55ab7e7e49cf62376381ad015294fee8682d480d2b6da0d"
+    ],
+    "setup": "A test user with permission to create personal tokens.",
+    "action": "Create two temporary tokens. Check that the inventory shows both and each can authenticate.",
+    "check": "Revoke one token. Retry both requests and confirm only the other token still works.",
+    "cleanup": "Revoke the remaining token. Discard both values."
+  },
+  "SysAdmin:Manage-Users-and-Access-Control:session-revocation-sdk": {
+    "definitions": [
+      "e9423aef16c85422e11a136286b83b34caaec6507e3e7be674bc1c045fb7d970",
+      "c6e7435f29c46799198e29dfd5c36f8db6c6fc77e845d5c36472f20d2b2877df",
+      "ca15b9a9cd864bbfedaf1933f34c35244747879129cc8a02ad2022788750a8f7"
+    ],
+    "setup": "A disposable account and an administrator in separate sessions.",
+    "action": "Sign in as the test user, read a protected resource, then log out.",
+    "check": "Repeat the read with the old session and expect denial. Sign in again, revoke that session as administrator and check denial again.",
+    "cleanup": "Close the test sessions."
+  },
+  "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk": {
+    "definitions": [
+      "60ce34a53686818e9c474a8263669547aeb595156e104379784d7770397af1ea",
+      "b267262e919b308aad383ee4f41b55e3c0f0ef8a0a2a5322ad42f6ea43473f38"
+    ],
+    "setup": "A test actor and permission to export audit decisions.",
+    "action": "Record the start time and perform an authorized operation on a uniquely named test resource.",
+    "check": "Export the matching time window. Match the actor, operation, resource and decision against the request.",
+    "cleanup": "Remove the test resource and securely discard the export."
+  },
+  "Operator:VS1:cold-gguf-acquisition": {
+    "definitions": [
+      "1d6623d349211a919387487e7e25168e2398785178763aa0daf980bd9e5a44a6",
+      "841a193e288184123be3c5d6025726062c68fb090ae7a994560e1d8c63ea923a",
+      "c8e5eb790b1571ed30695b5b6ebbf842aa0876bfa454f19a09c8410154533940"
+    ],
+    "setup": "A supported quantized GGUF artifact absent from the test catalog and enough free storage.",
+    "action": "Check the catalog for the exact model and quantization. Request acquisition through the SDK.",
+    "check": "Wait for completion and compare the catalog entry and quantization with the requested artifact.",
+    "cleanup": "Remove only the copy created for this exercise after dependents stop."
+  },
+  "Operator:VS1:nightly-llamacpp-lifecycle": {
+    "definitions": [
+      "837bae8ff9c97a28b8aac336822278e198c9c1da634aa5f620efa28c7e4a8eca",
+      "a55a8c6ad5f05cf2fd7dccb1c7813155fd9ecbbd0952780c0b3df9a0ba95806e",
+      "bdbc375fbeac8aff4ea909f19e5b6bec1b90afaebd0169b71c9ad401aa35bbdd"
+    ],
+    "setup": "A compatible local model and capacity for one llama.cpp deployment.",
+    "action": "Create a temporary model configuration and deploy it using llama.cpp.",
+    "check": "Poll until ready. Confirm the deployment refers to the requested configuration and model.",
+    "cleanup": "Stop the deployment, retire the test configuration and verify both are inactive."
+  },
+  "Operator:VS2:catalog-secret-lifecycle-sdk": {
+    "definitions": [
+      "4a39598fc47a202778a1c8e9f78c5ace83079882807e1cd914b785f96d583b6f",
+      "c903ffd4b45f5ee768e0bd164de9dca123592afc9eeb109bf1fe26aed1350c96",
+      "654d58fd2cfe8dc6957e3228c0aa157216b0d0c66039d6fd6ede67bf65bfcd47"
+    ],
+    "setup": "A disposable catalog and a synthetic credential.",
+    "action": "Create a uniquely named secret and read its metadata. Change its value using the authorized account.",
+    "check": "Verify the new version is available to its intended consumer and the metadata conceals the value.",
+    "cleanup": "Delete the test secret and verify its identifier no longer resolves."
+  },
+  "Operator:VS3:app-garden-sdk-lifecycle": {
+    "definitions": [
+      "bf28e81c239cd08e9cc761390fbfa0bdef9a3912efa8cc34310b9a89ebe06b43",
+      "71c1ec40183444036be69fcdf9b2d955dadf7de6682f1a8a8c8e543c14cd47ce",
+      "fa83cf9fce8e5322ccf3241833f0d717d334452829ae3929540e2b52a8225af2"
+    ],
+    "setup": "A test app and a namespace with deployment capacity.",
+    "action": "Deploy the app with a permitted environment variable. Wait for readiness.",
+    "check": "Try a reserved environment key on a disposable deployment. Confirm the platform rejects the override and protects the original setting.",
+    "cleanup": "Stop and remove the test deployments."
+  },
+  "Operator:VS3:skills-library-lifecycle-sdk": {
+    "definitions": [
+      "a61d896417d79ed3731e2e823048e9cfecbf95dafe99e85ca7d7f51a2040ec1d",
+      "463c87d9afe448cb43deb53253818ab9c095dd39d0c72542731fd6e98303e3ac",
+      "37dc87c61de76d4838f9939b8b7911e6e436778f474c7481a73c9bbc72bd9089"
+    ],
+    "setup": "An importable sample skill and library curator access.",
+    "action": "Import a uniquely named skill, update its metadata, then export the curated version.",
+    "check": "Check the export against the edited content. Soft-delete the skill and confirm it disappears from active listings.",
+    "cleanup": "Retain the deletion record according to the test library policy."
+  },
+  "Operator:VS3:tool-shed-mcp-lifecycle-sdk": {
+    "definitions": [
+      "422cdefd84b74f8b58a2db04ffbd736c5b1ffcba668c770866b1da011e9d20c6",
+      "6cfe96e772257e524b0fa8ad85f416acd4f50b5fd3b0b922f170a379e0b13abd",
+      "ef16783fe3f3b995ae61448f097701c83c4977cfbd179a4095d906c8c978b95b"
+    ],
+    "setup": "A deployable MCP tool with a known tool name.",
+    "action": "Start the tool server and wait for readiness. Connect an MCP client and complete initialization.",
+    "check": "List tools and confirm the expected name and input schema appear.",
+    "cleanup": "Stop the server and confirm the deployment is inactive."
+  },
+  "Operator:VS4:rebac-decisions-sdk": {
+    "definitions": [
+      "5edd2a98dce0e2354e8703ca463547cf2e4c574c4e606dbe25cbb0557fe809ca",
+      "39fb8014e911f88b45d833a0daf1a9dccaaa61c8d53240d74f3621770d88991b",
+      "50c7e4f4269343330566b76415c13c39caa1792d89f4ba255cb6e97bb7b9ebc4"
+    ],
+    "setup": "Two test identities with different relationships to a test resource.",
+    "action": "Grant one actor the relevant relationship. Have each actor request the same operation.",
+    "check": "Compare the allow and deny outcomes with the policy and verify the allowed decision identifies the actor.",
+    "cleanup": "Remove the temporary relationship and resource."
+  },
+  "Operator:Configure-Data-Connectors-Service-Accounts:catalog-secret-lifecycle": {
+    "definitions": [
+      "5d0b8df5e107cf8436998772237619be597cb782d609a4e2ea0ec533ca10ba4a",
+      "fac8d89d524db883f9e0cd7d83211412f366236c3da7df99996a1b9c762928fb"
+    ],
+    "setup": "A test credential store and two distinct synthetic values.",
+    "action": "Save a credential. Inspect its metadata, then attempt to replace it without explicit overwrite permission.",
+    "check": "Confirm the replacement requires an explicit overwrite. Perform it and check that neither value appears in metadata.",
+    "cleanup": "Delete the temporary credential."
+  },
+  "SysAdmin:Monitor-Health-and-Respond-to-Incidents:read-diagnostics-readiness-and-active-operations-sdk": {
+    "definitions": [
+      "0bea26eb470404d8dd279e359147a5a0a03bde074ef9f4a22430de6f6f59579f",
+      "e32f9a720be476449a88622356a447bad2bb2b5b693f2a722bb571eb6e7326f5"
+    ],
+    "setup": "Read access to cluster diagnostics and a known test resource.",
+    "action": "Read the cluster diagnostics and resource readiness through the SDK.",
+    "check": "List active operations and compare the returned resource identifiers and states with the test environment.",
+    "cleanup": "Close the client after recording the read-only results."
+  },
+  "SysAdmin:System-High-and-Banner-Configuration:consent-banner-embed-behavior-sdk": {
+    "definitions": [
+      "9855e713ac4fd88424ed19fe6ba6b1a455f1e911ec8302911d747b0130de1c98",
+      "08e7b1c37d9ae86c13289e9cca07ec05c7c47d7581698a95543f310c30516aeb"
+    ],
+    "setup": "An isolated embed with consent enabled and distinct top and bottom classification labels.",
+    "action": "Open the served embed in a clean browser session. Confirm both labels and accept the consent prompt.",
+    "check": "Reload in that session, then open another clean session. Check that consent is required again in the new session and both labels render.",
+    "cleanup": "Close both sessions and restore the test embed settings."
+  },
+  "SysAdmin:Provision-and-Configure-Platform:platform-readiness-smoke-sdk": {
+    "definitions": [
+      "3d0271c270efda0c0a500385a7017b91d8e9f0dd2f24984212a9c17ee7009d92",
+      "639c10a34e2c69e3ea7bb4cc268642072dd13dd03f16bd1016d6bbf37e3b1f7d"
+    ],
+    "setup": "Platform inventory access and a disposable connector definition.",
+    "action": "Record resource counts and register the connector without deploying it.",
+    "check": "Refresh the inventory. Check the registration count and verify the running deployment count stays constant.",
+    "cleanup": "Remove the test registration and compare counts with the baseline."
+  },
+  "Operator:VS1:existing-external-chat-sdk": {
+    "definitions": [
+      "b23142a1562a357a116475a79ef7c4ac967d8ad5d34e3ef39121664297dcd0b3",
+      "44994ccee7e004f9a16f440c5fac9d338bfa2c8cb76bd15099dd43d079adcaf4"
+    ],
+    "setup": "A configured external model deployment reachable through Kamiwaza.",
+    "action": "Discover its models through Kamiwaza and select one returned identifier.",
+    "check": "Send a short chat request through Kamiwaza and confirm a nonempty completion for that selection.",
+    "cleanup": "Close the client and leave the shared deployment running."
+  },
+  "Analyst:VS5:canonical-conversation-stream-sdk": {
+    "definitions": [
+      "ee961980d93c3db2f7aa58055009c6915766522406c2bb17085bc44827840ec2"
+    ],
+    "setup": "A test conversation with a model that supports streamed replies.",
+    "action": "Send a prompt asking for a distinctive marker. Collect the streamed reply in order.",
+    "check": "Replay the conversation and compare the stored reply and marker with the assembled stream.",
+    "cleanup": "Remove the test conversation."
+  },
+  "Analyst:VS5:prebuilt-agents-selectable-sdk": {
+    "definitions": [
+      "5dac6ece94d8ab3b324bc747314f5c28ffd7f01f2e6a073e99a757c4c3aaaa73"
+    ],
+    "setup": "An account with access to bundled specialists.",
+    "action": "List available agents through the SDK and select a bundled specialist by its identifier.",
+    "check": "Start a chat with that identifier and confirm the conversation records the selected agent.",
+    "cleanup": "Remove the test conversation."
+  },
+  "Analyst:VS5:supplied-specialist": {
+    "definitions": [
+      "289f6880c9f1bc4ffe34aa2dc822601ab7e9fd4b9eea3d725fdcdd3f4dd8cf8c"
+    ],
+    "setup": "A chat account with at least one supplied specialist.",
+    "action": "Open the available agent list and choose a supplied specialist.",
+    "check": "Start a conversation and check that it uses the specialist you selected.",
+    "cleanup": "Delete the disposable chat."
+  },
+  "Operator:VS1:default-embedding-sdk": {
+    "definitions": [
+      "8112c5ae3898f0ae17f54591dcb15b32839fdcf47af553cc52b59a7399ca450d",
+      "127406178ef7faed3ef6ee3eeeeaf135ed5194801241990b7b6bdc949130399a"
+    ],
+    "setup": "A configured default embedding model.",
+    "action": "Submit two distinct strings in one embedding request without overriding the default model.",
+    "check": "Verify two nonempty numeric vectors with matching dimensions and response indices.",
+    "cleanup": "Close the test client."
+  },
+  "Operator:VS1:text-inference": {
+    "definitions": [
+      "87014b9fee530c6d76b76cec054357632b0026b9af57ba7f5b97168c2a4b7582",
+      "d74344ea19a2d05fe3494e1b323653ba58576fb9543fbff40b1e783ce17dc8b6"
+    ],
+    "setup": "A running text model that supports streaming.",
+    "action": "Request a short, exact phrase through the native SDK with streaming enabled.",
+    "check": "Collect the text deltas in order and compare the assembled string with the requested phrase.",
+    "cleanup": "Close the stream and leave the shared model running."
+  },
+  "Operator:VS2:managed-connector-lifecycle-sdk": {
+    "definitions": [
+      "62fab2b25c5fadb04d6c12695230eb205f86131ba334e1ccb1d00755b568557c",
+      "a87f42a59a37f8a8f83ddaddc90d7d1cf584379b3025823c0fa1bea8e9992ade"
+    ],
+    "setup": "A disposable managed connector and access to its test source.",
+    "action": "Register the connector using a unique name and query its availability.",
+    "check": "Compare the availability result and source identifier with the expected test source.",
+    "cleanup": "Remove the connector and verify its registration disappears."
+  },
+  "Analyst:Workroom:scoped-document-search-sdk": {
+    "definitions": [
+      "c37987f58ca2ae823001703894061ca329869c4a2b6fa0ae6c226d6a491f06fb",
+      "d2c1188d3a52689aace3e00f8265c4403812ea27fc6f0fc73b22ba37e5a1bafc"
+    ],
+    "setup": "Two isolated workrooms and a document containing a unique phrase.",
+    "action": "Index the document in one workroom. Wait until a search there returns it.",
+    "check": "Run the same search in the other workroom. Confirm the test document is absent.",
+    "cleanup": "Remove the document and any temporary workrooms."
+  },
+  "Operator:VS7:owned-workroom-lifecycle-sdk": {
+    "definitions": [
+      "0200405d8678de2663fa387bd1595785d220467232b56ff0246abf3425b07251",
+      "f5ba93f1d4f121c4ede7875a569230336885e60ad49fb2fee5ae84b4dae28b37"
+    ],
+    "setup": "An account authorized to create workrooms.",
+    "action": "Create a uniquely named workroom. Read its identifier, update its description and fetch it again.",
+    "check": "Confirm the owner and identifier stayed the same and the description changed.",
+    "cleanup": "Delete the workroom and verify it no longer appears in the owner’s list."
+  },
+  "Operator:VS7:metadata-only-export-sdk": {
+    "definitions": [
+      "3227fbdedf139d99c98b85e11acd1c50794eb6c36f4ca65dd5a4c1c84caeafc2",
+      "57ec9bc8849be7db9e326cddb64a3decf175e88a3451cc5633336389c78794da"
+    ],
+    "setup": "A disposable workroom containing a document with a distinctive payload marker.",
+    "action": "Export the workroom metadata and inventory. Open the export and locate the document entry.",
+    "check": "Confirm the inventory describes the document and the payload marker and document bytes are absent.",
+    "cleanup": "Remove the export and test workroom."
+  },
+  "Analyst:VS7:seeded-workroom-subgraph-sdk": {
+    "definitions": [
+      "a428c5179b9fe866dfc2e2e3525e192eeeaf71cc2f1e4114e60d6d41a4f991d8",
+      "66b254c761fbcfa1dc043242356335471ad5bd9aa90bc3ed7042f05f81cd5f15"
+    ],
+    "setup": "A test workroom, a small graph with known edges and a selectable model.",
+    "action": "Seed the workroom graph and pin the model. Read back the workroom subgraph and model selection.",
+    "check": "Compare the returned edges and model identifier with the seeded values. Remove the pin and verify the change.",
+    "cleanup": "Clear the seeded graph and remove the disposable workroom."
+  },
+  "SysAdmin:Track-Usage-by-Users:attributable-dataset-activity-sdk": {
+    "definitions": [
+      "4be16ee758b907d1859cd69da757ed426cac32c379c82723975df17b122ee1a6",
+      "2f25571c2a6afb53350eae8e399da1ac01971af9758331f28e1da527f267f7b8"
+    ],
+    "setup": "A disposable dataset, two actors with different permissions and an audit reader.",
+    "action": "Request the dataset once as the permitted user and once as the restricted user.",
+    "check": "Find both audit events. Match each actor and dataset identifier with the corresponding allow or deny outcome.",
+    "cleanup": "Remove temporary permissions and delete the test dataset."
+  }
+}
