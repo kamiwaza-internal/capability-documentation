@@ -19,7 +19,7 @@ function reportSummary(entry, verified) {
 function verifiedWorkflows(passed) {
   return [
     heading(2, 'What we verified'),
-    paragraph('A value stream shows how users complete a workflow. We list a stream as verified when it meets the published coverage criteria for this release.'),
+    paragraph('A value stream is a user workflow. To verify the entire workflow, every recipe needs a complete test mapping, and one eligible run must pass every required check. We evaluate eligible runs against the approved release build and recipe mapping.'),
     ...(passed.length ? passed.map(stream => bullet(titleOf(stream.title)))
       : [paragraph('No value stream has a published pass for this release.')]),
   ];
@@ -28,7 +28,7 @@ function verifiedWorkflows(passed) {
 function coverageGaps(counts, recipes, verified) {
   const states = [
     ['Failed', counts.failed, 'Required checks recorded a failed outcome.'],
-    ['Incomplete', counts.incomplete, 'Available results covered only part of the mapped workflow.'],
+    ['Incomplete', counts.incomplete, 'Some required checks have results. The workflow did not meet the full verification rule above.'],
     ['Not run', counts.not_run, 'The snapshot has a recipe mapping and no applicable execution result.'],
     ['Unmapped', counts.undefined, 'The snapshot has no recipe mapping for these streams.'],
   ];
@@ -36,7 +36,7 @@ function coverageGaps(counts, recipes, verified) {
     heading(2, 'What remains unverified'),
     paragraph(`${counts.parents - counts.passed} value streams and ${recipes.length - verified.length} mapped recipes are outside the verified coverage in this snapshot.`),
     ...states.map(([label, count, explanation]) => bullet(`**${label} (${count})**. ${count ? explanation : 'None in this snapshot.'}`)),
-    paragraph('The snapshot reports those stream statuses as totals. The recipe list below shows where a published pass is available.'),
+    paragraph('The snapshot gives these workflow statuses as totals. Recipe results below names each mapped recipe and shows where it earned a published pass.'),
   ];
 }
 
