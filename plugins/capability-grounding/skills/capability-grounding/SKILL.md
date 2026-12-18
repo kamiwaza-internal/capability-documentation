@@ -36,10 +36,10 @@ answering.
   highest `publicationRevision`. Use a `development` publication only when the index
   has no other, chosen the same way: highest `version`, then highest
   `publicationRevision`. Compare versions as semantic versions, not as strings. Name the chosen
-  publication and its channel above the answer. If the latest cannot be determined,
-  stop and say why; never guess a release. Check the current verification
-  snapshot separately as described in section 2. The Release status column
-  names the version that the verification record covers.
+  publication and its channel above the answer. Check the current verification
+  snapshot separately as described in section 2. If neither source identifies
+  the requested version, say so. The Release status column names the version
+  that the verification record covers.
 - **Coverage.** Every question or requirement the user gave gets its own row, in the
   order given. A requirement with no matching record is still answered, as Not
   established. Never drop a requirement because it looks out of scope.
@@ -49,6 +49,10 @@ answering.
 Read the machine-readable files, not the rendered pages. Fetch whole files only: never
 put the user's question, a customer name or any other text of theirs into a request.
 
+Check the verification snapshot independently of the capability bundle. A
+release with only a snapshot can still establish stream or recipe results.
+Leave capability claims that lack a matching record as Not established.
+
 1. `/llms.txt` states the reading rules for the current schema. Read it first; where it
    is stricter than this skill, it wins.
 2. `/releases/index.json` (`capability-publication-index.v1`) lists each publication
@@ -57,8 +61,9 @@ put the user's question, a customer name or any other text of theirs into a requ
 3. Fetch that `bundle` and check its SHA-256 against the index before using it. A
    mismatch means stop and report it.
 4. The bundle's top level holds only `schema` and `releases`. Everything else is inside
-   the `releases` entry whose `id` matches the publication you chose. No entry with
-   that `id` means stop and report it.
+   the `releases` entry whose `id` matches the publication you chose. If the release
+   has no matching bundle entry, report the gap and continue with the separate
+   verification snapshot if one exists.
 5. Carry that entry's header into the answer: `channel`, `approval.status`, `build`,
    `baselineKind` and `releaseBinding`. A `development` channel, a pending approval or
    `releaseBinding: not-established` limits every row, so state it once above the

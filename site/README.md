@@ -756,8 +756,8 @@ For 1.5.0 and later, central Kajiya PostgreSQL holds the reviewed mapping and
 accepted evidence. After activation, valid evidence in the approved scope is
 accepted automatically. After shipment, the release manager authorizes the
 frozen snapshot from Kajiya Releases. Kajiya stages the approved export and
-report package in a Documentation PR. The manual importer serves legacy
-releases through 1.4.x.
+report package in a Documentation PR. The snapshot importer supports local
+staging and validation of an existing export.
 
 The Capability site build serves current snapshots and retains immutable
 snapshot URLs. It generates the verification ZIP, PDF and Markdown from the

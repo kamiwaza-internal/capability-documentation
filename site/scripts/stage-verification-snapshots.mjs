@@ -3,7 +3,6 @@ import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {toPdf, toZip} from './evidence-files.mjs';
-import {requireLegacyVerificationIntake} from './publication.mjs';
 import {unsafePublicText} from './public-output-privacy.mjs';
 import {toMarkdown} from '../src/evidence.mjs';
 import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease, verificationKitPath} from '../src/value-stream-snapshot.mjs';
@@ -36,7 +35,6 @@ function importSnapshot(path) {
   const raw = JSON.stringify(JSON.parse(read(path)), null, 2) + '\n';
   const snapshot = validated(raw);
   const {release, recipeSnapshotId: id} = snapshot;
-  requireLegacyVerificationIntake(release);
   const folder = new URL(release + '/', source);
   mkdirSync(folder, {recursive: true});
   const pointer = new URL('current.txt', folder);
