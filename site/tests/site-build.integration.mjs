@@ -277,7 +277,15 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.deepEqual(readFileSync(join(verificationRoot, release, 'current.json')), currentBytes);
   assert.deepEqual(readFileSync(join(verificationRoot, release, snapshotId + '.json')), currentBytes);
   const verificationZip = zipMembers(readFileSync(join(verificationRoot, release, snapshotId + '.zip')));
-  assert.deepEqual([...verificationZip.keys()], ['README.md', 'verification.json', 'SHA256SUMS']);
+  const members = ['README.md', 'verification.json'];
+  if (snapshot.schema === 'public-value-stream-snapshot.v2') {
+    members.push('AGENTS.md', 'results.md', 'results.pdf');
+    for (const format of ['md', 'pdf']) {
+      assert.deepEqual(verificationZip.get('results.' + format),
+        readFileSync(join(verificationRoot, release, snapshotId + '.' + format)));
+    }
+  }
+  assert.deepEqual([...verificationZip.keys()], [...members, 'SHA256SUMS']);
   assert.deepEqual(verificationZip.get('verification.json'), currentBytes);
   assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
   const verificationCard = [...home.matchAll(/<li class="releaseRow" data-verification-only="true">([\s\S]*?)<\/li>/g)]
