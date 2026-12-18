@@ -475,7 +475,7 @@
         {
           "id": "Operator:VS1:existing-external-chat-sdk",
           "title": "Use an existing external model for one chat completion",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 2,
             "definitionSha256": "41e561e2f1b2195d66837d2d7e6a9ceee0e8d86502b818568e06ef39e204c937",
