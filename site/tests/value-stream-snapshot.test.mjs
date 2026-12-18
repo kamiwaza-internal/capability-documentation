@@ -237,6 +237,7 @@ test('readable reports from approved 1.4.x snapshots are deterministic', () => {
     assert.deepEqual(readableVerificationReport(current.entry), first);
     assert.match(first.md, /## What we verified/);
     assert.match(first.md, /## What remains unverified/);
+    assert.match(first.md, /one eligible run must pass every required check/);
     assert.doesNotMatch(first.md, /Attempt seal SHA-256/);
   }
 });
