@@ -279,6 +279,14 @@ domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smo
 - [Word (DOCX)](reports/1.4.4-2026-12-18-approved-2bd56234/results.docx)
 - [PDF](reports/1.4.4-2026-12-18-approved-2bd56234/results.pdf)
 
+## 1.4.2 verification downloads (postgres-5d6547d9d5d594ef9547d79d)
+
+<!-- approved-verification:1.4.2:postgres-5d6547d9d5d594ef9547d79d -->
+- [For agents (ZIP)](reports/1.4.2-2026-12-18-approved-5d6547d9/kit.zip)
+- [Markdown](reports/1.4.2-2026-12-18-approved-5d6547d9/results.md)
+- [Word (DOCX)](reports/1.4.2-2026-12-18-approved-5d6547d9/results.docx)
+- [PDF](reports/1.4.2-2026-12-18-approved-5d6547d9/results.pdf)
+
 ## 1.4.3 verification downloads (postgres-fdb1402a6dac7c4d51ba9ec6)
 
 <!-- approved-verification:1.4.3:postgres-fdb1402a6dac7c4d51ba9ec6 -->
@@ -287,10 +295,10 @@ domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smo
 - [Word (DOCX)](reports/1.4.3-2026-12-18-approved-fdb1402a/results.docx)
 - [PDF](reports/1.4.3-2026-12-18-approved-fdb1402a/results.pdf)
 
-## 1.4.2 verification downloads (postgres-5d6547d9d5d594ef9547d79d)
+## 1.4.4 verification downloads (postgres-ff7dc306582343d6c1231c23)
 
-<!-- approved-verification:1.4.2:postgres-5d6547d9d5d594ef9547d79d -->
-- [For agents (ZIP)](reports/1.4.2-2026-12-18-approved-5d6547d9/kit.zip)
-- [Markdown](reports/1.4.2-2026-12-18-approved-5d6547d9/results.md)
-- [Word (DOCX)](reports/1.4.2-2026-12-18-approved-5d6547d9/results.docx)
-- [PDF](reports/1.4.2-2026-12-18-approved-5d6547d9/results.pdf)
+<!-- approved-verification:1.4.4:postgres-ff7dc306582343d6c1231c23 -->
+- [For agents (ZIP)](reports/1.4.4-2026-12-18-approved-ff7dc306/kit.zip)
+- [Markdown](reports/1.4.4-2026-12-18-approved-ff7dc306/results.md)
+- [Word (DOCX)](reports/1.4.4-2026-12-18-approved-ff7dc306/results.docx)
+- [PDF](reports/1.4.4-2026-12-18-approved-ff7dc306/results.pdf)

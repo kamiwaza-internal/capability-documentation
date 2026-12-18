@@ -130,7 +130,7 @@
         {
           "id": "Analyst:VS5:canonical-conversation-stream-sdk",
           "title": "Stream one canonical Kaizen conversation turn over the event stream",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 3,
             "definitionSha256": "bf11c3b4f8c7b37ef3f6feeb4c833b548dd97b12ed496e06ef2f2e5f6da4a800",
@@ -206,7 +206,7 @@
         {
           "id": "Analyst:VS5:prebuilt-agents-selectable-sdk",
           "title": "List the bundled Kaizen agents and run one selected agent",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 3,
             "definitionSha256": "381f72b1dd81d5679861a9b33e310b9287a0b43928387cd2d945a5dc305bacda",
