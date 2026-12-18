@@ -375,6 +375,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Analyst:VS2:managed-dataset-index-sdk",
+          "title": "Index an owned managed dataset, rebuild it in the background after a content change, search each revision and retire the index",
+          "definitionRevision": 2,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "context.dataset-indexing",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "dataset-index-syncs-managed-revisions-and-retires"
+              ]
+            }
+          ]
         }
       ]
     },
