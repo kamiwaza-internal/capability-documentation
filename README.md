@@ -263,6 +263,14 @@ on the capabilities site. For a Cloudflare Access service token, inject
 the MCP client's environment. The server sends them to the capabilities site's
 domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smoke test.
 
+## 1.4.1 verification downloads (postgres-bcf9788058c4052d93e62944)
+
+<!-- approved-verification:1.4.1:postgres-bcf9788058c4052d93e62944 -->
+- [For agents (ZIP)](reports/1.4.1-2026-12-18-approved-bcf97880/kit.zip)
+- [Markdown](reports/1.4.1-2026-12-18-approved-bcf97880/results.md)
+- [Word (DOCX)](reports/1.4.1-2026-12-18-approved-bcf97880/results.docx)
+- [PDF](reports/1.4.1-2026-12-18-approved-bcf97880/results.pdf)
+
 ## 1.4.4 verification downloads (postgres-e2d61ccd13f04942b3acb723)
 
 <!-- approved-verification:1.4.4:postgres-e2d61ccd13f04942b3acb723 -->

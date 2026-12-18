@@ -63,7 +63,8 @@ test('every public corpus emits matching detailed MD, PDF, ZIP, manifest, digest
     [validHome.replace('For agents, 1.3.4', 'For assistants, 1.3.4'), /download group labels/],
     [validHome.replace('>For agents</span>', '></span>'), /missing visible For agents label/],
     [validHome.replace('<li class="releaseRow">', '<li class="releaseRow" data-report-only="true">'), /Unapproved report/],
-    [validHome.replace('<li class="releaseRow">', '<li class="releaseRow" data-verification-only="true">'), /requires an approved verification snapshot/],
+    [validHome.replace('<li class="releaseRow"><span class="releaseVersion">1.3.0</span>',
+      '<li class="releaseRow" data-verification-only="true"><span class="releaseVersion">1.3.0</span>'), /requires an approved verification snapshot/],
     [validHome + '<h2>Release build verification</h2>', /second release section/],
   ]) {
     writeFileSync(homePath, changed);

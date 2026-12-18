@@ -309,10 +309,17 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(home.includes(`href="/value-streams/?release=${release}">${passed} of ${parents} value streams verified</a> · ${succeeded} recipes succeeded`));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
     .filter(row => row.version === '1.4.1').sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
-  const streamCount = latest.valueStreamVerification.counts;
+  const current141 = join(verificationRoot, '1.4.1/current.json');
+  const candidate141 = existsSync(current141) ? JSON.parse(readFileSync(current141)) : null;
+  const selected141 = candidate141 && Date.parse(candidate141.publishedAt) >= Date.parse(latest.publishedAt)
+    ? candidate141 : latest;
+  const streamCount = selected141.valueStreamVerification.counts;
   const streamHeadline = `${streamCount.passed} of ${streamCount.parents}`;
-  const recipeHeadline = `${latest.recipeVerifications.length} recipes succeeded`;
+  const recipeHeadline = `${selected141.recipeVerifications.length} recipes succeeded`;
   assert.ok(home.includes(`href="/value-streams/?release=1.4.1">${streamHeadline} value streams verified</a> · ${recipeHeadline}`));
+  if (selected141 === candidate141) {
+    assert.ok(home.includes(`href="/verification/value-streams/1.4.1/${candidate141.recipeMap.snapshot}.zip"`));
+  }
   assert.ok(map.includes('class="streamGraph"'), 'the page renders the interactive diagram');
   assert.match(map, /class="mapFilters"><label>Release<select.*<label>Value stream<select/);
   assert.doesNotMatch(map, /id="(?:stream-results|recipes-succeeded|capability-inventory|roadmap-verification-pending)"/);
@@ -337,8 +344,9 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.deepEqual(mapZip.get('machine-readable/roadmap-verification.json'), roadmapBytes);
   assert.ok(mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
   const kit = mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString();
-  assert.ok(kit.includes(streamHeadline + ' value streams verified'));
-  assert.ok(kit.includes(recipeHeadline));
+  const historicalCounts = latest.valueStreamVerification.counts;
+  assert.ok(kit.includes(`${historicalCounts.passed} of ${historicalCounts.parents} value streams verified`));
+  assert.ok(kit.includes(`${latest.recipeVerifications.length} recipes succeeded`));
   assert.ok(kit.indexOf('## Value streams verified') < kit.indexOf('## Capability evidence and coverage'));
   assert.ok(index.versions.filter(row => row.version !== roadmap.release).every(row => !row.files.roadmapJson));
   const releaseCard = cards.find(card => card.includes('<span class="releaseVersion">1.4.1</span>'));
