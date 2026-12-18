@@ -8,7 +8,7 @@ import releaseCorpora from '../../data/release-corpora.json';
 import {CHANGE_NOTE, changesSince, evidenceVersions, shortList, STATUS_KEY, replayOperations, replayStatusKey} from '../evidence.mjs';
 import {salesKitPath} from '../sales-kit.mjs';
 import usePublishedVerification from '../use-published-verification';
-import {latestPublishedSnapshot, mergeVerificationReleases, verificationKitPath} from '../value-stream-snapshot.mjs';
+import {hasReadableVerificationReport, latestPublishedSnapshot, mergeVerificationReleases, verificationDownloadPath} from '../value-stream-snapshot.mjs';
 
 function ReleaseVerificationCounts({release, verification, recipes}) {
   if (!verification) return null;
@@ -17,17 +17,21 @@ function ReleaseVerificationCounts({release, verification, recipes}) {
 }
 
 function ReleaseDownloads({entry, live}) {
-  const {version, snapshot} = entry;
-  const zip = snapshot ? verificationKitPath(snapshot.snapshotPath) : entry.path + '.zip';
-  const report = ext => snapshot ? verificationKitPath(snapshot.snapshotPath, ext) : salesKitPath(version) + '.' + ext;
+  const {version} = entry;
+  const snapshot = entry.snapshot ?? (hasReadableVerificationReport(live) ? live : null);
+  const zip = snapshot ? verificationDownloadPath(snapshot) : entry.path + '.zip';
+  const report = ext => snapshot ? verificationDownloadPath(snapshot, ext) : salesKitPath(version) + '.' + ext;
   const title = snapshot ? 'Verification report' : 'Complete Sales Dev Kit';
   return <div className="releaseFiles">
     <nav className="fileGroup" aria-label={'For agents, ' + version}>
       <span className="fileGroupLabel">For agents</span>
       <a href={zip} title={snapshot ? 'Verification kit' : 'All readable documents and machine-readable source records, in labeled folders'} download>ZIP</a>
     </nav>
-    {live?.snapshotPath && <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + version}>
-      <a href={verificationKitPath(live.snapshotPath)} download>Verification ZIP</a>
+    {live?.snapshotPath && !snapshot && <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + version}>
+      <a href={verificationDownloadPath(live)} download>Verification ZIP</a>
+    </nav>}
+    {live && snapshot && <nav className="fileGroup verificationDownload" aria-label={'Original Sales Dev Kit, ' + version}>
+      <a href={entry.path + '.zip'} download>Original Sales Dev Kit</a>
     </nav>}
     <nav className="fileGroup" aria-label={'For people, ' + version}>
       <span className="fileGroupLabel">For people</span>

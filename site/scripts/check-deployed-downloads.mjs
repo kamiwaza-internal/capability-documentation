@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {appendFileSync, readFileSync} from 'node:fs';
-import {verificationKitPath} from '../src/value-stream-snapshot.mjs';
+import {snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 
 const origin = 'https://capabilities.kamiwaza.dev';
 const expected = JSON.parse(readFileSync(new URL('../build/evidence/index.json', import.meta.url)));
@@ -19,6 +19,13 @@ async function fetchDeployment(path) {
     'Download path escapes release evidence and verification');
   url.searchParams.set('deploy', revision);
   return fetch(url, {headers, redirect: 'manual', signal: AbortSignal.timeout(15000)});
+}
+
+async function verifyDownload(path) {
+  const file = await fetchDeployment(path);
+  assert.ok(file.ok, `Deployed ${path} returned HTTP ${file.status}`);
+  const built = readFileSync(new URL('../build' + path, import.meta.url));
+  assert.ok(Buffer.from(await file.arrayBuffer()).equals(built), `Deployed ${path} differs from the checked build`);
 }
 
 const response = await fetchDeployment('/evidence/index.json');
@@ -43,6 +50,10 @@ if (accessRedirect && !clientId) {
     const hash = createHash('sha256').update(new Uint8Array(await zip.arrayBuffer())).digest('hex');
     assert.equal(hash, files.zip.sha256, `Deployed ${version} ZIP differs from the reviewed artifact`);
   }));
+  const reports = Array.from(built.matchAll(/href="(\/verification\/value-streams\/[^"?]+\.(?:zip|pdf|md))"/g),
+    match => match[1]);
+  await Promise.all([...new Set(reports)].map(verifyDownload));
+  console.log(`Verified ${reports.length} verification downloads linked from Releases.`);
   console.log(`Verified the live evidence index and ${expected.versions.length} release ZIPs.`);
 }
 
@@ -56,11 +67,8 @@ if (!accessRedirect || clientId) {
     assert.deepEqual(await deployed.json(), snapshot, 'Live verification JSON differs from the approved artifact');
   }
   for (const format of ['zip', 'pdf', 'md']) {
-    const path = verificationKitPath(prefix + snapshot.recipeMap.snapshot + '.json', format);
-    const file = await fetchDeployment(path);
-    assert.ok(file.ok, `Deployed verification ${format.toUpperCase()} returned HTTP ${file.status}`);
-    assert.ok(Buffer.from(await file.arrayBuffer()).equals(readFileSync(new URL('../build' + path, import.meta.url))),
-      `Live verification ${format.toUpperCase()} differs from the approved artifact`);
+    const path = verificationDownloadPath(snapshotRelease(snapshot), format);
+    await verifyDownload(path);
   }
   console.log(`Verified the live ${snapshot.recipeMap.release} verification JSON, ZIP, PDF and Markdown.`);
 }

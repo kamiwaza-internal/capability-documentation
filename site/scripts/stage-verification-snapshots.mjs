@@ -3,9 +3,10 @@ import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {toPdf, toZip} from './evidence-files.mjs';
+import {readableVerificationReport} from './readable-verification-report.mjs';
 import {unsafePublicText} from './public-output-privacy.mjs';
 import {toMarkdown} from '../src/evidence.mjs';
-import {comparePublishedTime, latestPublishedSnapshot, snapshotRelease, verificationKitPath} from '../src/value-stream-snapshot.mjs';
+import {comparePublishedTime, hasReadableVerificationReport, latestPublishedSnapshot, snapshotRelease, verificationDownloadPath, verificationKitPath} from '../src/value-stream-snapshot.mjs';
 
 const source = new URL('../data/verification-snapshots/', import.meta.url);
 const defaultOut = new URL('../build/', import.meta.url);
@@ -180,6 +181,13 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
       for (const [format, bytes] of Object.entries(report)) {
         output(new URL(verificationKitPath(record.filename, format), target), bytes);
       }
+      if (hasReadableVerificationReport(record.entry)) {
+        const readable = readableVerificationReport(record.entry);
+        for (const [format, bytes] of Object.entries({...readable, zip: verificationKit(record, readable)})) {
+          const name = verificationDownloadPath(record.entry, format).split('/').at(-1);
+          output(new URL(name, target), bytes);
+        }
+      }
     }
     output(new URL('current.json', target), current.raw);
     if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;
@@ -191,6 +199,13 @@ const entrypoint = process.argv[1];
 if (entrypoint && existsSync(entrypoint) && import.meta.url === pathToFileURL(realpathSync(entrypoint)).href) {
   const [mode, path, ...extra] = process.argv.slice(2);
   if (mode === '--import' && path && !extra.length) importSnapshot(path);
+  else if (mode === '--report' && path && extra.length === 1) {
+    const entry = validated(read(path));
+    assert.ok(hasReadableVerificationReport(entry), 'Readable reports require an approved 1.4.x proof snapshot');
+    const report = readableVerificationReport(entry);
+    const destination = pathToFileURL(realpathSync(extra[0]) + '/');
+    for (const [format, bytes] of Object.entries(report)) writeFileSync(new URL('results.' + format, destination), bytes, {flag: 'wx'});
+  }
   else if (mode === undefined || (mode === '--check' && !path)) stageVerificationSnapshots(defaultOut, mode === '--check');
-  else throw new Error('Usage: stage-verification-snapshots.mjs [--import approved.json | --check]');
+  else throw new Error('Usage: stage-verification-snapshots.mjs [--import approved.json | --report approved.json output-dir | --check]');
 }
