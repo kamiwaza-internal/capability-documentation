@@ -79,7 +79,7 @@ export function readVerificationSnapshots(root = source) {
   });
 }
 
-function verificationKit({entry, raw}) {
+export function verificationKit({entry, raw}, report = verificationReport(entry)) {
   const {release, publishedAt, recipeSnapshotId, recipeCoreRevision, valueStreamVerification, recipes} = entry;
   const {passed, parents} = valueStreamVerification.counts;
   const succeeded = recipes.filter(recipe => recipe.releaseVerification).length;
@@ -98,6 +98,10 @@ SHA256SUMS lists the checksum of each file in the kit.
 `},
     {name: 'verification.json', data: raw},
   ];
+  if (entry.recipeEvidence) {
+    files.push({name: 'AGENTS.md', data: 'Read verification.json and results.md for the approved release. Cite the snapshot, recipe, scenario and scope. Keep the evidence basis and original date.\n'},
+      {name: 'results.md', data: report.md}, {name: 'results.pdf', data: report.pdf});
+  }
   const checksums = files.map(({name, data}) => createHash('sha256').update(data).digest('hex') + '  ' + name);
   return toZip([...files, {name: 'SHA256SUMS', data: checksums.join('\n') + '\n'}]);
 }
@@ -107,12 +111,14 @@ function verificationReport(entry) {
   const {passed, parents, failed, incomplete, not_run, undefined: undefinedCount} = valueStreamVerification.counts;
   const title = `Kamiwaza ${release} verification report`;
   const verifiedRecipes = recipes.filter(recipe => recipe.releaseVerification);
+  const proofs = new Map((entry.recipeEvidence ?? []).map(proof => [proof.id, proof]));
   const blocks = [
     {type: 'h', level: 1, text: title},
     {type: 'p', text: `${passed} of ${parents} value streams verified. ${verifiedRecipes.length} of ${recipes.length} mapped recipes succeeded.`},
     {type: 'p', text: `Value stream coverage includes ${failed} failed, ${incomplete} incomplete, ${not_run} not run and ${undefinedCount} without a mapped recipe.`},
     {type: 'p', text: `Snapshot ${recipeSnapshotId} published ${publishedAt}. Core revision ${recipeCoreRevision}.`},
     {type: 'p', text: 'Technical verification covers the recorded scope for this release. Human release approval is separate.'},
+    ...(entry.releaseIdentitySha256 ? [{type: 'p', text: `Release identity SHA-256 ${entry.releaseIdentitySha256}.`}] : []),
     {type: 'h', level: 2, text: 'Verified value streams'},
     ...(passed ? valueStreamVerification.passed.map(stream => ({type: 'li', level: 0, text: stream.title}))
       : [{type: 'p', text: 'No value stream has a published pass.'}]),
@@ -122,11 +128,22 @@ function verificationReport(entry) {
       return [
         {type: 'h', level: 3, text: recipe.title},
         {type: 'p', text: `${recipe.parentTitle} · ${outcome ? 'Succeeded' : 'No published pass'}`},
-        ...(outcome ? [{type: 'p', text: outcome.scope}, ...outcome.limits.map(text => ({type: 'li', level: 0, text}))] : []),
+        ...(outcome ? [{type: 'p', text: outcome.scope}, ...outcome.limits.map(text => ({type: 'li', level: 0, text})), ...proofBlocks(proofs.get(recipe.id))] : []),
       ];
     }),
   ];
   return {md: toMarkdown(blocks), pdf: toPdf(blocks, {title, footer: `Kamiwaza ${release} verification`})};
+}
+
+function proofBlocks(proof) {
+  if (!proof) return [];
+  const observed = proof.observedAt ? `Observed ${proof.observedAt}` : 'Original observation time unavailable';
+  return [
+    {type: 'p', text: `${observed}. Evaluated ${proof.evaluatedAt}. Source ${proof.source}, basis ${proof.basis}.`},
+    {type: 'p', text: `Attempt seal SHA-256 ${proof.attemptSha256}. Original mapping ${proof.originalMappingCommit}. Evaluated mapping ${proof.evaluatedMappingCommit}.`},
+    ...proof.checks.map(check => ({type: 'li', level: 0,
+      text: `${check.stepId} / ${check.scenario}: ${check.passedChecks} passed`})),
+  ];
 }
 
 export function stageVerificationSnapshots(out = defaultOut, check = false) {
@@ -141,8 +158,9 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
     if (!check) mkdirSync(target, {recursive: true});
     for (const record of entries) {
       output(new URL(record.filename, target), record.raw);
-      output(new URL(verificationKitPath(record.filename), target), verificationKit(record));
-      for (const [format, bytes] of Object.entries(verificationReport(record.entry))) {
+      const report = verificationReport(record.entry);
+      output(new URL(verificationKitPath(record.filename), target), verificationKit(record, report));
+      for (const [format, bytes] of Object.entries(report)) {
         output(new URL(verificationKitPath(record.filename, format), target), bytes);
       }
     }

@@ -23,6 +23,8 @@ function historicalExclusions(exclusions, recipeMap) {
 
 export function snapshotRelease(snapshot, historicalSnapshotId) {
   const fields = ['schema', 'publishedAt', 'recipeMap', 'capabilities', 'recipeVerifications', 'valueStreamVerification'];
+  const hasRecipeEvidence = snapshot?.schema === 'public-value-stream-snapshot.v2';
+  if (hasRecipeEvidence) fields.push('releaseIdentitySha256', 'recipeEvidence');
   const hasExclusions = Object.hasOwn(snapshot ?? {}, 'exclusions');
   if (historicalSnapshotId !== undefined) {
     requireValue(typeof historicalSnapshotId === 'string' && /^postgres-[a-f0-9]{24}$/.test(historicalSnapshotId) &&
@@ -30,7 +32,7 @@ export function snapshotRelease(snapshot, historicalSnapshotId) {
     if (hasExclusions) fields.push('exclusions');
   }
   shape(snapshot, fields);
-  requireValue(snapshot.schema === 'public-value-stream-snapshot.v1', 'Unsupported value-stream snapshot');
+  requireValue(hasRecipeEvidence || snapshot.schema === 'public-value-stream-snapshot.v1', 'Unsupported value-stream snapshot');
   instant(snapshot.publishedAt);
   const {recipeMap, capabilities, recipeVerifications, valueStreamVerification} = snapshot;
   const {release, coreRevision, snapshot: snapshotId} = recipeMap;
@@ -69,16 +71,56 @@ export function snapshotRelease(snapshot, historicalSnapshotId) {
     capabilities: renderedCapabilities, recipeVerifications, valueStreamVerification,
   };
   validateReleaseRecipeMap(recipeMap, {releaseStamps: [entry]});
+  const evidenceFields = hasRecipeEvidence ? approvedRecipeEvidence(snapshot) : {};
   const exclusionFields = hasExclusions ? {exclusions: historicalExclusions(snapshot.exclusions, recipeMap)} : {};
   assertPublicOutputSafe(JSON.stringify(snapshot));
   const snapshotPath = base + '/' + release + '/' + snapshotId + '.json';
   return {
     release, capabilities: renderedCapabilities, recipes: releaseMapRecipes(recipeMap, entry),
     establishedScopedProofs: [], sourceStreamCount: recipeMap.sourceStreamCount,
-    valueStreamVerification, snapshotPath, publishedAt: snapshot.publishedAt, ...exclusionFields,
+    valueStreamVerification, snapshotPath, publishedAt: snapshot.publishedAt, ...exclusionFields, ...evidenceFields,
     recipeSnapshotId: snapshotId, recipeCoreRevision: coreRevision,
     sourceIdentity: [`Publication ${snapshotId}`, `Core revision ${coreRevision}`], gaps: [],
   };
+}
+
+const sha = /^[a-f0-9]{40}$/;
+const digest = /^[a-f0-9]{64}$/;
+
+function approvedRecipeEvidence(snapshot) {
+  const {recipeMap, recipeEvidence, recipeVerifications, releaseIdentitySha256} = snapshot;
+  requireValue(/^postgres-[a-f0-9]{24}$/.test(recipeMap.snapshot), 'Recipe proof requires a PostgreSQL snapshot');
+  requireValue(digest.test(releaseIdentitySha256), 'Invalid release identity digest');
+  const definitions = new Map(recipeMap.streams.flatMap(stream => stream.recipes.map(recipe => [recipe.id, recipe])));
+  const verified = new Set(recipeVerifications.map(item => item.id));
+  for (const proof of list(recipeEvidence, 1000)) {
+    shape(proof, ['id', 'attemptSha256', 'source', 'basis', 'originalMappingCommit',
+      'evaluatedMappingCommit', 'observedAt', 'evaluatedAt', 'checks']);
+    requireValue(verified.delete(proof.id), 'Unexpected or duplicate recipe evidence');
+    requireValue(digest.test(proof.attemptSha256) && sha.test(proof.originalMappingCommit)
+      && sha.test(proof.evaluatedMappingCommit), 'Invalid recipe proof identity');
+    requireValue(['kajiya', 'local'].includes(proof.source), 'Invalid recipe evidence source');
+    requireValue(['recorded', 'reassessed', 'promoted-candidate'].includes(proof.basis), 'Invalid recipe evidence basis');
+    if (proof.observedAt !== null) instant(proof.observedAt);
+    instant(proof.evaluatedAt);
+    checkProofSteps(proof.checks, definitions.get(proof.id).steps);
+  }
+  requireValue(verified.size === 0, 'Missing recipe evidence for a verified recipe');
+  return {recipeEvidence, releaseIdentitySha256};
+}
+
+function checkProofSteps(checks, steps) {
+  const expected = steps.flatMap(step => step.scenarios.map(scenario => [step.id, scenario]));
+  requireValue(list(checks, 5000).length === expected.length && expected.length > 0,
+    'Recipe evidence does not cover the mapped steps');
+  checks.forEach((check, index) => {
+    shape(check, ['stepId', 'scenario', 'passedChecks']);
+    const [step, scenario] = expected[index];
+    requireValue(check.stepId === step && check.scenario === scenario,
+      'Recipe evidence does not cover the mapped steps');
+    count(check.passedChecks);
+    requireValue(check.passedChecks > 0, 'A mapped scenario needs a passed check');
+  });
 }
 
 export function withBundledCapabilityDetails(snapshot, releases) {
