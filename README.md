@@ -262,11 +262,3 @@ on the capabilities site. For a Cloudflare Access service token, inject
 `CAPABILITIES_ACCESS_CLIENT_ID` and `CAPABILITIES_ACCESS_CLIENT_SECRET` through
 the MCP client's environment. The server sends them to the capabilities site's
 domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smoke test.
-
-## 1.4.4 verification downloads (postgres-f5d9ea26bab0b86cfcb05181)
-
-<!-- approved-verification:1.4.4:postgres-f5d9ea26bab0b86cfcb05181 -->
-- [For agents (ZIP)](reports/1.4.4-2026-12-18-approved-f5d9ea26/kit.zip)
-- [Markdown](reports/1.4.4-2026-12-18-approved-f5d9ea26/results.md)
-- [Word (DOCX)](reports/1.4.4-2026-12-18-approved-f5d9ea26/results.docx)
-- [PDF](reports/1.4.4-2026-12-18-approved-f5d9ea26/results.pdf)
