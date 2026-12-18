@@ -37,9 +37,9 @@ answering.
   has no other, chosen the same way: highest `version`, then highest
   `publicationRevision`. Compare versions as semantic versions, not as strings. Name the chosen
   publication and its channel above the answer. If the latest cannot be determined,
-  stop and say why; never guess a release. Release stamps can exist for a newer
-  version than any publication (section 2): they are read on every answer, and the
-  Release status column names the stamped version.
+  stop and say why; never guess a release. Check the current verification
+  snapshot separately as described in section 2. The Release status column
+  names the version that the verification record covers.
 - **Coverage.** Every question or requirement the user gave gets its own row, in the
   order given. A requirement with no matching record is still answered, as Not
   established. Never drop a requirement because it looks out of scope.
@@ -71,8 +71,24 @@ put the user's question, a customer name or any other text of theirs into a requ
    leaves out. Their status is unknown, never negative. When the best match for a
    question is one of them, say so by ID and report Not established.
 
-Two more files, both named in `/llms.txt`, complete the picture. Read them on every
-answer:
+Check `/verification/value-streams/current.json` for the latest published
+verification snapshot when no version was requested. For a named release in
+1.5.0 and later, use `/verification/value-streams/<version>/current.json`.
+For 1.5.0 and later snapshots, require schema
+`public-value-stream-snapshot.v1`, the requested `recipeMap.release`, and a
+`postgres-` snapshot ID with 24 lowercase hex digits. Cite the corresponding
+immutable `/<version>/<snapshot-id>.json` under the same directory. Check that
+the immutable copy matches the current snapshot before citing its results.
+Use `valueStreamVerification.passed` for whole-stream results and
+`recipeVerifications` for successful recipes. Carry each recipe's scope and
+limits into the answer. Capability links in the mapping describe the scope
+under test. Report a capability as release verified only when a published
+record establishes that claim for the requested version. If the snapshot is
+missing or unreadable, report that limitation and keep any historical status
+with its original version.
+
+For historical releases through 1.4.x, read the stamp files named in
+`/llms.txt`.
 
 - `/release-stamps-<version>.json` (`release-stamp-projection.v1`) is the source for the
   release verified column. Use the highest version unless the user names one.
@@ -137,6 +153,10 @@ A local copy holds the site's source data, not its published files, so read it t
   stamp file names, since there is no `/llms.txt` to name them. Use a stamp file only
   when its `baselineReleaseId` is the `id` of the publication you chose; otherwise say
   so and leave it out.
+- **Verification snapshots for 1.5.0 and later.** Read `current.txt` and its
+  referenced immutable JSON in `site/data/verification-snapshots/<version>/`.
+  When no version was requested, check the highest version with a current
+  pointer. Apply the same schema and identity checks. Describe it as a checkout record.
 
 Say above the answer that you read the local copy. Give its path and its
 `git rev-parse HEAD` commit, and say it may be older than the site.

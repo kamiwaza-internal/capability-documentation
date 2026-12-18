@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {validatePublication} from './publication.mjs';
+import {requireLegacyVerificationIntake, validatePublication} from './publication.mjs';
 import {assertPublicOutputSafe} from './public-output-privacy.mjs';
 import {preserveHistory} from './preserve-history.mjs';
 
@@ -64,6 +64,7 @@ function validateReview(review, release) {
 export function intakePublication(base, candidate, review = {}) {
   assert.equal(candidate.schema, 9, 'Expected a native cycle candidate');
   validatePublication(candidate);
+  requireLegacyVerificationIntake(candidate.releases[0].version);
   assertPublicOutputSafe(bytes(candidate));
   const release = structuredClone(candidate.releases[0]);
   validateReview(review, release);

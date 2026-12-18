@@ -5,6 +5,13 @@ import {unsafePublicText} from './public-output-privacy.mjs';
 const sha = /^[a-f0-9]{40}$/;
 const id = /^[a-z0-9][a-z0-9.-]{0,119}$/;
 function requireValue(ok, message) { if (!ok) throw new Error(message); }
+
+export function requireLegacyVerificationIntake(version) {
+  const [major, minor] = version.split('.').map(Number);
+  requireValue(major === 0 || (major === 1 && minor < 5),
+    'Verification publication for 1.5.0 and later starts in Kajiya Releases after shipment');
+}
+
 function shape(value, keys) {
   requireValue(value && typeof value === 'object' && !Array.isArray(value), 'Expected object');
   requireValue(Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k)), 'Unexpected or missing fields');

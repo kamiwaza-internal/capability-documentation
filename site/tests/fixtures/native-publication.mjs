@@ -1,5 +1,4 @@
-export function nativePublication() {
-  const version = '1.4.0';
+export function nativePublication(version = '1.4.0') {
   const make = (id, basis) => ({id, title:null, summary:null, conditions:[], limits:[], declaration:null,
     distribution:'public', status:basis === 'none' ? 'not-yet-verified' : 'prerelease-verified',
     verificationBasis:basis, assessment:null, proof:null, carry:null, wholeClaim:false, releaseStatus:'not-stamped', evidence:[]});
