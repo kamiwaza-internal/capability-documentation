@@ -14,16 +14,20 @@ function deploymentGates(value) {
   assert.deepEqual(value.permissions, {contents: 'read'});
   assert.deepEqual(value.jobs.deploy.permissions, {pages: 'write', 'id-token': 'write'});
   assert.equal(value.jobs.deploy.environment.name, 'github-pages');
-  assert.equal(value.jobs.deploy.needs, 'build');
+  assert.deepEqual(value.jobs.deploy.needs, ['build', 'integration']);
 }
 test('workflow guards are attached to both artifact upload and deployment', () => {
   deploymentGates(workflow);
   assert.deepEqual(workflow.on.pull_request.branches, ['main']);
   assert.equal(workflow.on.pull_request_target, undefined);
+  assert.equal(workflow.concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");
   const commands = workflow.jobs.build.steps.map(step => step.run).filter(Boolean);
-  for (const command of ['npm ci --ignore-scripts', 'npm test', 'npm run test:integration', 'npm run build']) {
+  for (const command of ['npm ci --ignore-scripts', 'npm test', 'npm run build']) {
     assert.ok(commands.includes(command));
   }
+  assert.ok(!commands.includes('npm run test:integration'));
+  assert.equal(workflow.jobs.integration.needs, undefined);
+  assert.ok(workflow.jobs.integration.steps.some(step => step.run === 'npm run test:integration'));
 });
 test('guard regression controls fail when either gate is removed', () => {
   const noDeploy = structuredClone(workflow);

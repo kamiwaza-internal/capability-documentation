@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: capability-site-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -52,7 +52,6 @@ jobs:
         env:
           PUBLICATION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/preserve-history.mjs
-      - run: npm run test:integration
       - run: npm run build
       - name: Verify staged release verification JSON
         run: node scripts/stage-verification-snapshots.mjs --check
@@ -64,8 +63,26 @@ jobs:
         with:
           path: site/build
 
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run test:integration
+
   deploy:
-    needs: build
+    needs: [build, integration]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CAPABILITY_SITE_PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
