@@ -13,6 +13,20 @@ const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 const idPattern = /^postgres-[a-f0-9]{24}$/;
 const read = location => readFileSync(location, 'utf8');
 
+function canonicalJson(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonicalJson(value[key])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+export function proofSnapshotId(document) {
+  const {snapshot: _snapshot, ...recipeMap} = document.recipeMap;
+  const body = canonicalJson({...document, recipeMap});
+  return 'postgres-' + createHash('sha256').update(body).digest('hex').slice(0, 24);
+}
+
 function validated(raw) {
   const data = JSON.parse(raw);
   const snapshot = snapshotRelease(data);
@@ -28,6 +42,9 @@ function validated(raw) {
   }
   assert.match(snapshot.release, versionPattern);
   assert.match(snapshot.recipeSnapshotId, idPattern);
+  if (snapshot.recipeEvidence) {
+    assert.equal(snapshot.recipeSnapshotId, proofSnapshotId(data), 'Snapshot ID must bind the approved recipe evidence');
+  }
   return snapshot;
 }
 
