@@ -22,6 +22,7 @@ function guideText(recipe, guide, proof, filename) {
 }
 
 export function replayFiles(entry) {
+  const records = new Map();
   const recipes = new Map(entry.recipes.map(recipe => [recipe.id, recipe]));
   const files = [];
   const index = [
@@ -41,12 +42,14 @@ export function replayFiles(entry) {
     };
     files.push({name: 'replay/' + name + '.json', data: JSON.stringify(record, null, 2) + '\n'});
     const link = '[' + recipe.title + '](' + name;
-    if (guide?.definitions.includes(recipe.releaseVerification.recipeSha256)) {
+    const matched = guide?.definitions.includes(recipe.releaseVerification.recipeSha256);
+    records.set(proof.id, {proof, recipe, number: name.split('-')[1], guide: matched ? guide : null});
+    if (matched) {
       files.push({name: 'replay/' + name + '.md', data: guideText(recipe, guide, proof, name + '.json')});
       index.push('- ' + link + '.md) · [Check record](' + name + '.json)');
     } else {
       index.push('- ' + link + '.json) · Guide unavailable for this revision');
     }
   }
-  return [{name: 'replay/README.md', data: index.join('\n') + '\n'}, ...files];
+  return {records, replay: [{name: 'replay/README.md', data: index.join('\n') + '\n'}, ...files]};
 }

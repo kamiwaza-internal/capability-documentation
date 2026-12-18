@@ -103,7 +103,7 @@ export default function Home() {
             </div>
             <ReleaseDownloads entry={entry} live={live}/>
           </li>;})}</ul>}
-        <p className="machineLinks">A Verification ZIP contains the published results and recipe mapping, a README and checksums. The verification report is available as PDF and Markdown. A Sales Dev Kit ZIP includes documents in a human-readable folder and source records in a machine-readable folder. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
+        <p className="machineLinks">A Verification ZIP contains the published results and recipe mapping, a README and checksums. The 1.4.x ZIPs with replay guides also include an executive summary, capability reference and demo cookbook in PDF and Markdown. The verification report is available as PDF and Markdown. A Sales Dev Kit ZIP includes documents in a human-readable folder and source records in a machine-readable folder. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
       </section>
 
       <section aria-labelledby="instructions" className="panel panelTint">
