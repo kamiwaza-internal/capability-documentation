@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {toPdf, toZip} from './evidence-files.mjs';
+import {replayFiles} from './replay-files.mjs';
 import {readableVerificationReport} from './readable-verification-report.mjs';
 import {unsafePublicText} from './public-output-privacy.mjs';
 import {toMarkdown} from '../src/evidence.mjs';
@@ -97,7 +98,7 @@ export function readVerificationSnapshots(root = source) {
   });
 }
 
-export function verificationKit({entry, raw}, report = verificationReport(entry)) {
+export function verificationKit({entry, raw}, report = verificationReport(entry), attachments = []) {
   const {release, publishedAt, recipeSnapshotId, recipeCoreRevision, valueStreamVerification, recipes} = entry;
   const {passed, parents} = valueStreamVerification.counts;
   const succeeded = recipes.filter(recipe => recipe.releaseVerification).length;
@@ -119,6 +120,10 @@ SHA256SUMS lists the checksum of each file in the kit.
   if (entry.recipeEvidence) {
     files.push({name: 'AGENTS.md', data: 'Read verification.json and results.md for the approved release. Cite the snapshot, recipe, scenario and scope. Keep the evidence basis and original date.\n'},
       {name: 'results.md', data: report.md}, {name: 'results.pdf', data: report.pdf});
+  }
+  if (attachments.length) {
+    files[0].data += '\n[Browse replay guides and approved checks](replay/README.md)\n';
+    files.push(...attachments);
   }
   const checksums = files.map(({name, data}) => createHash('sha256').update(data).digest('hex') + '  ' + name);
   return toZip([...files, {name: 'SHA256SUMS', data: checksums.join('\n') + '\n'}]);
@@ -184,6 +189,11 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
       if (hasReadableVerificationReport(record.entry)) {
         const readable = readableVerificationReport(record.entry);
         for (const [format, bytes] of Object.entries({...readable, zip: verificationKit(record, readable)})) {
+          output(new URL(record.filename.replace('.json', '-report-v1.' + format), target), bytes);
+        }
+        const updated = readableVerificationReport(record.entry, true);
+        const zip = verificationKit(record, updated, replayFiles(record.entry));
+        for (const [format, bytes] of Object.entries({...updated, zip})) {
           const name = verificationDownloadPath(record.entry, format).split('/').at(-1);
           output(new URL(name, target), bytes);
         }

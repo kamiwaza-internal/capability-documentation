@@ -70,7 +70,7 @@ function recipeDetails(recipes, verified, proofs) {
   ];
 }
 
-export function readableVerificationReport(entry) {
+export function readableVerificationReport(entry, withReplay = false) {
   const {release, publishedAt, recipeSnapshotId, valueStreamVerification, recipes} = entry;
   const {counts, passed} = valueStreamVerification;
   const title = `Kamiwaza ${release} verification report`;
@@ -86,7 +86,9 @@ export function readableVerificationReport(entry) {
     paragraph('The results come from the approved PostgreSQL snapshot. We reviewed the recorded execution evidence against the release recipe mapping and kept each recipe’s original evidence date and scope. Release sign-off is tracked separately.'),
     ...recipeDetails(recipes, verified, proofs),
     heading(2, 'Replay and evidence'),
-    paragraph('The machine-readable snapshot in the ZIP lists the mapped scenario names, passed check counts, evaluation dates and attempt fingerprints for each verified recipe. This edition contains those check summaries. Captured screenshots and step-by-step replay instructions are unavailable in this download.'),
+    paragraph(withReplay
+      ? 'Open replay/README.md in the verification ZIP for recipe instructions, expected outcomes and cleanup. Each check record links the result to its original attempt. Screenshots and raw execution logs are unavailable in this edition.'
+      : 'The machine-readable snapshot in the ZIP lists the mapped scenario names, passed check counts, evaluation dates and attempt fingerprints for each verified recipe. This edition contains those check summaries. Captured screenshots and step-by-step replay instructions are unavailable in this download.'),
     paragraph(`Approved snapshot \`${recipeSnapshotId}\`. Use this identifier when citing a result.`),
   ];
   return {
