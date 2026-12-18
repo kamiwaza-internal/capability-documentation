@@ -3,8 +3,6 @@ import {createHash} from 'node:crypto';
 import {appendFileSync, readFileSync} from 'node:fs';
 import {verificationKitPath} from '../src/value-stream-snapshot.mjs';
 
-import {checkObservationLinks, observationFiles} from './verification-reports.mjs';
-
 const origin = 'https://capabilities.kamiwaza.dev';
 const expected = JSON.parse(readFileSync(new URL('../build/evidence/index.json', import.meta.url)));
 const clientId = process.env.CAPABILITY_SITE_ACCESS_CLIENT_ID;
@@ -17,7 +15,7 @@ assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Use the deployed commit to bypas
 async function fetchDeployment(path) {
   const url = new URL(path, origin);
   assert.equal(url.origin, origin, 'Download path escapes the capability site');
-  assert.ok(url.pathname === '/' || url.pathname.startsWith('/reports/') || url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/'),
+  assert.ok(url.pathname === '/' || url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/'),
     'Download path escapes release evidence and verification');
   url.searchParams.set('deploy', revision);
   return fetch(url, {headers, redirect: 'manual', signal: AbortSignal.timeout(15000)});
@@ -27,7 +25,7 @@ const response = await fetchDeployment('/evidence/index.json');
 const location = response.headers.get('location');
 const accessRedirect = location && new URL(location, origin).hostname.endsWith('.cloudflareaccess.com');
 if (accessRedirect && !clientId) {
-  const warning = 'Cloudflare Access blocked live verification. Only the Pages artifact was checked. Confirm the release cards and downloads in an authenticated browser.';
+  const warning = 'Cloudflare Access blocked live verification. Only the Pages artifact was checked.';
   console.warn('::warning::' + warning);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, warning + '\n');
 } else {
@@ -35,11 +33,10 @@ if (accessRedirect && !clientId) {
   assert.deepEqual(await response.json(), expected, 'The live site serves a different evidence index');
   const home = await fetchDeployment('/');
   assert.ok(home.ok, 'Cannot verify deployed release cards');
-  checkObservationLinks(await home.text());
-  for (const file of observationFiles()) {
-    const response = await fetchDeployment(file.path);
-    assert.ok(response.ok && file.bytes.equals(Buffer.from(await response.arrayBuffer())), 'Live download differs: ' + file.path);
-  }
+  const releases = html => html.match(/<section aria-labelledby="releases">[\s\S]*?<\/section>/)?.[0];
+  const built = releases(readFileSync(new URL('../build/index.html', import.meta.url), 'utf8'));
+  assert.ok(built);
+  assert.equal(releases(await home.text()), built, 'Live release cards differ from the checked build');
   await Promise.all(expected.versions.map(async ({version, files}) => {
     const zip = await fetchDeployment(files.zip.path);
     assert.ok(zip.ok, `Deployed ${version} ZIP returned HTTP ${zip.status}`);

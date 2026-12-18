@@ -8,10 +8,6 @@ This repository is for developers building on Kamiwaza and for partners who need
 answer "does the platform do X?" accurately. Every claim states its conditions and
 limits, and says whether it is only documented or also verified.
 
-**1.4.4 test results · December 17, 2026** — Release verification pending.
-
-[For agents (ZIP)](reports/1.4.4-2026-12-17/kit.zip) · [Markdown](reports/1.4.4-2026-12-17/results.md) · [Word (DOCX)](reports/1.4.4-2026-12-17/results.docx) · [PDF](reports/1.4.4-2026-12-17/results.pdf)
-
 ## Three ways to use it
 
 | You want to | Do this |
@@ -266,3 +262,11 @@ on the capabilities site. For a Cloudflare Access service token, inject
 `CAPABILITIES_ACCESS_CLIENT_ID` and `CAPABILITIES_ACCESS_CLIENT_SECRET` through
 the MCP client's environment. The server sends them to the capabilities site's
 domain and rejects redirects. Run `npm --prefix mcp test` for the MCP client smoke test.
+
+## 1.4.4 verification downloads (postgres-e2d61ccd13f04942b3acb723)
+
+<!-- approved-verification:1.4.4:postgres-e2d61ccd13f04942b3acb723 -->
+- [For agents (ZIP)](reports/1.4.4-2026-12-18-approved-e2d61ccd/kit.zip)
+- [Markdown](reports/1.4.4-2026-12-18-approved-e2d61ccd/results.md)
+- [Word (DOCX)](reports/1.4.4-2026-12-18-approved-e2d61ccd/results.docx)
+- [PDF](reports/1.4.4-2026-12-18-approved-e2d61ccd/results.pdf)

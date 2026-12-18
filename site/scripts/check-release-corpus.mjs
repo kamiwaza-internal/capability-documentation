@@ -3,12 +3,13 @@ import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {readVerificationSnapshots} from './stage-verification-snapshots.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {emitBundles, emitEvidence} from './published-bundles.mjs';
 import {validateDescriptions} from './project-descriptions.mjs';
 import {loadReleaseCorpora, sha256} from './release-corpora.mjs';
 import {loadReleaseWork} from './release-work.mjs';
-import {loadVerificationReports, observationFiles, checkObservationLinks} from './verification-reports.mjs';
+import {loadVerificationReports} from './verification-reports.mjs';
 import {assertPublicOutputSafe} from './public-output-privacy.mjs';
 import {validateReleaseStamps} from './release-stamps.mjs';
 import {replayOperations} from '../src/evidence.mjs';
@@ -47,20 +48,36 @@ function downloadGroups(card, version) {
   return groups;
 }
 
+function checkSnapshotCard(card, version, snapshot) {
+  assert.ok(snapshot, `${version} requires an approved verification snapshot`);
+  const {passed, parents} = snapshot.valueStreamVerification.counts;
+  const recipes = snapshot.recipes.filter(recipe => recipe.releaseVerification).length;
+  const html = card.replaceAll('<!-- -->', '');
+  const counts = `${passed} of ${parents} value streams verified</a> · ${recipes} recipes succeeded`;
+  assert.ok(html.includes(`href="/value-streams/?release=${version}">${counts}`), `${version} verification summary differs from snapshot`);
+  const groups = downloadGroups(card, version);
+  const files = groups.map(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload[^>]*>([^<]+)<\/a>/g)]
+    .map(link => [link[2], link[1]]));
+  const path = snapshot.snapshotPath.slice(0, -5);
+  assert.deepEqual(files, [[['ZIP', path + '.zip']], [['PDF', path + '.pdf'], ['MD', path + '.md']]],
+    `${version} must use the standard verification downloads`);
+}
+
 function checkHomeDownloadCards(home, index, publication, out) {
   assert.ok(!home.includes('Release build verification'), 'release replay must not render as a second release section');
   const section = home.match(/<section aria-labelledby="releases">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section, 'missing Releases section');
-  const catalog = section.replace(/<article data-report="[^"]+">[\s\S]*?<\/article>/g, '');
-  const rows = [...catalog.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
+  assert.doesNotMatch(section, /data-report|verification pending|href="\/reports\//i, 'Unapproved report on Releases');
+  assert.ok(!existsSync(join(out, 'reports')), 'Unapproved report downloads in site output');
+  const snapshots = new Map(readVerificationSnapshots().map(({release, current}) => [release, current.entry]));
+  const rows = [...section.matchAll(/<li class="releaseRow"([^>]*)>([\s\S]*?)<\/li>/g)];
   const verifiedVersions = new Set();
   for (const [, attributes, card] of rows) {
     const version = card.match(/<span class="releaseVersion">([^<]+)<\/span>/)?.[1];
     assert.ok(version, 'Published release card is missing its version');
     assert.ok(!verifiedVersions.has(version), `${version} must have exactly one release card`);
-    if (attributes.includes('data-report-only="true"')) continue;
     verifiedVersions.add(version);
-    if (attributes) downloadGroups(card, version);
+    if (attributes) assert.equal(attributes, ' data-verification-only="true"', 'Unsupported release card format');
     const downloads = [...card.matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>(PDF|MD)<\/a>/g)];
     for (const [label, extension] of [['PDF', 'pdf'], ['MD', 'md']]) {
       const links = downloads.filter(link => link[2] === label);
@@ -70,6 +87,7 @@ function checkHomeDownloadCards(home, index, publication, out) {
         `${version} must link to a site ${label} file`);
       assert.ok(readFileSync(join(out, href)).length > 0, `${version} ${label} download must be nonempty`);
     }
+    if (attributes) checkSnapshotCard(card, version, snapshots.get(version));
   }
   const verificationRoot = join(out, 'verification/value-streams');
   if (existsSync(verificationRoot)) {
@@ -206,10 +224,5 @@ export function checkReleaseCorpusBuild({repo = root, out = join(repo, 'site/bui
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const build = join(root, 'site/build');
-  checkObservationLinks(readFileSync(join(build, 'index.html'), 'utf8'));
-  for (const file of observationFiles()) {
-    assert.ok(readFileSync(join(build, file.path)).equals(file.bytes), 'Changed download ' + file.path);
-  }
   checkReleaseCorpusBuild();
 }

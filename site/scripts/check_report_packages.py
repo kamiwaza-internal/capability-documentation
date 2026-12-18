@@ -28,7 +28,8 @@ def check_package(folder, readme):
     files = {name: (folder / name).read_bytes() for name in CONTENTS}
     require(all(data.strip() for data in files.values()), "empty package member")
     require(files["results.pdf"].startswith(b"%PDF-"), "invalid PDF")
-    require(json.loads(files["results.json"]).get("release") == folder.name.split("-")[0],
+    result = json.loads(files["results.json"])
+    require(result.get("recipeMap", result).get("release") == folder.name.split("-")[0],
             "JSON release differs from report directory")
     with ZipFile(folder / "results.docx") as doc:
         require({"[Content_Types].xml", "word/document.xml"} <= set(doc.namelist()), "invalid DOCX")
@@ -50,14 +51,34 @@ def check_changes(root, base):
         cwd=root, text=True,
     ).split("\0")
     folders = set()
+    removed = set()
     for status, path in zip(changes[::2], changes[1::2]):
+        if status == "D":
+            removed.add(Path(path).parent)
+            continue
         require(status == "A", f"reports are append-only: {path}")
         require(re.fullmatch(r"reports/\d+\.\d+\.\d+-\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+)*/[^/]+", path),
                 f"invalid report path: {path}")
         folders.add((root / path).parent)
+    for path in removed:
+        previous = subprocess.check_output(['git', 'show', f'{base}:{path}/results.json'], cwd=root)
+        require(not (root / path).exists() and json.loads(previous).get('status') == 'release_verification_pending',
+                'Only complete withdrawal of an unapproved package is allowed')
     for folder in sorted(folders):
         require(not folder.is_symlink(), "report must be a directory")
         check_package(folder, (root / "README.md").read_text())
+        require_approved_snapshot(folder, root / 'site/data/verification-snapshots')
+
+
+def require_approved_snapshot(folder, snapshots):
+    version = folder.name.split('-')[0]
+    directory = snapshots / version
+    require((directory / 'current.txt').is_file(), f'{version} has no approved snapshot')
+    current = (directory / 'current.txt').read_text().strip()
+    require(re.fullmatch('postgres-[a-f0-9]{24}', current), 'invalid snapshot id')
+    approved = json.loads((directory / (current + '.json')).read_bytes())
+    require(json.loads((folder / 'results.json').read_bytes()) == approved,
+            'Report must match the approved PostgreSQL snapshot')
 
 
 if __name__ == "__main__":
