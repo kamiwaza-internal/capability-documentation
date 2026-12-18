@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -16,6 +17,18 @@ MANIFEST = "SHA256SUMS"
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_bundle(folder, files):
+    # Validate the exact bytes that Pages builds, including guide revision bindings.
+    renderer = Path(__file__).with_name("stage-verification-snapshots.mjs")
+    raw = subprocess.check_output(["node", renderer, "--bundle", folder / "results.json"], timeout=60)
+    with ZipFile(BytesIO(raw)) as site:
+        for name in ("results.md", "results.pdf"):
+            require(files[name] == site.read(name), f"{name} differs from the site report")
+        for name in site.namelist():
+            if name.startswith(("human-readable/", "replay/")):
+                files[name] = site.read(name)
 
 
 def check_package(folder, readme):
@@ -33,6 +46,11 @@ def check_package(folder, readme):
             "JSON release differs from report directory")
     with ZipFile(folder / "results.docx") as doc:
         require({"[Content_Types].xml", "word/document.xml"} <= set(doc.namelist()), "invalid DOCX")
+    # Existing publishers use the original seven-member format until they upgrade.
+    if result.get("schema") == "public-value-stream-snapshot.v2" and folder.name.startswith("1.4."):
+        with ZipFile(folder / "kit.zip") as kit:
+            if set(kit.namelist()) - CONTENTS - {MANIFEST} or b"_Published " in files["results.md"]:
+                check_bundle(folder, files)
     lines = (folder / MANIFEST).read_text().splitlines()
     hashes = {f"{hashlib.sha256(data).hexdigest()}  {name}" for name, data in files.items()}
     require(len(lines) == len(hashes) and set(lines) == hashes, "stale SHA256SUMS")

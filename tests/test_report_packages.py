@@ -1,5 +1,7 @@
 import hashlib
 import runpy
+import subprocess
+from io import BytesIO
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -63,6 +65,40 @@ class ReportPackages(unittest.TestCase):
                 path.unlink()
         with self.assertRaisesRegex(ValueError, "missing.*kit.zip.*results.docx"):
             check_package(self.folder, self.links)
+
+    def test_full_kit_matches_site_even_if_checksums_are_rewritten(self):
+        scripts = ROOT / "site/scripts"
+        source = ROOT / "site/data/verification-snapshots/1.4.4/postgres-ff7dc306582343d6c1231c23.json"
+        raw = subprocess.check_output(["node", scripts / "stage-verification-snapshots.mjs", "--bundle", source])
+        with ZipFile(BytesIO(raw)) as kit:
+            files = {n: kit.read(n) for n in kit.namelist() if n not in {"SHA256SUMS", "verification.json"}}
+        files["results.json"] = source.read_bytes()
+        files["results.docx"] = (self.folder / "results.docx").read_bytes()
+        folder = self.folder.parent / "1.4.4-2026-12-18-example"
+        folder.mkdir()
+        links = self.links.replace(self.folder.name, folder.name)
+
+        def write_kit():
+            sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in files.items())
+            (folder / "SHA256SUMS").write_text(sums)
+            with ZipFile(folder / "kit.zip", "w") as kit:
+                kit.writestr("SHA256SUMS", sums)
+                for name, data in files.items():
+                    kit.writestr(name, data)
+                    if name in guard["CONTENTS"]:
+                        (folder / name).write_bytes(data)
+
+        write_kit()
+        check_package(folder, links)
+        files["replay/recipe-001.json"] = b"{}"
+        write_kit()
+        with self.assertRaisesRegex(ValueError, "stale SHA256SUMS"):
+            check_package(folder, links)
+        for name in set(files) - guard["CONTENTS"]:
+            del files[name]
+        write_kit()
+        with self.assertRaisesRegex(ValueError, "stale SHA256SUMS"):
+            check_package(folder, links)
 
     def test_stale_checksum(self):
         (self.folder / "results.md").write_text("Changed outcomes")
