@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
 import {zipMembers} from '../scripts/check-release-corpus.mjs';
 import {publicationDigest} from '../scripts/sales-guidance.mjs';
+import {snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 import {historicalPublication} from './fixtures/historical-publication.mjs';
 function writePublication(site, publication) {
   writeFileSync(join(site, 'data/publication.json'), JSON.stringify(publication));
@@ -41,11 +42,14 @@ function assertReleaseCards(site) {
     assert.deepEqual(groups.map(group => group[1]), [`For agents, ${entry.version}`, `For people, ${entry.version}`]);
     const actions = groups.flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*download[^>]*>([^<]+)<\/a>/g)]
       .map(match => ({label: match[2], path: match[1]})));
+    const current = join(site, 'build/verification/value-streams', entry.version, 'current.json');
+    const snapshot = existsSync(current) ? snapshotRelease(JSON.parse(readFileSync(current))) : null;
+    const report = snapshot && matches[0].includes(verificationDownloadPath(snapshot)) &&
+      verificationDownloadPath(snapshot).endsWith('-report-v1.zip');
     assert.deepEqual(actions, [
-      {label: 'ZIP', path: entry.files.zip.path},
-      {label: 'PDF', path: entry.files.salesPdf.path},
-      {label: 'MD', path: entry.files.salesMd.path},
-
+      {label: 'ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
+      {label: 'PDF', path: report ? verificationDownloadPath(snapshot, 'pdf') : entry.files.salesPdf.path},
+      {label: 'MD', path: report ? verificationDownloadPath(snapshot, 'md') : entry.files.salesMd.path},
     ], `${entry.version} has its version-matched downloads`);
     const zip = zipMembers(readFileSync(join(site, 'build', entry.files.zip.path)));
     for (const key of ['md', 'pdf', 'summaryMd', 'summaryPdf', 'salesMd', 'salesPdf']) {
@@ -276,13 +280,15 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(map.includes('<option>1.4.1</option>'), 'the previous release remains selectable');
   assert.deepEqual(readFileSync(join(verificationRoot, release, 'current.json')), currentBytes);
   assert.deepEqual(readFileSync(join(verificationRoot, release, snapshotId + '.json')), currentBytes);
-  const verificationZip = zipMembers(readFileSync(join(verificationRoot, release, snapshotId + '.zip')));
+  const download = format => verificationDownloadPath(snapshotRelease(snapshot), format);
+  const verificationZip = zipMembers(readFileSync(join(site, 'build', download('zip'))));
+  assert.ok(existsSync(join(verificationRoot, release, snapshotId + '.zip')), 'original snapshot archive is retained');
   const members = ['README.md', 'verification.json'];
   if (snapshot.schema === 'public-value-stream-snapshot.v2') {
     members.push('AGENTS.md', 'results.md', 'results.pdf');
     for (const format of ['md', 'pdf']) {
       assert.deepEqual(verificationZip.get('results.' + format),
-        readFileSync(join(verificationRoot, release, snapshotId + '.' + format)));
+        readFileSync(join(site, 'build', download(format))));
     }
   }
   assert.deepEqual([...verificationZip.keys()], [...members, 'SHA256SUMS']);
@@ -293,17 +299,21 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(verificationCard, `missing verification card for ${release}`);
   assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>ZIP<\/a><\/nav>/);
   assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a><\/nav>/);
-  const zipLink = `href="/verification/value-streams/${release}/${snapshotId}.zip"`;
+  const zipLink = `href="${download('zip')}"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
   assert.match(home, /A Verification ZIP contains the published results and recipe mapping/);
   assert.match(home, /For capability questions, attach the release’s Sales Dev Kit ZIP/);
   assert.doesNotMatch(home, /Each ZIP includes all documents/);
-  const reportPath = `/verification/value-streams/${release}/${snapshotId}`;
-  assert.match(readFileSync(join(site, 'build', reportPath + '.pdf')).subarray(0, 5).toString(), /^%PDF-/);
-  const verificationReport = readFileSync(join(site, 'build', reportPath + '.md'), 'utf8');
-  assert.ok(verificationReport.includes(`${passed} of ${parents} value streams verified`));
+  assert.match(readFileSync(join(site, 'build', download('pdf'))).subarray(0, 5).toString(), /^%PDF-/);
+  const verificationReport = readFileSync(join(site, 'build', download('md')), 'utf8');
+  if (download('md').endsWith('-report-v1.md')) {
+    assert.ok(verificationReport.includes(`We verified ${passed} of ${parents} value streams and ${succeeded} of `));
+    assert.match(verificationReport, /## What we verified[\s\S]*## What remains unverified[\s\S]*## Replay and evidence/);
+  } else {
+    assert.ok(verificationReport.includes(`${passed} of ${parents} value streams verified`));
+  }
   for (const [extension, label] of [['pdf', 'PDF'], ['md', 'MD']]) {
-    assert.ok(home.includes(`href="${reportPath}.${extension}"`) && home.includes(`>${label}</a>`));
+    assert.ok(home.includes(`href="${download(extension)}"`) && home.includes(`>${label}</a>`));
   }
 
   assert.ok(home.includes(`href="/value-streams/?release=${release}">${passed} of ${parents} value streams verified</a> · ${succeeded} recipes succeeded`));
@@ -318,7 +328,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const recipeHeadline = `${selected141.recipeVerifications.length} recipes succeeded`;
   assert.ok(home.includes(`href="/value-streams/?release=1.4.1">${streamHeadline} value streams verified</a> · ${recipeHeadline}`));
   if (selected141 === candidate141) {
-    assert.ok(home.includes(`href="/verification/value-streams/1.4.1/${candidate141.recipeMap.snapshot}.zip"`));
+    assert.ok(home.includes(`href="${verificationDownloadPath(snapshotRelease(candidate141))}"`));
   }
   assert.ok(map.includes('class="streamGraph"'), 'the page renders the interactive diagram');
   assert.match(map, /class="mapFilters"><label>Release<select.*<label>Value stream<select/);
@@ -403,7 +413,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const originalHome = readFileSync(homeFile, 'utf8');
   for (const label of ['PDF', 'MD']) {
     const extension = label.toLowerCase();
-    const href = `href="${reportPath}.${extension}"`;
+    const href = `href="${download(extension)}"`;
     const broken = originalHome.replace(href, `data-removed-${href}`);
     assert.notEqual(broken, originalHome);
     writeFileSync(homeFile, broken);

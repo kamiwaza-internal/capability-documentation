@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {appendFileSync, readFileSync} from 'node:fs';
-import {verificationKitPath} from '../src/value-stream-snapshot.mjs';
+import {snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 
 const origin = 'https://capabilities.kamiwaza.dev';
 const expected = JSON.parse(readFileSync(new URL('../build/evidence/index.json', import.meta.url)));
@@ -56,7 +56,7 @@ if (!accessRedirect || clientId) {
     assert.deepEqual(await deployed.json(), snapshot, 'Live verification JSON differs from the approved artifact');
   }
   for (const format of ['zip', 'pdf', 'md']) {
-    const path = verificationKitPath(prefix + snapshot.recipeMap.snapshot + '.json', format);
+    const path = verificationDownloadPath(snapshotRelease(snapshot), format);
     const file = await fetchDeployment(path);
     assert.ok(file.ok, `Deployed verification ${format.toUpperCase()} returned HTTP ${file.status}`);
     assert.ok(Buffer.from(await file.arrayBuffer()).equals(readFileSync(new URL('../build' + path, import.meta.url))),

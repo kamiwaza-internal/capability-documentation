@@ -1,3 +1,4 @@
+import {hasReadableVerificationReport, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -58,8 +59,8 @@ function checkSnapshotCard(card, version, snapshot) {
   const groups = downloadGroups(card, version);
   const files = groups.map(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload[^>]*>([^<]+)<\/a>/g)]
     .map(link => [link[2], link[1]]));
-  const path = snapshot.snapshotPath.slice(0, -5);
-  assert.deepEqual(files, [[['ZIP', path + '.zip']], [['PDF', path + '.pdf'], ['MD', path + '.md']]],
+  const downloads = format => verificationDownloadPath(snapshot, format);
+  assert.deepEqual(files, [[['ZIP', downloads('zip')]], [['PDF', downloads('pdf')], ['MD', downloads('md')]]],
     `${version} must use the standard verification downloads`);
 }
 
@@ -87,7 +88,10 @@ function checkHomeDownloadCards(home, index, publication, out) {
         `${version} must link to a site ${label} file`);
       assert.ok(readFileSync(join(out, href)).length > 0, `${version} ${label} download must be nonempty`);
     }
-    if (attributes) checkSnapshotCard(card, version, snapshots.get(version));
+    const snapshot = snapshots.get(version);
+    if (attributes || (hasReadableVerificationReport(snapshot) && card.includes(verificationDownloadPath(snapshot)))) {
+      checkSnapshotCard(card, version, snapshot);
+    }
   }
   const verificationRoot = join(out, 'verification/value-streams');
   if (existsSync(verificationRoot)) {
@@ -105,8 +109,14 @@ function checkHomeDownloadCards(home, index, publication, out) {
     const card = cardsForVersion[0];
     const links = downloadGroups(card, entry.version).flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>([^<]+)<\/a>/g)]
       .map(match => [match[2], match[1]]));
-    assert.deepEqual(links, [['ZIP', entry.files.zip.path], ['PDF', entry.files.salesPdf.path], ['MD', entry.files.salesMd.path]],
-      `${entry.version} must show its exactly one ZIP, PDF and MD download`);
+    const snapshot = snapshots.get(entry.version);
+    const published = hasReadableVerificationReport(snapshot) && card.includes(verificationDownloadPath(snapshot));
+    if (published) {
+      assert.ok(card.includes(`href="${entry.files.zip.path}"`), `${entry.version} must retain its original Sales Dev Kit download`);
+    } else {
+      assert.deepEqual(links, [['ZIP', entry.files.zip.path], ['PDF', entry.files.salesPdf.path], ['MD', entry.files.salesMd.path]],
+        `${entry.version} must show its exactly one ZIP, PDF and MD download`);
+    }
     for (const [, path] of links) readFileSync(join(out, path));
     const replay = (publication.releaseStamps ?? []).filter(row => row.version === entry.version)
       .sort((a, b) => b.publicationRevision - a.publicationRevision)[0];

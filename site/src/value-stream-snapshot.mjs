@@ -9,6 +9,13 @@ export const nightlySnapshotPath = base + '/nightly.json';
 
 export const verificationKitPath = (snapshotPath, format = 'zip') => snapshotPath.replace(/\.json$/, '.' + format);
 
+export const hasReadableVerificationReport = entry => Boolean(entry?.recipeEvidence) && /^1\.4\./.test(entry.release);
+
+export function verificationDownloadPath(entry, format = 'zip') {
+  const path = verificationKitPath(entry.snapshotPath, format);
+  return hasReadableVerificationReport(entry) ? path.replace(/\.(zip|pdf|md)$/, '-report-v1.$1') : path;
+}
+
 const historicalStreams = new Set(['SysAdmin:Manage-Users-and-Access-Control', 'Operator:VS4']);
 
 function historicalExclusions(exclusions, recipeMap) {
