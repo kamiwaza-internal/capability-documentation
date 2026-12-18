@@ -17,7 +17,7 @@
         {
           "id": "Analyst:VS1:project-invitation-sdk",
           "title": "Create and share one Kaizen project by invitation",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "785439d73ecb79f9feedba25713b342f95222a609b2f6b8a980cdff85681df2a",
