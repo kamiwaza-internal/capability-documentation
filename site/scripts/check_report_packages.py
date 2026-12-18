@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
+PACKAGE_LOCAL_DOWNLOADS = True
+
 DOWNLOADS = ("kit.zip", "results.md", "results.docx", "results.pdf")
 CONTENTS = {"README.md", "AGENTS.md", "results.json", *DOWNLOADS[1:]}
 MANIFEST = "SHA256SUMS"
@@ -22,9 +24,12 @@ def check_package(folder, readme):
     expected = CONTENTS | {MANIFEST, "kit.zip"}
     actual = {p.name for p in folder.iterdir() if p.is_file() and not p.is_symlink()}
     require(actual == expected, f"missing {sorted(expected - actual)}, extra {sorted(actual - expected)}")
+    report_readme = (folder / "README.md").read_text()
     for name in DOWNLOADS:
-        link = f"(reports/{folder.name}/{name})"
-        require(link in readme, f"link {name} from the repository README")
+        root_link = f"(reports/{folder.name}/{name})"
+        local_link = f"({name})"
+        require(root_link in readme or local_link in report_readme,
+                f"link {name} from the repository or report README")
     files = {name: (folder / name).read_bytes() for name in CONTENTS}
     require(all(data.strip() for data in files.values()), "empty package member")
     require(files["results.pdf"].startswith(b"%PDF-"), "invalid PDF")

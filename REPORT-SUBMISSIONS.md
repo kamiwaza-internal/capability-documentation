@@ -2,7 +2,7 @@
 
 ## Repository reports
 
-For an approved report in `reports/X.Y.Z-YYYY-MM-DD-topic/`, link these four downloads from the repository README.
+For an approved report in `reports/X.Y.Z-YYYY-MM-DD-topic/`, link these four downloads from that report’s README. The repository README links to the report directory.
 
 - For agents (ZIP) — `kit.zip`
 - Markdown — `results.md`

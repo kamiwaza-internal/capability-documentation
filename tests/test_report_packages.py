@@ -57,6 +57,19 @@ class ReportPackages(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "link results.docx"):
             check_package(self.folder, self.links.replace("results.docx", "results.pdf"))
 
+    def test_package_can_link_downloads_without_editing_repository_readme(self):
+        local_readme = "\n".join(f"[download]({name})" for name in guard["DOWNLOADS"])
+        (self.folder / "README.md").write_text(local_readme)
+        files = {name: (self.folder / name).read_bytes() for name in guard["CONTENTS"]}
+        files["SHA256SUMS"] = "".join(
+            f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in files.items()
+        ).encode()
+        (self.folder / "SHA256SUMS").write_bytes(files["SHA256SUMS"])
+        with ZipFile(self.folder / "kit.zip", "w") as kit:
+            for name, data in files.items():
+                kit.writestr(name, data)
+        check_package(self.folder, "Browse the [report packages](reports/).")
+
     def test_missing_companions(self):
         for path in self.folder.iterdir():
             if path.name != "results.md":
