@@ -344,8 +344,9 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.deepEqual(mapZip.get('machine-readable/roadmap-verification.json'), roadmapBytes);
   assert.ok(mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
   const kit = mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString();
-  assert.ok(kit.includes(streamHeadline + ' value streams verified'));
-  assert.ok(kit.includes(recipeHeadline));
+  const historicalCounts = latest.valueStreamVerification.counts;
+  assert.ok(kit.includes(`${historicalCounts.passed} of ${historicalCounts.parents} value streams verified`));
+  assert.ok(kit.includes(`${latest.recipeVerifications.length} recipes succeeded`));
   assert.ok(kit.indexOf('## Value streams verified') < kit.indexOf('## Capability evidence and coverage'));
   assert.ok(index.versions.filter(row => row.version !== roadmap.release).every(row => !row.files.roadmapJson));
   const releaseCard = cards.find(card => card.includes('<span class="releaseVersion">1.4.1</span>'));
