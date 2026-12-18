@@ -27,15 +27,15 @@ function verifiedWorkflows(passed) {
 
 function coverageGaps(counts, recipes, verified) {
   const states = [
-    ['Failed', counts.failed, 'The published coverage assessment recorded a failed outcome.'],
-    ['Incomplete', counts.incomplete, 'Available results cover only part of the stream.'],
-    ['Not run', counts.not_run, 'The stream has a recipe mapping and no published execution result.'],
-    ['Unmapped', counts.undefined, 'The snapshot has no recipe mapping for the stream.'],
+    ['Failed', counts.failed, 'Required checks recorded a failed outcome.'],
+    ['Incomplete', counts.incomplete, 'Available results covered only part of the mapped workflow.'],
+    ['Not run', counts.not_run, 'The snapshot has a recipe mapping and no applicable execution result.'],
+    ['Unmapped', counts.undefined, 'The snapshot has no recipe mapping for these streams.'],
   ];
   return [
     heading(2, 'What remains unverified'),
     paragraph(`${counts.parents - counts.passed} value streams and ${recipes.length - verified.length} mapped recipes are outside the verified coverage in this snapshot.`),
-    ...states.map(([label, count, explanation]) => bullet(`**${label} (${count})**. ${explanation}`)),
+    ...states.map(([label, count, explanation]) => bullet(`**${label} (${count})**. ${count ? explanation : 'None in this snapshot.'}`)),
     paragraph('The snapshot reports those stream statuses as totals. The recipe list below shows where a published pass is available.'),
   ];
 }
