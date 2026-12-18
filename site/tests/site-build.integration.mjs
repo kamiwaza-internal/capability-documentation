@@ -45,7 +45,7 @@ function assertReleaseCards(site) {
     const current = join(site, 'build/verification/value-streams', entry.version, 'current.json');
     const snapshot = existsSync(current) ? snapshotRelease(JSON.parse(readFileSync(current))) : null;
     const report = snapshot && matches[0].includes(verificationDownloadPath(snapshot)) &&
-      verificationDownloadPath(snapshot).endsWith('-report-v2.zip');
+      verificationDownloadPath(snapshot).endsWith('-report-v3.zip');
     assert.deepEqual(actions, [
       {label: 'ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
       {label: 'PDF', path: report ? verificationDownloadPath(snapshot, 'pdf') : entry.files.salesPdf.path},
@@ -291,13 +291,19 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
         readFileSync(join(site, 'build', download(format))));
     }
   }
-  if (download('zip').endsWith('-report-v2.zip')) {
+  if (download('zip').endsWith('-report-v3.zip')) {
     members.push('replay/README.md');
     for (const [index, proof] of snapshot.recipeEvidence.entries()) {
       const path = 'replay/recipe-' + String(index + 1).padStart(3, '0');
       members.push(path + '.json');
       assert.deepEqual(JSON.parse(verificationZip.get(path + '.json')).proof, proof);
       if (verificationZip.has(path + '.md')) members.push(path + '.md');
+    }
+    for (const slug of ['summary', 'capabilities', 'cookbook']) {
+      const name = 'human-readable/' + slug;
+      members.push(name + '.md', name + '.pdf');
+      assert.ok(verificationZip.get(name + '.md').toString().includes(snapshot.recipeMap.snapshot));
+      assert.equal(verificationZip.get(name + '.pdf').subarray(0, 5).toString(), '%PDF-');
     }
   }
   assert.deepEqual([...verificationZip.keys()], [...members, 'SHA256SUMS']);

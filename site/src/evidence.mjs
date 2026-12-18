@@ -460,7 +460,7 @@ const AREAS = {
   models: 'Models', platform: 'Platform and operations', retrieval: 'Retrieval', security: 'Security', skills: 'Skills', tools: 'Tools',
 };
 const WORDS = {ai: 'AI', api: 'API', eula: 'EULA', gpu: 'GPU', idp: 'IdP', mcp: 'MCP', oauth: 'OAuth', rebac: 'ReBAC', sdk: 'SDK'};
-const humanize = id => {
+export const humanize = id => {
   const words = id.split('.').slice(1).join(' ').split(/[-_\s]+/).map(word => WORDS[word] ?? word);
   return words.join(' ').replace(/^./, char => char.toUpperCase());
 };

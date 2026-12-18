@@ -4,7 +4,7 @@ import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFil
 import {pathToFileURL} from 'node:url';
 import {toPdf, toZip} from './evidence-files.mjs';
 import {replayFiles} from './replay-files.mjs';
-import {readableVerificationReport} from './readable-verification-report.mjs';
+import {readableVerificationReport, readerFiles} from './readable-verification-report.mjs';
 import {unsafePublicText} from './public-output-privacy.mjs';
 import {toMarkdown} from '../src/evidence.mjs';
 import {comparePublishedTime, hasReadableVerificationReport, latestPublishedSnapshot, snapshotRelease, verificationDownloadPath, verificationKitPath} from '../src/value-stream-snapshot.mjs';
@@ -123,6 +123,10 @@ SHA256SUMS lists the checksum of each file in the kit.
   }
   if (attachments.length) {
     files[0].data += '\n[Browse replay guides and approved checks](replay/README.md)\n';
+    for (const file of attachments.filter(file => file.name.startsWith('human-readable/') && file.name.endsWith('.md'))) {
+      const title = file.data.split('\n')[0].replace(/^# /, '');
+      files[0].data += '\n- ' + title + ' · [PDF](' + file.name.replace('.md', '.pdf') + ') · [Markdown](' + file.name + ')';
+    }
     files.push(...attachments);
   }
   const checksums = files.map(({name, data}) => createHash('sha256').update(data).digest('hex') + '  ' + name);
@@ -192,7 +196,9 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
           output(new URL(record.filename.replace('.json', '-report-v1.' + format), target), bytes);
         }
         const updated = readableVerificationReport(record.entry, true);
-        const zip = verificationKit(record, updated, replayFiles(record.entry));
+        const {records, replay} = replayFiles(record.entry);
+        output(new URL(record.filename.replace('.json', '-report-v2.zip'), target), verificationKit(record, updated, replay));
+        const zip = verificationKit(record, updated, [...replay, ...readerFiles(record.entry, records)]);
         for (const [format, bytes] of Object.entries({...updated, zip})) {
           const name = verificationDownloadPath(record.entry, format).split('/').at(-1);
           output(new URL(name, target), bytes);
