@@ -46,6 +46,11 @@ function assertReleaseCards(site) {
     const snapshot = existsSync(current) ? snapshotRelease(JSON.parse(readFileSync(current))) : null;
     const report = snapshot && matches[0].includes(verificationDownloadPath(snapshot)) &&
       verificationDownloadPath(snapshot).endsWith('-report-v3.zip');
+    if (report) {
+      const [primary, history] = matches[0].split('<details');
+      assert.equal((primary.match(/<nav /g) ?? []).length, 2, 'keep the two primary download groups together');
+      assert.ok(history?.includes(`href="${entry.files.zip.path}"`), 'retain the original ZIP in the coverage disclosure');
+    }
     assert.deepEqual(actions, [
       {label: 'ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
       {label: 'PDF', path: report ? verificationDownloadPath(snapshot, 'pdf') : entry.files.salesPdf.path},

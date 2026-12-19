@@ -30,9 +30,6 @@ function ReleaseDownloads({entry, live}) {
     {live?.snapshotPath && !snapshot && <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + version}>
       <a href={verificationDownloadPath(live)} download>Verification ZIP</a>
     </nav>}
-    {live && snapshot && <nav className="fileGroup verificationDownload" aria-label={'Original Sales Dev Kit, ' + version}>
-      <a href={entry.path + '.zip'} download>Original Sales Dev Kit</a>
-    </nav>}
     <nav className="fileGroup" aria-label={'For people, ' + version}>
       <span className="fileGroupLabel">For people</span>
       <a href={report('pdf')} title={title + ' PDF'} download>PDF</a>
@@ -87,21 +84,27 @@ export default function Home() {
             const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
             const candidate = publishedByRelease.get(entry.version);
             const live = candidate && latestPublishedSnapshot(bundled, candidate) === candidate ? candidate : null;
-            return <li key={entry.version} className="releaseRow">
-            <div className="releaseText">
-              <span className="releaseVersion">{entry.version}</span>
-              <ReleaseVerificationCounts release={entry.version} verification={live?.valueStreamVerification ?? replay?.valueStreamVerification}
-                recipes={live ? live.recipes.filter(recipe => recipe.releaseVerification).length : replay?.recipeVerifications?.length}/>
+            const showOriginal = hasReadableVerificationReport(live);
+            const details = <>
               <details className="releaseChanges">
-                <summary>Capabilities demonstrated and test coverage</summary>
+                <summary>{showOriginal ? 'Original Sales Dev Kit and test coverage' : 'Capabilities demonstrated and test coverage'}</summary>
+                {showOriginal && <p><a href={entry.path + '.zip'} download>Download the original Sales Dev Kit (ZIP)</a></p>}
                 {replay ? <>
                   <p>{entry.originalCorpus && 'Original tagged release · '}{replay.counts.wholeCapabilityPromotions ? 'Release verification' : 'Scoped build replay'}: {replayOperations(replay) ? `${replayOperations(replay).headline}. ${replayOperations(replay).breakdown}.` : `${replay.counts.releaseStamped} of ${replay.counts.included} included capabilities have scoped release stamps; ${replay.counts.failed} failed selections; ${replay.counts.notStamped} not stamped.`}</p>
                   <p>Human release sign-off: {replay.approval.status}. <Link to={`/catalog/#${replay.id}`}>View capability evidence</Link>.</p>
                 </> : <><p>{entry.headline}</p><p>{entry.basis}</p></>}
               </details>
               <Changes entry={entry} />
+            </>;
+            return <li key={entry.version} className="releaseRow">
+            <div className="releaseText">
+              <span className="releaseVersion">{entry.version}</span>
+              <ReleaseVerificationCounts release={entry.version} verification={live?.valueStreamVerification ?? replay?.valueStreamVerification}
+                recipes={live ? live.recipes.filter(recipe => recipe.releaseVerification).length : replay?.recipeVerifications?.length}/>
+              {!showOriginal && details}
             </div>
             <ReleaseDownloads entry={entry} live={live}/>
+            {showOriginal && details}
           </li>;})}</ul>}
         <p className="machineLinks">A Verification ZIP contains the published results and recipe mapping, a README and checksums. The 1.4.x ZIPs with replay guides also include an executive summary, capability reference and demo cookbook in PDF and Markdown. The verification report is available as PDF and Markdown. A Sales Dev Kit ZIP includes documents in a human-readable folder and source records in a machine-readable folder. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
       </section>
