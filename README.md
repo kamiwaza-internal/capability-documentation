@@ -128,6 +128,7 @@ If a release does not say approved, treat it as pending.
 | Path | Contents |
 |---|---|
 | `site/` | The published site and its data. `site/data/publication.json` is the reviewed catalog the site and the bundles are built from. See [the site contract](site/README.md). |
+| [Verification reports](reports/) | Approved packages with an agent ZIP and Markdown, Word, and PDF downloads linked from each report README. |
 | `plugins/capability-grounding/` | The assistant skill described above. |
 | `capabilities/` | One Markdown file per capability — what it does, its conditions, its limits |
 | `evidence/` | Records proving each tested claim — which test, which release, when |
