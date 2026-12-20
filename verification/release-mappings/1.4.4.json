@@ -33,7 +33,7 @@
                 }
               ],
               "scenarios": [
-                "project-invitations-membership-access-and-library-link-access-rules"
+                "project-invitations-membership-access-and-prompt-library-link-access-rules"
               ]
             }
           ]
