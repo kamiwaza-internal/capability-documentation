@@ -17,7 +17,7 @@
         {
           "id": "Analyst:VS1:project-invitation-sdk",
           "title": "Verify Kaizen project invitations, membership and Library link access",
-          "definitionRevision": 2,
+          "definitionRevision": 3,
           "predecessor": {
             "definitionRevision": 2,
             "definitionSha256": "634bf9a67e8fbabc7be6394785108aa4c0c5476dd3db730906ae9939d3c8b93c",
@@ -33,7 +33,7 @@
                 }
               ],
               "scenarios": [
-                "project-invitations-membership-access-and-library-link-access-rules"
+                "project-invitations-membership-access-and-prompt-library-link-access-rules"
               ]
             }
           ]
@@ -130,7 +130,7 @@
         {
           "id": "Analyst:VS5:canonical-conversation-stream-sdk",
           "title": "Stream one canonical Kaizen conversation turn over the event stream",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "0836e23fe88b8f03ac40979061377d541725dbf6e02ad17fc8f5f0ca0ee2b5e0",
@@ -206,7 +206,7 @@
         {
           "id": "Analyst:VS5:prebuilt-agents-selectable-sdk",
           "title": "List the bundled Kaizen agents and run one selected agent",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "07af2ffdc681a4fa38482a242b245f487cfed29078e866e57322045299913cf5",
@@ -254,7 +254,7 @@
         {
           "id": "Analyst:VS5:supplied-specialist",
           "title": "Start a conversation with a supplied Kaizen specialist",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "615a07a1685e9f05c63ed0ae990728a85c7c8cbc6ec9b1a0bdf3e1f705e3e51b",
