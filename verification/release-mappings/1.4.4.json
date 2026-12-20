@@ -47,7 +47,7 @@
         {
           "id": "Analyst:VS2:core-multimedia-ingest-search-sdk",
           "title": "Ingest and search synthetic image, audio and video through Core",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "94cc69b19ccfcfb203938b82a6ef3c2dd363676a8bcbc649b9b36ef1eada0d5e",
