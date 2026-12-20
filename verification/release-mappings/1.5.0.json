@@ -41,7 +41,7 @@
         {
           "id": "Analyst:VS1:kaizen-projects-ui",
           "title": "Create, update, share, archive and link Projects through the Kaizen UI",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-22",
@@ -132,7 +132,7 @@
         {
           "id": "Analyst:VS1:collaborator-item-visibility-ui",
           "title": "Make a collaborator's Project item private and share it again",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-32",
@@ -151,7 +151,7 @@
         {
           "id": "Analyst:VS1:consent-gate-ui",
           "title": "Accept the System Access Agreement under the operator-notice banners",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-13",
@@ -182,7 +182,7 @@
         {
           "id": "Analyst:VS1:token-renewal-ui",
           "title": "Stay signed in while the console renews the session",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-17",
@@ -201,7 +201,7 @@
         {
           "id": "Analyst:VS1:agent-trace-ui",
           "title": "Trace a Project chat turn's tool and sub-agent lineage",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-40",
@@ -250,7 +250,7 @@
         {
           "id": "Analyst:VS2:owned-oauth-two-user",
           "title": "Connect an owned OAuth provider, isolate two users and disconnect",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "d82306229f3be122f933005e561af11b8ecda7eaea33ac7ed724b9edf0c601a1",
@@ -322,7 +322,7 @@
         {
           "id": "Analyst:VS2:ontology-chat-artifact-ui",
           "title": "Build an ontology graph artifact from a document in chat",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-19",
@@ -341,7 +341,7 @@
         {
           "id": "Analyst:VS2:uploaded-document-search-ui",
           "title": "Find a planted fact by searching uploaded documents",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "row-23",
@@ -385,7 +385,7 @@
         {
           "id": "Analyst:VS5:canonical-conversation-stream-sdk",
           "title": "Stream one canonical Kaizen conversation turn over the event stream",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "0d93d3017c2615129e045fe214b9da600ebb3de0e860656b8fbb3e2bbbf6d89b",
@@ -461,7 +461,7 @@
         {
           "id": "Analyst:VS5:prebuilt-agents-selectable-sdk",
           "title": "List the bundled Kaizen agents and run one selected agent",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "5724da7e19f39ee87c1a69469a0b45e5b98fc165a2177334ee3fd8b93a2e61b2",
@@ -509,7 +509,7 @@
         {
           "id": "Analyst:VS5:supplied-specialist",
           "title": "Start a conversation with a supplied Kaizen specialist",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "40b8d6d1585d40f7697b3bd842f5214aaa742a93892b3bbf6d31074bbe2cfbf7",
@@ -1055,7 +1055,7 @@
         {
           "id": "Analyst:Workroom:scoped-document-search-sdk",
           "title": "Index and find a synthetic document within its Workroom",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "index-search-and-check-scope",
@@ -1085,7 +1085,7 @@
         {
           "id": "Operator:VS7:owned-workroom-lifecycle-sdk",
           "title": "Create, find, update, and archive owned Workrooms",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "exercise-sdk-workroom-lifecycle",
@@ -1109,7 +1109,7 @@
         {
           "id": "Operator:VS7:metadata-only-export-sdk",
           "title": "Export a populated Workroom inventory without its file contents",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "export-and-check-inventory-without-payloads",
