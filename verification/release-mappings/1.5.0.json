@@ -216,6 +216,27 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Analyst:VS1:kaizen-project-lifecycle-sdk",
+          "title": "Create, list, look up, update and archive a Kaizen project through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "create-update-and-archive-project",
+              "links": [
+                {
+                  "capabilityId": "kaizen.projects",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "kaizen-project-is-created-listed-and-looked-up-and-a-deleted-id-is-refused",
+                "kaizen-project-update-needs-the-current-revision",
+                "kaizen-project-archive-moves-it-between-listing-views"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -375,6 +396,101 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Analyst:VS2:managed-dataset-index-sdk",
+          "title": "Index an owned managed dataset, rebuild it in the background after a content change, search each revision and retire the index",
+          "definitionRevision": 2,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "context.dataset-indexing",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "dataset-index-syncs-managed-revisions-and-retires"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:registered-sources-scan-and-retire-sdk",
+          "title": "List, scan and retire registered S3 and Postgres sources in their Workroom through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "catalog.registered-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "registered-s3-and-postgres-sources-list-scan-and-retire-in-their-workroom"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:dataset-registry-metadata-sdk",
+          "title": "Register catalog datasets and check their metadata, permissions, nesting and concurrent updates through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "catalog.dataset-registry",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "catalog-dataset-registry-metadata-permissions-nesting-and-concurrency"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:multi-source-inline-sse-retrieval-sdk",
+          "title": "Retrieve object, Parquet and Postgres catalog data inline and over SSE through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "retrieval.async-retrieval-jobs",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "multi-source-inline-and-sse-retrieval"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:retrieval-job-controls-sdk",
+          "title": "List, cancel and bound retrieval jobs, with owner refusals and ticket replay refusal, through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "retrieval.async-retrieval-jobs",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "retrieval-job-list-scope-cancel-owner-refusals-ticket-replay-and-request-bounds"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -529,6 +645,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Analyst:VS5:shared-chat-typing-sdk",
+          "title": "Two shared-chat members see typing start, clear and leave through the API",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "kaizen.shared-chat-typing-indicators",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "two-member-typing-join-clear-leave-and-cleanup-api-only-excludes-browser-ttl-outage-and-cross-room-isolation"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -556,6 +691,25 @@
               ],
               "scenarios": [
                 "federated-retrieval-across-a-shared-idp-pair-by-every-transport-under-receiver-authorization"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS6:workroom-ontology-search-sdk",
+          "title": "Search a Workroom ontology for a known answer and confirm it stays isolated to its Workroom",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "ontology.workroom-knowledge-graph",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "workroom-ontology-known-answer-search-and-isolation"
               ]
             }
           ]
@@ -654,6 +808,26 @@
               ],
               "scenarios": [
                 "scoped-projected-workload-attested-discovery-and-anonymous-refusal"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Manage-Users-and-Access-Control:external-oidc-session-sdk",
+          "title": "Sign in through an external OIDC broker and refuse a user without a mapped role",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "auth.enterprise-sso",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "external-oidc-broker-establishes-a-platform-browser-session",
+                "external-oidc-user-without-a-mapped-role-is-refused-a-platform-session"
               ]
             }
           ]
@@ -883,6 +1057,44 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Operator:VS1:llamacpp-local-chat-sdk",
+          "title": "Deploy a llama.cpp GGUF model locally and serve a chat completion through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "models.local-deployment",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "deploy-llama-cpp-model-locally-and-serve-chat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:openai-compatible-operations-sdk",
+          "title": "Answer the OpenAI-compatible inference operations from CPU deployments",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "models.openai-compatible-inference",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "openai-compatible-inference-operation-set"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -937,6 +1149,25 @@
             "definitionSha256": "62fab2b25c5fadb04d6c12695230eb205f86131ba334e1ccb1d00755b568557c",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "Operator:VS2:connector-catalog-types-sdk",
+          "title": "Upsert, read and remove connector catalog types as an administrator, with non-admin refusal",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "connectors.managed-data-sources",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "admin-scoped-connector-catalog-type-maintenance"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1045,6 +1276,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "Operator:VS4:access-requests-sdk",
+          "title": "Request resource access, notify grantors, record decisions, and enforce deduplication and rate limits",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "platform.access-requests",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "access-requests-cover-resources-decisions-grantor-changes-deduplication-and-rate-limits"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1075,6 +1325,44 @@
             "definitionSha256": "c37987f58ca2ae823001703894061ca329869c4a2b6fa0ae6c226d6a491f06fb",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "Analyst:Workroom:writable-dataset-object-lifecycle-sdk",
+          "title": "Create and read synthetic objects in a writable dataset, fence concurrent revisions and enforce the upload cap",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "catalog.writable-datasets",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "writable-dataset-content-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:Workroom:enter-leave-session-scope-sdk",
+          "title": "Enter a Workroom to scope catalog datasets to the session, then leave to clear the scope",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "workrooms.session-scoping",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "workroom-enter-and-leave-scope-catalog-datasets-to-the-session"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1129,6 +1417,63 @@
             "definitionSha256": "3227fbdedf139d99c98b85e11acd1c50794eb6c36f4ca65dd5a4c1c84caeafc2",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "Operator:VS7:membership-roles-transfer-sdk",
+          "title": "Assign Workroom member roles, transfer ownership and remove a member with confirmation through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "workrooms.membership-and-roles",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "workroom-member-roles-ownership-transfer-and-confirmed-removal"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:archive-restore-delete-sdk",
+          "title": "Archive, restore, preview and delete an owned Workroom through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "workrooms.archive-and-delete",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "owner-archives-restores-previews-and-deletes-a-workroom"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:admin-archived-workroom-delete-sdk",
+          "title": "An administrator finds and deletes another user's archived Workroom through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "workrooms.admin-oversight",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "administrator-finds-and-deletes-another-user-s-archived-workroom"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1295,6 +1640,25 @@
             "definitionSha256": "67bb9c88100eb2b30d91e39b8ba89d40172fa3d708652dc03f64a1d03b663d2f",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:console-feeds-sdk",
+          "title": "Read console feeds that keep private history and update tray state",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "platform.operations-and-notifications",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "console-feeds-preserve-private-history-and-update-tray-state"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1527,6 +1891,25 @@
             "definitionSha256": "a1eea25f2d978b7a7338560e9ad26ba190364072c30e31e2a1bb51a1442c63cc",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:read-only-platform-inspection-sdk",
+          "title": "A model-directed, read-only platform inspection matches Core and cleans up its conversation",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "kaizen.platform-operator-tools",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "canonical-read-only-model-directed-platform-inspection-matches-core-and-cleans-conversation-excludes-preview-apply-ui-and-cross-user-authorization"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1624,6 +2007,44 @@
             "definitionSha256": "a442d3c7fa76bbb6b65cea0ea0cce316ed89b51d1a484fac20bcd9cf08a3e7c1",
             "sourceCommit": "71526cc1e2624e6b953de3e0ae2e0db542b23baa"
           }
+        },
+        {
+          "id": "SysAdmin:VS9:federation-identity-gate-sdk",
+          "title": "A federation receiver admits a shared-IdP peer with posture and refuses an untrusted peer_kc",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.cluster-pairing",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "the-receiver-selects-the-identity-mode-and-refuses-untrusted-peer-kc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:job-dispatch-authority-sdk",
+          "title": "Job dispatch requires an administrator and records the server-derived identity",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "capabilityId": "federation.remote-jobs",
+                  "role": "uses"
+                }
+              ],
+              "scenarios": [
+                "job-dispatch-needs-admin-and-records-the-server-derived-identity"
+              ]
+            }
+          ]
         }
       ]
     }
