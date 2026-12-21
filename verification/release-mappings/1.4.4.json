@@ -71,7 +71,7 @@
         {
           "id": "Analyst:VS2:owned-oauth-two-user",
           "title": "Connect an owned OAuth provider, isolate two users and disconnect",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "predecessor": {
             "definitionRevision": 1,
             "definitionSha256": "d82306229f3be122f933005e561af11b8ecda7eaea33ac7ed724b9edf0c601a1",
@@ -851,7 +851,7 @@
         {
           "id": "Linear:P-EXT-849:extension-development:publish-extension-catalog-entry",
           "title": "Publish and read back an extension catalog entry",
-          "definitionRevision": 1,
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "publish-and-confirm-catalog-entry",
