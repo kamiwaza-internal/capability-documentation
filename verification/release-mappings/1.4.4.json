@@ -826,8 +826,8 @@
       "recipes": [
         {
           "id": "Linear:P-EXT-849:extension-development:generated-app-deploy-and-iterate",
-          "title": "Scaffold, validate, deploy, and revise a generated app",
-          "definitionRevision": 1,
+          "title": "Scaffold and validate a generated app, run it locally, then deploy and update it in place",
+          "definitionRevision": 2,
           "steps": [
             {
               "id": "run-owned-generated-app-lifecycle",
