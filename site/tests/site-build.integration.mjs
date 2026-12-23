@@ -81,7 +81,7 @@ function assertHomeAndDownloads(site, version, expectedInDigest) {
   }
   const zip = readFileSync(join(site, 'build', index.versions[0].files.zip.path));
   for (const name of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS']) assert.ok(zip.includes(name), `Missing in zip: ${name}`);
-  for (const label of ['For agents', 'For people', 'human-readable folder', 'machine-readable folder']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
+  for (const label of ['For agents', 'For people', 'human-readable/', 'machine-readable/']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
   assertReleaseCards(site);
   const summary = readFileSync(join(site, 'build', index.versions[0].files.summaryMd.path), 'utf8');
   assert.ok(summary.includes(`# Kamiwaza ${version}: features at a glance`));
