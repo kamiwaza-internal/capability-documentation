@@ -45,7 +45,7 @@ function inventory({path, record}) {
 function recipeRows(map, evidence) {
   if (!map) return [];
   const proofs = new Map((evidence?.recipeEvidence ?? []).map(row => [row.id, row]));
-  const replay = evidence && {...evidence, id: map.snapshot};
+  const replay = evidence && {...evidence, id: evidence.id ?? map.snapshot};
   return releaseMapRecipes(map, replay).map(recipe => {
     const {id, title, parentId, definitionRevision, definitionSha256, steps, releaseVerification} = recipe;
     return {id, title, parentId, definitionRevision, definitionSha256, steps,
@@ -72,8 +72,14 @@ function integrationRows(operations) {
 }
 
 function discoveryFiles(records) {
-  const evidence = records.find(row => row.path === 'verification.json')?.record;
-  const map = evidence?.recipeMap ?? records.find(row => row.path.endsWith('/release-recipe-map.json'))?.record;
+  const snapshot = records.find(row => row.path === 'verification.json')?.record;
+  const map = snapshot?.recipeMap ?? records.find(row => row.path.endsWith('/release-recipe-map.json'))?.record;
+  const replay = records.find(row => row.record.snapshot?.recipeVerifications)?.record.snapshot;
+  if (map && replay) {
+    assert.equal(map.release, replay.version, 'Recipe map and replay release differ');
+    assert.equal(map.coreRevision, replay.source.sourceRevision, 'Recipe map and replay Core differ');
+  }
+  const evidence = snapshot ?? replay;
   const recipes = recipeRows(map, evidence);
   const operations = operationRows(recipes);
   const streams = (map?.streams ?? []).map(({id, title, recipes}) => ({

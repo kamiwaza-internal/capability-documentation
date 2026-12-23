@@ -75,3 +75,20 @@ test('a version-scoped sales archive preserves prior source versions and withhol
   assert.equal(get(members, 'value-streams').verification, null);
   assert.throws(() => agentKit([file, file], {version: '1.0.1'}), /Duplicate/);
 });
+
+test('sales discovery uses the included replay verdicts and keeps their own revision', () => {
+  const data = name => JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url)));
+  const map = data('release-recipe-map-1.4.1');
+  const snapshot = data('publication').releaseStamps.find(row => row.id === '1.4.1-release-replay-r20');
+  const files = [
+    {name: 'machine-readable/release-recipe-map.json', data: JSON.stringify(map)},
+    {name: 'machine-readable/replay.bundle.json', data: JSON.stringify({snapshot})},
+  ];
+  const members = zipMembers(agentKit(files, {version: map.release, kind: 'release-replay'}));
+  const passes = get(members, 'recipes').filter(row => row.verification);
+  assert.equal(passes.length, snapshot.recipeVerifications.length);
+  assert.ok(passes.every(row => row.verification.snapshotId === snapshot.id));
+  assert.deepEqual(get(members, 'value-streams').verification, snapshot.valueStreamVerification);
+  files[0].data = JSON.stringify({...map, coreRevision: '0'.repeat(40)});
+  assert.throws(() => agentKit(files, {version: map.release}), /Core differ/);
+});
