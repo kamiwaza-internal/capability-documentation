@@ -147,3 +147,13 @@ test('stale optional guidance cannot break evidence downloads or appear in new k
     assert.ok(readFileSync(join(out, entry.files.md.path)).length > 0);
   }
 });
+
+test('sales documents distinguish recipe definitions from later replay outcomes', () => {
+  const data = read('publication');
+  const map = read('release-recipe-map-1.4.1');
+  const entry = evidenceVersions(data, stamps).find(row => row.version === map.release);
+  const markdown = toMarkdown(salesKitDocument(entry, data, stamps, guidance, null, map));
+  assert.ok(markdown.includes(map.snapshot + ' as the source of recipe definitions'));
+  assert.ok(markdown.includes(entry.replay.id + ' records ' + entry.replay.recipeVerifications.length + ' successful recipes'));
+  assert.doesNotMatch(markdown, /No reviewed value-stream recipe projection/);
+});

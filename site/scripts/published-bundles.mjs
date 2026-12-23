@@ -74,7 +74,7 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
     mkdirSync(dir, {recursive: true});
     // Render each document once; the ZIP reuses those exact standalone bytes.
     const summary = summaryDocument(entry, publication, releaseStamps, descriptions);
-    const sales = salesKitDocument(entry, publication, releaseStamps, guidance, scopedStreams);
+    const sales = salesKitDocument(entry, publication, releaseStamps, guidance, scopedStreams, releaseMap);
     sales.push(...pending);
     const salesPath = salesKitPath(entry.version);
     const files = {
