@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {notesFor} from './kit-release-notes.mjs';
 import {agentKit} from './agent-kit.mjs';
 import {toPdf, toZip} from './evidence-files.mjs';
 import {replayFiles} from './replay-files.mjs';
@@ -103,7 +104,7 @@ function fullVerificationKit(record, report, {records, replay}, offline = false)
   return verificationKit(record, report, [...replay, ...readerFiles(record.entry, records, offline)], offline);
 }
 
-export function verificationKit({entry, raw}, report = verificationReport(entry), attachments = [], offline = false) {
+export function verificationKit({entry, raw, baseline}, report = verificationReport(entry), attachments = [], offline = false) {
   const {release, publishedAt, recipeSnapshotId, recipeCoreRevision, valueStreamVerification, recipes} = entry;
   const {passed, parents} = valueStreamVerification.counts;
   const succeeded = recipes.filter(recipe => recipe.releaseVerification).length;
@@ -140,7 +141,8 @@ SHA256SUMS lists the checksum of each file in the kit.
     files[0].data += '\nStart with AGENTS.md and SKILL.md for offline answers. The indexes describe this snapshot only.\n';
     const {releaseIdentitySha256} = JSON.parse(raw);
     return agentKit(files, {version: release, kind: 'recipe-snapshot', snapshot: recipeSnapshotId,
-      publishedAt, coreRevision: recipeCoreRevision, releaseIdentitySha256: releaseIdentitySha256 ?? null});
+      publishedAt, coreRevision: recipeCoreRevision, releaseIdentitySha256: releaseIdentitySha256 ?? null},
+      baseline ? {before: baseline, after: {entry, raw}} : undefined);
   }
   const checksums = files.map(({name, data}) => createHash('sha256').update(data).digest('hex') + '  ' + name);
   return toZip([...files, {name: 'SHA256SUMS', data: checksums.join('\n') + '\n'}]);
@@ -222,7 +224,9 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
   for (const {release, current, entries} of releases) {
     const target = new URL(release + '/', build);
     if (!check) mkdirSync(target, {recursive: true});
-    for (const record of entries) {
+    const baseline = releases.find(row => row.release === notesFor(release)?.baseline)?.current;
+    for (const item of entries) {
+      const record = item === current && baseline ? {...item, baseline} : item;
       output(new URL(record.filename, target), record.raw);
       const report = verificationReport(record.entry);
       output(new URL(verificationKitPath(record.filename), target), verificationKit(record, report));

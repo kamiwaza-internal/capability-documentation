@@ -315,6 +315,16 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
       assert.equal(verificationZip.get(name + '.pdf').subarray(0, 5).toString(), '%PDF-');
     }
   }
+  const notes = JSON.parse(verificationZip.get('manifest.json')).releaseNotes;
+  if (notes.status === 'published') {
+    members.push('machine-readable/changelog.json', 'machine-readable/version-delta.json',
+      'human-readable/release-notes.md', 'human-readable/release-notes.pdf');
+    const catalog = JSON.parse(readFileSync(join(site, 'build/release-notes.json')));
+    assert.deepEqual(JSON.parse(verificationZip.get('machine-readable/changelog.json')), catalog[release]);
+    assert.ok(home.includes(`href="https://docs.kamiwaza.ai/${release}/release-notes"`));
+    const delta = JSON.parse(verificationZip.get('machine-readable/version-delta.json'));
+    if (release === '1.5.0') assert.equal(delta.verification.before.version, '1.4.4');
+  }
   members.push('machine-readable/verification.json', 'human-readable/results.md', 'human-readable/results.pdf');
   assert.equal(download('zip').split('/').at(-1), `kamiwaza-capability-kit-${release}.zip`);
   members.push('AGENTS.md', 'CLAUDE.md', 'SKILL.md', 'manifest.json', 'capabilities.json', 'recipes.json',
@@ -327,7 +337,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
     .find(match => match[1].includes(`<span class="releaseVersion">${release}</span>`))?.[1];
   assert.ok(verificationCard, `missing verification card for ${release}`);
   assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>Capability Kit ZIP<\/a><\/nav>/);
-  assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a><\/nav>/);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a>.*?<\/nav>/);
   const zipLink = `href="${download('zip')}"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
   assert.match(home, /Each Kamiwaza Capability Kit includes offline instructions/);
