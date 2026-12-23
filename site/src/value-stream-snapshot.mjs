@@ -13,8 +13,9 @@ export const hasReadableVerificationReport = entry => Boolean(entry?.recipeEvide
 
 export function verificationDownloadPath(entry, format = 'zip') {
   const path = verificationKitPath(entry.snapshotPath, format);
+  if (format === 'zip') return path.replace(/\.zip$/, '-agent-v1.zip');
   if (!hasReadableVerificationReport(entry)) return path;
-  return format === 'zip' ? path.replace(/\.zip$/, '-report-v3.zip') : path.replace(/\.(pdf|md)$/, '-report-v2.$1');
+  return path.replace(/\.(pdf|md)$/, '-report-v2.$1');
 }
 
 const historicalStreams = new Set(['SysAdmin:Manage-Users-and-Access-Control', 'Operator:VS4']);

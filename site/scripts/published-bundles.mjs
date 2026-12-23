@@ -9,7 +9,8 @@ import {validateLocalStamps} from './local-stamps.mjs';
 import {validateReleaseStamps} from './release-stamps.mjs';
 import {validateDescriptions} from './project-descriptions.mjs';
 import {agentsMd, evidenceDocument, evidenceVersions, recordVersion, summaryDocument, toMarkdown} from '../src/evidence.mjs';
-import {toPdf, toZip} from './evidence-files.mjs';
+import {agentKit} from './agent-kit.mjs';
+import {toPdf} from './evidence-files.mjs';
 import {loadReleaseCorpora} from './release-corpora.mjs';
 import {loadReleaseWork} from './release-work.mjs';
 import {validateGuidance} from './sales-guidance.mjs';
@@ -118,8 +119,9 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
     const contents = [{name: 'README.md', data: Buffer.from(readme, 'utf8')},
       {name: 'AGENTS.md', data: Buffer.from(agentsMd(entry.version, {targetWork:Boolean(entry.work), freshProjection:Boolean(entry.work?.fresh), wholeReleaseReview:Boolean(entry.replay?.counts.wholeCapabilityPromotions), nativeCycle:Boolean(entry.work?.fresh?.release.recipeInventory || entry.releaseIds.some(id => publication.releases.find(row => row.id === id)?.recipeInventory))}), 'utf8')},
       {name: 'CLAUDE.md', data: Buffer.from('@AGENTS.md\n', 'utf8')}, ...readable, ...records, ...reportFiles];
-    contents.push({name: 'SHA256SUMS', data: contents.map(file => sha256(file.data) + '  ' + file.name + '\n').join('')});
-    files.zip = {path: entry.path + '.zip', bytes: toZip(contents), audience: 'human-and-machine'};
+    const {version, kind, releaseIds, basis} = entry;
+    const bytes = agentKit(contents, {version, kind, releaseIds, basis, replay: entry.replay?.id ?? null});
+    files.zip = {path: entry.path + '.zip', bytes, audience: 'human-and-machine'};
     for (const file of Object.values(files)) writeFileSync(join(out, file.path), file.bytes);
     index.push({version: entry.version, kind: entry.kind, headline: entry.headline, basis: entry.basis, releaseIds: entry.releaseIds,
       ...(entry.kind === 'release-corpus' ? {source: {catalogSha256: entry.corpus.sha256, kitMergeCommit: entry.corpus.kitMergeCommit,

@@ -152,14 +152,39 @@ This documentation is generated from Kamiwaza's internal capability-tracking pro
 
 Open an issue. This repository grows every release, and a claim that reads wrong is worth reporting.
 
+## Offline agent ZIPs
+
+Download **For agents** on the release card and give the ZIP to an assistant that
+can read archives. No plugin installation or network access is required. Try asking
+“Which parts of this project are demonstrated, what needs integration, and which
+choices are ours?” The assistant should name the release and cite the source files.
+
+The build packages the canonical `capability-grounding` skill as `SKILL.md` alongside
+`AGENTS.md` and `CLAUDE.md`. The manifest pins the skill version and source digests.
+Verify the unpacked files with `sha256sum -c SHA256SUMS` from the archive root.
+Compare the ZIP itself to its published index digest for independent integrity checking.
+
+- `capabilities.json` indexes the included inventories with their original versions.
+- `operations.json`, `recipes.json` and `value-streams.json` expose available recipe
+  steps, evidence links and scoped results. A recipe-only publication can have
+  fewer records than a platform inventory.
+- `integrations.json` points to candidate recipes by title. `composition.json`
+  preserves their step order and link roles. Confirm exact permissions, handoffs
+  and tested actions in the source. Empty indexes mean that information is unavailable.
+- `limitations.json` and the synthetic formatting examples explain how to handle gaps.
+
+Verification cards use `-agent-v1.zip` alongside the retained original snapshot
+archives. The current Sales Dev Kit also includes the offline files. Dated report
+packages retain their original bytes.
+
 ## Portable Sales Dev Kit
 
 Each published evidence version has a complete Sales Dev Kit in PDF and Markdown.
-It contains the capability evidence, conditions, limits and explicit gaps. The
+It contains the capability evidence, conditions, limits and explicit gaps.
 The ZIP download includes six readable documents under `human-readable/` and their
 published source JSON under `machine-readable/`, plus reading instructions and
 checksums. No plugin or Slack bot is required. Draft usage suggestions,
-illustrative cases and Word output are excluded from this release-facing kit.
+product use cases and Word output are excluded from this release-facing kit.
 
 Recipe content is optional and bound to the exact reviewed publication. The
 older 1.3.0 Connector Builder pilot is retained as a historical source projection;
