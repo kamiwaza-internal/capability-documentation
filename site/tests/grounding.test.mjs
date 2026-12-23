@@ -7,6 +7,7 @@ import test from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {groundingIndex, readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
 import {verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
+import {verifyGroundingDownloads} from '../scripts/verify-grounding-downloads.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -50,12 +51,17 @@ test('release discovery uses numeric versions even when a backfill is newer', t 
   const {out, releases} = fixture(t);
   const records = ['1.9.0', '1.10.0', '1.9.12'].map(release => ({
     current: {...releases[0].current, entry: {...releases[0].current.entry, release,
+      snapshotPath: '/verification/value-streams/' + release + '/test.json',
       publishedAt: release === '1.10.0' ? '2026-01-01' : '2026-02-01', recipeEvidence: null}},
   }));
   for (const {current: {entry}} of records) {
-    writeFileSync(new URL(verificationDownloadPath(entry).slice(1), out), 'kit');
+    const file = new URL(verificationDownloadPath(entry).slice(1), out);
+    mkdirSync(new URL('.', file), {recursive: true});
+    writeFileSync(file, entry.release);
   }
-  assert.deepEqual(groundingIndex(records, out).versions.map(row => row.version), ['1.10.0', '1.9.12', '1.9.0']);
+  const {versions} = groundingIndex(records, out);
+  assert.deepEqual(versions.map(row => row.version), ['1.10.0', '1.9.12', '1.9.0']);
+  for (const {version, zip} of versions) assert.equal(zip.sha256, digest(version));
 });
 
 test('missing kit fails discovery rather than silently selecting an older release', t => {
@@ -80,4 +86,23 @@ test('installed skill preserves procurement, solution-fit, privacy and evidence 
     'unresolved failures', 'Never send user-supplied strings as URLs', '/verification/value-streams/index.json']) {
     assert.ok(skill.includes(rule), rule);
   }
+});
+
+test('missing historical JSON fails deployment even when all release card links work', async () => {
+  const versions = ['1.5.0', '1.4.4'].map(version => ({
+    json: {path: '/' + version + '/snapshot.json', sha256: digest('json')},
+    zip: {path: '/' + version + '/kit.zip', sha256: digest('zip')},
+  }));
+  let missing = true;
+  const verify = async path => {
+    if (path === '/verification/value-streams/index.json') return Buffer.from(JSON.stringify({versions}));
+    if (missing && path === versions[1].json.path) throw new Error('missing historical JSON');
+    return Buffer.from(path.endsWith('.zip') ? 'zip' : 'json');
+  };
+  const cards = versions.map(row => row.zip.path);
+  await assert.rejects(verifyGroundingDownloads(cards, verify), /missing historical JSON/);
+  missing = false;
+  await verifyGroundingDownloads(cards, verify);
+  versions[1].zip.sha256 = digest('stale');
+  await assert.rejects(verifyGroundingDownloads(cards, verify), /Invalid digest/);
 });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {appendFileSync, readFileSync} from 'node:fs';
+import {verifyGroundingDownloads} from './verify-grounding-downloads.mjs';
 import {snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 
 const origin = 'https://capabilities.kamiwaza.dev';
@@ -26,6 +27,7 @@ async function verifyDownload(path) {
   assert.ok(file.ok, `Deployed ${path} returned HTTP ${file.status}`);
   const built = readFileSync(new URL('../build' + path, import.meta.url));
   assert.ok(Buffer.from(await file.arrayBuffer()).equals(built), `Deployed ${path} differs from the checked build`);
+  return built;
 }
 
 const response = await fetchDeployment('/evidence/index.json');
@@ -52,7 +54,7 @@ if (accessRedirect && !clientId) {
   }));
   const reports = Array.from(built.matchAll(/href="(\/verification\/value-streams\/[^"?]+\.(?:zip|pdf|md))"/g),
     match => match[1]);
-  await Promise.all([...new Set(reports)].map(verifyDownload));
+  await verifyGroundingDownloads(reports, verifyDownload);
   console.log(`Verified ${reports.length} verification downloads linked from Releases.`);
   console.log(`Verified the live evidence index and ${expected.versions.length} release ZIPs.`);
 }
@@ -60,7 +62,6 @@ if (accessRedirect && !clientId) {
 const snapshotPath = '/verification/value-streams/current.json';
 const snapshot = JSON.parse(readFileSync(new URL('../build' + snapshotPath, import.meta.url)));
 if (!accessRedirect || clientId) {
-  await verifyDownload('/verification/value-streams/index.json');
   const prefix = '/verification/value-streams/' + snapshot.recipeMap.release + '/';
   for (const path of [snapshotPath, prefix + 'current.json', prefix + snapshot.recipeMap.snapshot + '.json']) {
     const deployed = await fetchDeployment(path);

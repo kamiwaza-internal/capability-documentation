@@ -66,10 +66,17 @@ put the user's question, a customer name or any other text of theirs into a requ
    and `/verification/value-streams/index.json` (capability-grounding-index.v1).
    For older sites returning 404 on the recipe index, inspect
    `/verification/value-streams/current.json` and the per-version current.json
-   for known releases. Check the feed against the other inventories. Use the
+   for known releases. For an explicit numeric release missing from other lists,
+   parse exactly three unsigned decimal components and reconstruct the canonical
+   X.Y.Z from those integers. Probe only the fixed same-origin path
+   `/verification/value-streams/X.Y.Z/current.json`. Reject suffixes, extra path
+   segments and query strings. A 404 here means no recipe pointer for that version.
+   Check the feed against the other inventories. Use the
    version and snapshot ID in the feed to resolve its immutable JSON and ZIP.
    For 1.4.x records with recipeEvidence use the -report-v3.zip suffix.
-   Otherwise replace the immutable .json suffix with .zip.
+   For other legacy snapshots, or if that legacy v3 path returns 404, replace
+   the immutable .json suffix with .zip. Require the original verification.json
+   to match. Never fall back on integrity errors or bypass an indexed hash.
    Fetch only same-origin published paths. Never send user-supplied strings as URLs.
 3. For the selected publication, fetch its exact `bundle` and verify its bytes
    against the index SHA-256. Stop on mismatch. If no matching publication exists,
@@ -162,6 +169,13 @@ repository instead, in this order:
 
 A local copy holds the site's source data, not its published files, so read it this way:
 
+- **Target work.** Read `site/data/release-work.json` when present before
+  concluding a named release has no records. Resolve originalReplayId and
+  originalVersion against the published replay. Read retainedVerification and
+  optional freshProjection only under site/static, checking each SHA-256 first.
+  Preserve the source version, prereleaseCarry IDs, withheld claims, provenance
+  and conditions. Prerelease work alone cannot select a stable release or grant
+  release credit.
 - **Approved recipes.** Enumerate `site/data/verification-snapshots/<version>/`.
   Read each current.txt pointer and its matching JSON. Check folder version and
   snapshot ID. Use section 1 across the local inventories. Report any unavailable
@@ -292,6 +306,9 @@ this table, with exactly these columns:
 Cite, for every row that relies on a record: the publication `id`, the bundle SHA-256
 (or, when read from a local copy, that copy's commit), the capability `id`, and the `declaration.documentSha256` or evidence `recordSha256`
 where the record gives one. A row that cites a release stamp also cites its `stampId`.
+For stamp-only targets substitute the replay snapshot ID and verified bundle
+SHA-256 for the missing publication. Include the capability ID, stampId when
+present, scope, limitations and any wholeClaimReview ID.
 For recipe-only targets use the scoped citations in section 2 in place of missing
 bundle fields. An exact passing scenario may establish that narrow operation as
 documented. Leave the capability release state unestablished without a stamp or
@@ -388,7 +405,18 @@ a source-contract stamp. Say what the evidence does support.
   release.
 - Present an answer as a contractual commitment.
 
-## Example
+## Examples
+
+**Recipe-only target.** Suppose the newest approved kit is 1.5.0 and its only
+relevant pass traces a user-selected specialist. The latest inventory is 1.4.0.
+For “Can agents automatically dispatch work?” lead with “Automatic dispatch is
+not established for 1.5.0. The 1.5.0 scenario traced a user-selected specialist.”
+Then cite the exact recipe and its limits. Give the closest 1.4.0 declaration
+in a separate historical note with its status and citation. Keep 1.5.0 as the
+target even when it has no matching recipe. In a strict audit mark the missing
+inventory “Not established for 1.5.0”. If the user pins 1.4.0, exclude the
+1.5.0 pass entirely.
+
 
 > Does Kamiwaza support serving more than one model on a single GPU?
 

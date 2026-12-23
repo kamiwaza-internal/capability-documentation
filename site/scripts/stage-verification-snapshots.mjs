@@ -238,8 +238,8 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
     output(new URL('current.json', target), current.raw);
     if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;
   }
-  if (!latest) return;
-  output(new URL('current.json', build), latest.raw);
+  if (!check) mkdirSync(build, {recursive: true});
+  if (latest) output(new URL('current.json', build), latest.raw);
   output(new URL('index.json', build), JSON.stringify(groundingIndex(releases, out)) + '\n');
 }
 
