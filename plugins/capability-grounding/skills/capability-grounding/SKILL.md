@@ -64,7 +64,8 @@ put the user's question, a customer name or any other text of theirs into a requ
 2. Discover all sources before selecting the target. Read `/releases/index.json`
    (capability-publication-index.v1), `/evidence/index.json`, the stamp sources below
    and `/verification/value-streams/index.json` (capability-grounding-index.v1).
-   For older sites returning 404 on the recipe index, inspect
+   Use the indexed json.path and zip.path with their respective sha256 values.
+   Reconstruct paths only for older sites returning 404 on the recipe index. Inspect
    `/verification/value-streams/current.json` and the per-version current.json
    for known releases. For an explicit numeric release missing from other lists,
    parse exactly three unsigned decimal components and reconstruct the canonical
@@ -125,8 +126,11 @@ unlisted standalone file by guessing its version.
   make a capability release verified.
 - `/release-stamps/index.json` exists only once a signed full-inventory release
   snapshot is published. A 404 there means none is published yet; it is not a
-  retrieval failure. Otherwise select the target’s highest numeric snapshot
-  revision, verify the bundle SHA-256 and match snapshot ID and version. Read the
+  retrieval failure. For every entry matching the target version, fetch its
+  bundle, verify its SHA-256 against the index and match snapshot ID and version.
+  Stop on any mismatch. Only then select the highest numeric
+  `snapshot.publicationRevision` from the verified bundles. Never use index
+  order, dates or ID suffixes. Report conflicting ties instead of guessing. Read the
   capability disposition, scope, stamp, wholeClaim, unresolved failures and limits.
   A pending human decision remains separate from technical verification.
 - For a target listed in /evidence/index.json, verify the referenced ZIP hash
@@ -306,9 +310,11 @@ this table, with exactly these columns:
 Cite, for every row that relies on a record: the publication `id`, the bundle SHA-256
 (or, when read from a local copy, that copy's commit), the capability `id`, and the `declaration.documentSha256` or evidence `recordSha256`
 where the record gives one. A row that cites a release stamp also cites its `stampId`.
-For stamp-only targets substitute the replay snapshot ID and verified bundle
-SHA-256 for the missing publication. Include the capability ID, stampId when
-present, scope, limitations and any wholeClaimReview ID.
+For a replay without a matching publication cite the replay snapshot ID and
+verified bundle SHA-256. For a standalone projection without a replay use the
+projection URL, `source.kitCommit` and `stampId` instead. No replay ID or bundle
+hash exists in that case. Include the capability ID, scope, limitations and
+any wholeClaimReview ID in either case.
 For recipe-only targets use the scoped citations in section 2 in place of missing
 bundle fields. An exact passing scenario may establish that narrow operation as
 documented. Leave the capability release state unestablished without a stamp or

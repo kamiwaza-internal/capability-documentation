@@ -81,7 +81,8 @@ test('installed skill preserves procurement, solution-fit, privacy and evidence 
   for (const mode of ['Quick answer', 'Solution fit', 'RFP/RFI', 'Verification audit', 'Gap analysis']) {
     assert.ok(skill.includes('| ' + mode + ' |'), mode);
   }
-  for (const rule of ['--version X.Y.Z', 'Never drop or group formal rows', 'exclude them from technical coverage',
+  // These phrases deliberately pin the evidence and privacy rules in the shipped prompt.
+  for (const rule of ['snapshot.publicationRevision', 'projection URL, `source.kitCommit` and `stampId`', '--version X.Y.Z', 'Never drop or group formal rows', 'exclude them from technical coverage',
     'write access from read access', 'Never turn a scoped scenario into whole-workflow proof',
     'unresolved failures', 'Never send user-supplied strings as URLs', '/verification/value-streams/index.json']) {
     assert.ok(skill.includes(rule), rule);
