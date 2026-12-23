@@ -60,6 +60,7 @@ if (accessRedirect && !clientId) {
 const snapshotPath = '/verification/value-streams/current.json';
 const snapshot = JSON.parse(readFileSync(new URL('../build' + snapshotPath, import.meta.url)));
 if (!accessRedirect || clientId) {
+  await verifyDownload('/verification/value-streams/index.json');
   const prefix = '/verification/value-streams/' + snapshot.recipeMap.release + '/';
   for (const path of [snapshotPath, prefix + 'current.json', prefix + snapshot.recipeMap.snapshot + '.json']) {
     const deployed = await fetchDeployment(path);

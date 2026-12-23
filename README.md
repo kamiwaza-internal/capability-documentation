@@ -72,15 +72,22 @@ Then ask in plain words, for example:
 
 ### Checking a document against the platform
 
-Paste or attach a document and the skill answers everything in it that depends on the
-platform, one row each, with the same citations:
+A project plan or architecture defaults to **solution fit**. The skill maps each
+workflow to the published operations it depends on, flags missing integrations and
+separates customer decisions from technical gaps. A proposed combination of
+operations gets no end-to-end verification credit.
 
-- **An RFP, RFI or requirements list.** Every requirement, in document order.
-- **A project plan, architecture map or a project's capability list.** It first lists
-  what the project relies on the platform to do, so you can correct its reading, then
-  answers each item.
+- Ask a **quick question** for a short answer with scope and evidence.
+- Request **gap analysis** for missing evidence, dependencies and remaining work.
+- Use **RFP/RFI** for a formal requirement matrix in source order.
+- Request a **verification audit** for a strict claim-by-claim review with hashes.
 
-It ends with the rows the records do not establish. The result is an evidence assessment for the user, not a vendor response or proposal. A person should check each finding against its cited record.
+Name a release in the question or use `--version X.Y.Z` in the prompt. By default
+the skill compares published release versions across inventories. The
+[recipe index](https://capabilities.kamiwaza.dev/verification/value-streams/index.json)
+identifies each version's approved snapshot and downloadable kit. A recipe can
+establish a specific action even when the same version has no capability inventory.
+The skill labels that gap and keeps earlier evidence separate.
 
 ### Other assistants
 

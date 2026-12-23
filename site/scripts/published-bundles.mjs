@@ -253,6 +253,8 @@ export default function bundlePlugin() {
     emitEvidence(data, releaseStamps, outDir, descriptions?.descriptions, guidance, streams, corpora, loadVerificationReports(), releaseWork, releaseMap);
     if (data.schema !== 9 && releaseWork.some(work => work.fresh?.release.recipeInventory)) appendFileSync(join(outDir, 'llms.txt'), '\nNative cycle schema 9 may appear in target-work downloads as native-cycle-projection.json. Preserve original observation builds, unknown source bindings, carry assumptions and recipe definition hashes. Native carry is not fresh execution or release verification.\n');
     stageVerificationSnapshots(pathToFileURL(outDir + '/'));
+    appendFileSync(join(outDir, 'llms.txt'),
+      '/verification/value-streams/index.json lists current approved snapshots by release, highest version first, with JSON and ZIP hashes. Operation links are discovery metadata only. Check the exact snapshot, recipe revision, definition hash and scope. A recipe pass grants no capability stamp or human release approval.\n');
     // New report submissions contain only PDF + MD. Historical URLs remain available.
     const versions = new Set(evidenceVersions(data, releaseStamps, corpora, [], releaseWork).map(entry => entry.version));
     for (const report of loadVerificationReports()) {

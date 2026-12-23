@@ -177,6 +177,31 @@ function proofBlocks(proof) {
   ];
 }
 
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+// Discovery only. Keep the approved step links intact, including uses-only links.
+// Consumers must join to the original snapshot for outcomes, dates and limits.
+function groundingEntry({entry, raw}, out) {
+  const zip = verificationDownloadPath(entry);
+  const bytes = readFileSync(new URL(zip.slice(1), out));
+  return {
+    version: entry.release,
+    snapshot: entry.recipeSnapshotId,
+    publishedAt: entry.publishedAt,
+    json: {path: entry.snapshotPath, sha256: sha256(raw)},
+    zip: {path: zip, sha256: sha256(bytes)},
+    operations: entry.recipes.map(({id, title, definitionRevision, definitionSha256, steps}) => ({
+      id, title, definitionRevision, definitionSha256, steps,
+    })),
+  };
+}
+
+export function groundingIndex(releases, out) {
+  const versions = releases.map(({current}) => groundingEntry(current, out));
+  versions.sort((a, b) => b.version.localeCompare(a.version, 'en', {numeric: true}));
+  return {schema: 'capability-grounding-index.v1', versions};
+}
+
 export function stageVerificationSnapshots(out = defaultOut, check = false) {
   const build = new URL('verification/value-streams/', out);
   const output = check
@@ -184,7 +209,8 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
       'Deployed verification artifact differs from its approved source')
     : writeFileSync;
   let latest;
-  for (const {release, current, entries} of readVerificationSnapshots()) {
+  const releases = readVerificationSnapshots();
+  for (const {release, current, entries} of releases) {
     const target = new URL(release + '/', build);
     if (!check) mkdirSync(target, {recursive: true});
     for (const record of entries) {
@@ -212,7 +238,9 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
     output(new URL('current.json', target), current.raw);
     if (latestPublishedSnapshot(latest?.entry, current.entry) === current.entry) latest = current;
   }
-  if (latest) output(new URL('current.json', build), latest.raw);
+  if (!latest) return;
+  output(new URL('current.json', build), latest.raw);
+  output(new URL('index.json', build), JSON.stringify(groundingIndex(releases, out)) + '\n');
 }
 
 const entrypoint = process.argv[1];
