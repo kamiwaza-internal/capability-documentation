@@ -39,8 +39,12 @@ test('each ZIP contains every readable download and source record in labeled fol
     assert.equal(entry.files.zip.audience, 'human-and-machine');
     const bytes = readFileSync(join(out, entry.files.zip.path));
     const archive = unzip(bytes, false);
-    const expected = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS'];
-    assert.equal(archive['AGENTS.md'].toString(), agentsMd(entry.version));
+    const expected = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS', 'SKILL.md', 'manifest.json',
+      'capabilities.json', 'operations.json', 'composition.json', 'integrations.json', 'limitations.json',
+      'recipes.json', 'value-streams.json', 'examples/solution-fit.md', 'examples/rfp-assessment.md', 'examples/gap-analysis.md'];
+    assert.match(archive['AGENTS.md'].toString(), /Stay offline/);
+    assert.ok(archive['AGENTS.md'].toString().endsWith(agentsMd(entry.version)));
+    assert.equal(JSON.parse(archive['manifest.json']).version, entry.version);
     assert.equal(archive['CLAUDE.md'].toString(), '@AGENTS.md\n');
     const readme = archive['README.md'].toString();
     assert.match(readme, /human-readable\//);
