@@ -23,7 +23,7 @@ module.exports = async function config() {
   const {readVerificationSnapshots} = await import('./scripts/stage-verification-snapshots.mjs');
   const verificationSnapshots = readVerificationSnapshots().map(({current}) => current.entry);
   return {
-    title: 'Kamiwaza Sales Dev Kit',
+    title: 'Kamiwaza Capability Kit',
     tagline: 'Know what is established. See the conditions. Choose your release.',
     url: 'https://capabilities.kamiwaza.dev',
     baseUrl: '/',
@@ -39,7 +39,7 @@ module.exports = async function config() {
     plugins: ['./scripts/published-bundles.mjs'],
     presets: [['classic', {docs: false, blog: false, theme: {customCss: './src/css/custom.css'}}]],
     themeConfig: {
-      navbar: {title: 'Kamiwaza · Sales Dev Kit', items: [{to: '/value-streams/', label: 'Value streams', position: 'left'}, {to: '/', label: 'Release evidence', position: 'left', activeBaseRegex: '^/$'}]},
+      navbar: {title: 'Kamiwaza · Capability Kit', items: [{to: '/value-streams/', label: 'Value streams', position: 'left'}, {to: '/', label: 'Release evidence', position: 'left', activeBaseRegex: '^/$'}]},
       footer: {style: 'dark', copyright: 'Documented does not mean verified. Evidence applies only to its named build.'},
     },
   };

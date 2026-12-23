@@ -38,6 +38,8 @@ test('each ZIP contains every readable download and source record in labeled fol
     assert.equal(Object.hasOwn(entry.files, 'salesDocx'), false);
     assert.equal(entry.files.zip.audience, 'human-and-machine');
     const bytes = readFileSync(join(out, entry.files.zip.path));
+    assert.equal(entry.files.zip.path, `/evidence/${entry.version}/kamiwaza-capability-kit-${entry.version}.zip`);
+    assert.deepEqual(bytes, readFileSync(join(out, `evidence/${entry.version}/kamiwaza-capabilities-${entry.version}.zip`)));
     const archive = unzip(bytes, false);
     const expected = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS', 'SKILL.md', 'manifest.json',
       'capabilities.json', 'operations.json', 'composition.json', 'integrations.json', 'limitations.json',

@@ -52,7 +52,7 @@ function assertReleaseCards(site) {
       assert.ok(history?.includes(`href="${entry.files.zip.path}"`), 'retain the original ZIP in the coverage disclosure');
     }
     assert.deepEqual(actions, [
-      {label: 'ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
+      {label: 'Capability Kit ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
       {label: 'PDF', path: report ? verificationDownloadPath(snapshot, 'pdf') : entry.files.salesPdf.path},
       {label: 'MD', path: report ? verificationDownloadPath(snapshot, 'md') : entry.files.salesMd.path},
     ], `${entry.version} has its version-matched downloads`);
@@ -315,6 +315,8 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
       assert.equal(verificationZip.get(name + '.pdf').subarray(0, 5).toString(), '%PDF-');
     }
   }
+  members.push('machine-readable/verification.json', 'human-readable/results.md', 'human-readable/results.pdf');
+  assert.equal(download('zip').split('/').at(-1), `kamiwaza-capability-kit-${release}.zip`);
   members.push('AGENTS.md', 'CLAUDE.md', 'SKILL.md', 'manifest.json', 'capabilities.json', 'recipes.json',
     'operations.json', 'integrations.json', 'composition.json', 'value-streams.json', 'limitations.json',
     'examples/solution-fit.md', 'examples/rfp-assessment.md', 'examples/gap-analysis.md', 'SHA256SUMS');
@@ -324,12 +326,12 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const verificationCard = [...home.matchAll(/<li class="releaseRow" data-verification-only="true">([\s\S]*?)<\/li>/g)]
     .find(match => match[1].includes(`<span class="releaseVersion">${release}</span>`))?.[1];
   assert.ok(verificationCard, `missing verification card for ${release}`);
-  assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>ZIP<\/a><\/nav>/);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>Capability Kit ZIP<\/a><\/nav>/);
   assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a><\/nav>/);
   const zipLink = `href="${download('zip')}"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
-  assert.match(home, /A Verification ZIP contains the published results and recipe mapping/);
-  assert.match(home, /For capability questions, attach the release’s Sales Dev Kit ZIP/);
+  assert.match(home, /Each Kamiwaza Capability Kit includes offline instructions/);
+  assert.match(home, /Attach the release’s Kamiwaza Capability Kit ZIP/);
   assert.doesNotMatch(home, /Each ZIP includes all documents/);
   assert.match(readFileSync(join(site, 'build', download('pdf'))).subarray(0, 5).toString(), /^%PDF-/);
   const verificationReport = readFileSync(join(site, 'build', download('md')), 'utf8');
@@ -379,8 +381,8 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.equal(roadmap.features.length, 37);
   assert.ok([...roadmap.streams, ...roadmap.features].every(row => row.status === 'unverified'));
   assert.deepEqual(mapZip.get('machine-readable/roadmap-verification.json'), roadmapBytes);
-  assert.ok(mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
-  const kit = mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString();
+  assert.ok(mapZip.get('human-readable/kamiwaza-capability-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
+  const kit = mapZip.get('human-readable/kamiwaza-capability-kit-1.4.1.md').toString();
   const historicalCounts = latest.valueStreamVerification.counts;
   assert.ok(kit.includes(`${historicalCounts.passed} of ${historicalCounts.parents} value streams verified`));
   assert.ok(kit.includes(`${latest.recipeVerifications.length} recipes succeeded`));

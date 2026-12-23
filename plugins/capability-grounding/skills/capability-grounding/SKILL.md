@@ -39,6 +39,11 @@ records, attachments or customer text. Keep customer data local.
    recipes.json and value-streams.json for discovery. Read limitations.json and
    the original records named by the manifest before making claims. Empty indexes
    mean unavailable coverage. No matching record means unknown. Preserve exclusions.
+   If a published record documents an implementation or maps a value stream,
+   say what it describes, then report verification separately. For example,
+   “The recipe describes this workflow. No passing run is published for this
+   release.” A mapping alone cannot establish implementation. Reserve “unsupported”
+   for an explicit exclusion. Report a failed test as a failure in its tested scope.
 4. For verification.json match the recipe ID, revision and definition hash against
    recipeVerifications. Only the named scope passed. Cite the snapshot, recipe,
    step, scenario, evidence basis and original observation date where supplied.

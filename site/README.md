@@ -458,7 +458,7 @@ older failure dated to its run.
 ## Home page and per-version evidence downloads
 
 The home page (`src/pages/index.jsx`) is the plain entry point: what the kit is, one row per
-version with exactly three downloads (ZIP for AI; complete Sales Dev Kit PDF and Markdown
+version with exactly three downloads (ZIP for AI; complete Capability Kit PDF and Markdown
 for people), and what each status means. Scoped build replay counts and approval limits stay
 inside the corresponding version card. The detailed record view is `/catalog/`
 (`src/pages/catalog.jsx`). Alternate summaries and evidence documents remain at their
@@ -469,13 +469,13 @@ the newest publication revision of each version, plus a version for each applica
 file. Each digest opens with its own reading rules and status key, then lists every capability in
 scope once under its status, with conditions, limits and evidence. `scripts/evidence-files.mjs`
 renders it to PDF with no new dependencies. `scripts/published-bundles.mjs` packs a complete ZIP:
-`human-readable/` holds all six standalone document downloads (complete Sales Dev Kit PDF/MD,
+`human-readable/` holds all six standalone document downloads (complete Capability Kit PDF/MD,
 summary PDF/MD, detailed evidence PDF/MD), while `machine-readable/` holds the source publication
 JSON and applicable release-stamp JSON. Root `README.md` identifies the audiences and entry points. `AGENTS.md` gives assistant
 answering instructions and `CLAUDE.md` imports it;
 `SHA256SUMS` checks every file except itself. Archived documents reuse the exact standalone bytes,
 and output is deterministic. Files land at
-`/evidence/<version>/kamiwaza-capabilities-<version>.{md,pdf,zip}` and are listed with their
+`/evidence/<version>/kamiwaza-capability-kit-<version>.{md,pdf,zip}` and are listed with their
 SHA-256 in `/evidence/index.json`. They are digests of published records, not new evidence, and
 nothing is written back to `data/`.
 
@@ -595,11 +595,11 @@ python3 scripts/export_release_publication.py --kit . --revision <full kit commi
 against the publication without that revision; a revision already present is refused. Then
 regenerate `data/descriptions.json`, since newly published ids gain a description.
 
-## Complete Sales Dev Kit downloads
+## Complete Capability Kit downloads
 
 `src/sales-kit.mjs` adds reviewed stream paths and explicit gaps to the complete
 published capability evidence. `scripts/published-bundles.mjs` emits matching
-Markdown and PDF under `/evidence/<version>/kamiwaza-sales-dev-kit-<version>.*`,
+Markdown and PDF under `/evidence/<version>/kamiwaza-capability-kit-<version>.*`,
 indexed and hashed in `/evidence/index.json`. Draft usage suggestions, illustrative
 cases and Word output are excluded. Historical publication bundles are unchanged.
 
@@ -756,7 +756,11 @@ Release verification uses the approved PostgreSQL snapshot. Import the
 public projection with `node site/scripts/stage-verification-snapshots.mjs --import <export.json>`
 and add it to the release PR. The Capability site workflow publishes global
 and per-release current copies and retains the immutable snapshot URLs. Each
-snapshot also has a verification ZIP with the same JSON, a summary and checksums.
+snapshot also has a Capability Kit at
+`/verification/value-streams/<version>/<snapshot>/kamiwaza-capability-kit-<version>.zip`.
+The release card and grounding index link to that specific snapshot. The ZIP
+includes readable reports in `human-readable/`, the original JSON in
+`machine-readable/`, the offline skill and checksums.
 The build generates PDF and Markdown verification reports from the same snapshot.
 CI checks for both download buttons and their files on every published release card.
 Keep private evidence in PostgreSQL. GitHub Pages artifacts are publicly readable.

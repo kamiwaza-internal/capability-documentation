@@ -1,7 +1,8 @@
 import {recipeGuide, releaseWorkView} from './verification-guide.mjs';
 import {evidenceDocument} from './evidence.mjs';
+import {capabilityKitName} from './value-stream-snapshot.mjs';
 
-export const salesKitPath = version => '/evidence/' + version + '/kamiwaza-sales-dev-kit-' + version;
+export const salesKitPath = version => '/evidence/' + version + '/' + capabilityKitName(version);
 
 // The complete evidence appendix is reused unchanged. No new status computation lives here.
 export function salesKitDocument(entry, publication, releaseStamps, guidance, streams, releaseMap = null) {
@@ -10,7 +11,7 @@ export function salesKitDocument(entry, publication, releaseStamps, guidance, st
   const h = (level, text) => ({type: 'h', level, text});
   const p = text => ({type: 'p', text});
   const li = text => ({type: 'li', level: 0, text});
-  const blocks = [h(1, `Kamiwaza and Kaizen Sales Dev Kit ${entry.version}`),
+  const blocks = [h(1, `Kamiwaza Capability Kit ${entry.version}`),
     p(`A neutral, evidence-grounded reference. ${entry.headline}.`),
     p(entry.basis), h(2, 'Value streams and implementation paths')];
   if (streams) {

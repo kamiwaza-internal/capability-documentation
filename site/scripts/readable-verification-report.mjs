@@ -148,17 +148,17 @@ function cookbook(records) {
   return blocks;
 }
 
-export function readerFiles(entry, records) {
+export function readerFiles(entry, records, offline = false) {
   return [
     ['summary', 'Executive summary', executiveSummary(entry)],
     ['capabilities', 'Capability reference', capabilityReference(entry, records)],
-    ['cookbook', 'Sales Dev Kit cookbook', cookbook(records)],
+    ['cookbook', offline ? 'Capability Kit cookbook' : 'Sales Dev Kit cookbook', cookbook(records)],
   ].flatMap(([slug, title, body]) => {
     const blocks = [heading(1, title),
       {...paragraph(`Kamiwaza ${entry.release} · Published ${day(entry.publishedAt)}`), muted: true},
       {...paragraph('Approved snapshot ' + entry.recipeSnapshotId), basis: true}, ...body];
     const name = 'human-readable/' + slug;
-    const pdf = toPdf(blocks, {title, footer: `Kamiwaza ${entry.release} · ${title}`, cover: {eyebrow: 'KAMIWAZA SALES DEV KIT'}});
+    const pdf = toPdf(blocks, {title, footer: `Kamiwaza ${entry.release} · ${title}`, cover: {eyebrow: offline ? 'KAMIWAZA CAPABILITY KIT' : 'KAMIWAZA SALES DEV KIT'}});
     return [{name: name + '.md', data: toMarkdown(blocks)}, {name: name + '.pdf', data: pdf}];
   });
 }

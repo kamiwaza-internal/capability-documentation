@@ -26,7 +26,14 @@ test('offline archives bind the canonical skill and preserve approved bytes and 
     assert.deepEqual(members.get('SKILL.md'), skill);
     assert.equal(members.get('CLAUDE.md').toString(), '@AGENTS.md\n');
     assert.match(members.get('AGENTS.md').toString(), /Stay offline/);
+    assert.match(members.get('README.md').toString(), /^# Kamiwaza Capability Kit /);
     assert.equal(members.get('verification.json').toString(), current.raw);
+    assert.deepEqual(members.get('machine-readable/verification.json'), members.get('verification.json'));
+    for (const name of ['results.pdf', 'results.md']) {
+      assert.ok(members.has('human-readable/' + name));
+      assert.deepEqual(members.get('human-readable/' + name), members.get(name));
+    }
+    assert.match(get(members, 'limitations').verification, /explicit exclusion/);
     assert.deepEqual(manifest.sources, [{path: 'verification.json', sha256: hash(current.raw)}]);
     const sums = members.get('SHA256SUMS').toString();
     members.delete('SHA256SUMS');
@@ -42,6 +49,10 @@ test('ZIP-only retrieval keeps dependencies, exact passes and missing evidence s
   assert.equal(recipes.filter(row => row.verification).length, source.recipeVerifications.length);
   assert.deepEqual(get(members, 'value-streams').verification, source.valueStreamVerification);
   assert.deepEqual(get(members, 'capabilities')[0].capabilities, source.capabilities);
+  const unverified = recipes.filter(row => !row.verification);
+  assert.ok(unverified.length > 0);
+  assert.ok(unverified.every(row => row.outcome === 'no published pass in this map'));
+  assert.match(members.get('SKILL.md').toString(), /A mapping alone cannot establish implementation/);
   const trace = recipes.find(row => row.id === 'Analyst:VS1:agent-trace-ui');
   assert.equal(trace.steps[0].links[0].role, 'uses');
   assert.equal(trace.evidence.checks[0].scenario, 'Analyst:VS1/row-40');

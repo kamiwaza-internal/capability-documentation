@@ -18,7 +18,7 @@ export function VerificationSummary({streams, corpus}) {
       Evidence from <a href={snapshotPath ?? `/release-stamps/${recipeSnapshotId}/bundle.json`}>snapshot {recipeSnapshotId}</a>
       {publishedAt && <> · {snapshotPath ? 'Snapshot dated' : 'Publication review opened'}{' '}
         <time dateTime={publishedAt}>{publishedAt.slice(0, 10)}</time> UTC</>}
-      {snapshotPath && <> · <a href={verificationDownloadPath(corpus)} download>Verification ZIP</a></>}
+      {snapshotPath && <> · <a href={verificationDownloadPath(corpus)} download>Capability Kit ZIP</a></>}
     </p>}
     <p className="verificationScope">
       Value stream totals cover the published inventory. The map below shows {streams.length} mapped value streams.

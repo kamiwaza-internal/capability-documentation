@@ -100,15 +100,16 @@ export function readVerificationSnapshots(root = source) {
 }
 
 function fullVerificationKit(record, report, {records, replay}, offline = false) {
-  return verificationKit(record, report, [...replay, ...readerFiles(record.entry, records)], offline);
+  return verificationKit(record, report, [...replay, ...readerFiles(record.entry, records, offline)], offline);
 }
 
 export function verificationKit({entry, raw}, report = verificationReport(entry), attachments = [], offline = false) {
   const {release, publishedAt, recipeSnapshotId, recipeCoreRevision, valueStreamVerification, recipes} = entry;
   const {passed, parents} = valueStreamVerification.counts;
   const succeeded = recipes.filter(recipe => recipe.releaseVerification).length;
+  const title = offline ? `Kamiwaza Capability Kit ${release}` : `Kamiwaza ${release} verification kit`;
   const files = [
-    {name: 'README.md', data: `# Kamiwaza ${release} verification kit
+    {name: 'README.md', data: `# ${title}
 
 ${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.
 
@@ -122,7 +123,7 @@ SHA256SUMS lists the checksum of each file in the kit.
 `},
     {name: 'verification.json', data: raw},
   ];
-  if (entry.recipeEvidence) {
+  if (offline || entry.recipeEvidence) {
     files.push({name: 'AGENTS.md', data: 'Read verification.json and results.md for the approved release. Cite the snapshot, recipe, scenario and scope. Keep the evidence basis and original date.\n'},
       {name: 'results.md', data: report.md}, {name: 'results.pdf', data: report.pdf});
   }
@@ -135,6 +136,7 @@ SHA256SUMS lists the checksum of each file in the kit.
     files.push(...attachments);
   }
   if (offline) {
+    files[0].data += '\nRead the results in human-readable/ and the source snapshot in machine-readable/. Root copies are identical.\n';
     files[0].data += '\nStart with AGENTS.md and SKILL.md for offline answers. The indexes describe this snapshot only.\n';
     const {releaseIdentitySha256} = JSON.parse(raw);
     return agentKit(files, {version: release, kind: 'recipe-snapshot', snapshot: recipeSnapshotId,
@@ -227,7 +229,8 @@ export function stageVerificationSnapshots(out = defaultOut, check = false) {
       for (const [format, bytes] of Object.entries(report)) {
         output(new URL(verificationKitPath(record.filename, format), target), bytes);
       }
-      const agentPath = new URL(verificationDownloadPath(record.entry).split('/').at(-1), target);
+      const agentPath = new URL(verificationDownloadPath(record.entry).slice(1), out);
+      if (!check) mkdirSync(new URL('.', agentPath), {recursive: true});
       if (!hasReadableVerificationReport(record.entry)) {
         output(agentPath, verificationKit(record, report, [], true));
       } else {

@@ -7,13 +7,14 @@ const base = '/verification/value-streams';
 export const currentSnapshotPath = base + '/current.json';
 export const nightlySnapshotPath = base + '/nightly.json';
 
+export const capabilityKitName = version => `kamiwaza-capability-kit-${version}`;
 export const verificationKitPath = (snapshotPath, format = 'zip') => snapshotPath.replace(/\.json$/, '.' + format);
 
 export const hasReadableVerificationReport = entry => Boolean(entry?.recipeEvidence) && /^1\.4\./.test(entry.release);
 
 export function verificationDownloadPath(entry, format = 'zip') {
   const path = verificationKitPath(entry.snapshotPath, format);
-  if (format === 'zip') return path.replace(/\.zip$/, '-agent-v1.zip');
+  if (format === 'zip') return path.replace(/\.zip$/, '/' + capabilityKitName(entry.release) + '.zip');
   if (!hasReadableVerificationReport(entry)) return path;
   return path.replace(/\.(pdf|md)$/, '-report-v2.$1');
 }

@@ -19,16 +19,16 @@ function ReleaseVerificationCounts({release, verification, recipes}) {
 function ReleaseDownloads({entry, live}) {
   const {version} = entry;
   const snapshot = entry.snapshot ?? (hasReadableVerificationReport(live) ? live : null);
-  const zip = snapshot ? verificationDownloadPath(snapshot) : entry.path + '.zip';
+  const zip = snapshot ? verificationDownloadPath(snapshot) : salesKitPath(version) + '.zip';
   const report = ext => snapshot ? verificationDownloadPath(snapshot, ext) : salesKitPath(version) + '.' + ext;
-  const title = snapshot ? 'Verification report' : 'Complete Sales Dev Kit';
+  const title = snapshot ? 'Verification report' : 'Kamiwaza Capability Kit';
   return <div className="releaseFiles">
     <nav className="fileGroup" aria-label={'For agents, ' + version}>
       <span className="fileGroupLabel">For agents</span>
-      <a href={zip} title={snapshot ? 'Verification kit' : 'All readable documents and machine-readable source records, in labeled folders'} download>ZIP</a>
+      <a href={zip} title={'Kamiwaza Capability Kit ' + version} download>Capability Kit ZIP</a>
     </nav>
-    {live?.snapshotPath && !snapshot && <nav className="fileGroup verificationDownload" aria-label={'Verification kit, ' + version}>
-      <a href={verificationDownloadPath(live)} download>Verification ZIP</a>
+    {live?.snapshotPath && !snapshot && <nav className="fileGroup verificationDownload" aria-label={'Capability Kit snapshot, ' + version}>
+      <a href={verificationDownloadPath(live)} download>Capability Kit ZIP (snapshot)</a>
     </nav>}
     <nav className="fileGroup" aria-label={'For people, ' + version}>
       <span className="fileGroupLabel">For people</span>
@@ -65,7 +65,7 @@ export default function Home() {
   }
   return <Layout description="Browse Kamiwaza value streams, recipes, and capability evidence by release.">
     <header className="kitHero"><div className="container">
-      <p className="eyebrow">KAMIWAZA SALES DEV KIT</p>
+      <p className="eyebrow">KAMIWAZA CAPABILITY KIT</p>
       <h1>Value-stream verification</h1>
     </div></header>
     <main className="container kitMain">
@@ -87,8 +87,8 @@ export default function Home() {
             const showOriginal = hasReadableVerificationReport(live);
             const details = <>
               <details className="releaseChanges">
-                <summary>{showOriginal ? 'Original Sales Dev Kit and test coverage' : 'Capabilities demonstrated and test coverage'}</summary>
-                {showOriginal && <p><a href={entry.path + '.zip'} download>Download the original Sales Dev Kit (ZIP)</a></p>}
+                <summary>{showOriginal ? 'Original Capability Kit and test coverage' : 'Capabilities demonstrated and test coverage'}</summary>
+                {showOriginal && <p><a href={salesKitPath(entry.version) + '.zip'} download>Download the original Capability Kit (ZIP)</a></p>}
                 {replay ? <>
                   <p>{entry.originalCorpus && 'Original tagged release · '}{replay.counts.wholeCapabilityPromotions ? 'Release verification' : 'Scoped build replay'}: {replayOperations(replay) ? `${replayOperations(replay).headline}. ${replayOperations(replay).breakdown}.` : `${replay.counts.releaseStamped} of ${replay.counts.included} included capabilities have scoped release stamps; ${replay.counts.failed} failed selections; ${replay.counts.notStamped} not stamped.`}</p>
                   <p>Human release sign-off: {replay.approval.status}. <Link to={`/catalog/#${replay.id}`}>View capability evidence</Link>.</p>
@@ -106,13 +106,13 @@ export default function Home() {
             <ReleaseDownloads entry={entry} live={live}/>
             {showOriginal && details}
           </li>;})}</ul>}
-        <p className="machineLinks">A Verification ZIP contains the published results and recipe mapping, a README and checksums. The 1.4.x ZIPs with replay guides also include an executive summary, capability reference and demo cookbook in PDF and Markdown. The verification report is available as PDF and Markdown. A Sales Dev Kit ZIP includes documents in a human-readable folder and source records in a machine-readable folder. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
+        <p className="machineLinks">Each Kamiwaza Capability Kit includes offline instructions, source records, checksums and readable documents. Contents reflect the evidence available for that release. For tools: <a href="/evidence/index.json">evidence/index.json</a> · <a href="/releases/index.json">releases/index.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
       </section>
 
       <section aria-labelledby="instructions" className="panel panelTint">
         <h2 id="instructions">Instructions</h2>
-        <p><span className="betaBadge">Beta</span> For capability questions, attach the release’s Sales Dev Kit ZIP from <a href="#releases">Releases</a>, where available. It includes the PDF and Markdown kit, source records and <code>AGENTS.md</code> reading instructions. If your assistant cannot open a ZIP, attach <code>AGENTS.md</code>, <code>README.md</code> and the files listed in the README.</p>
-        <p>For value-stream and recipe results, attach the Verification ZIP. You can also open it and attach <code>verification.json</code> and <code>README.md</code>. Keep the release, status and limits with any answer you share.</p>
+        <p><span className="betaBadge">Beta</span> Attach the release’s Kamiwaza Capability Kit ZIP from <a href="#releases">Releases</a> and ask your question. If your assistant cannot open a ZIP, extract it and provide the files together. Start with <code>AGENTS.md</code> and <code>SKILL.md</code>.</p>
+        <p>Read the reports in <code>human-readable/</code> and the source records in <code>machine-readable/</code>. A mapped workflow can still be unverified. Keep the release, status and limits with any answer you share.</p>
         <details className="faq">
           <summary><span className="betaBadge">Dev only</span> Claude Code plugin</summary>
           <p>Add the plugin:</p>
@@ -142,7 +142,7 @@ export default function Home() {
         </details>
         <details className="faq">
           <summary>How do I ask an AI assistant about a release?</summary>
-          <p>Attach that release&rsquo;s Sales Dev Kit to a new chat and ask. It includes published evidence, conditions, limits and known gaps. The ZIP also includes AGENTS.md for consistent answers and README.md listing its evidence documents and source records. The statuses are scoped to the named version.</p>
+          <p>Attach that release&rsquo;s Capability Kit to a new chat and ask. It includes published evidence, conditions, limits and known gaps. The ZIP also includes AGENTS.md for consistent answers and README.md listing its evidence documents and source records. The statuses are scoped to the named version.</p>
         </details>
       </section>
     </main>

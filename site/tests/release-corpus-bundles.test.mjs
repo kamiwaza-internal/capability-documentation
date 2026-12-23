@@ -24,7 +24,7 @@ const fixtureHome = (index, source = publication) => `<section aria-labelledby="
     .sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
   return `<li class="releaseRow"><span class="releaseVersion">${entry.version}</span>${replay
     ? `<span>${replay.counts.releaseStamped} of ${replay.counts.included} included capabilities; ${replayOperations(replay) ? `${replayOperations(replay).headline}; ${replayOperations(replay).breakdown}` : `${replay.counts.failed} failed selections; ${replay.counts.notStamped} not stamped`}; Human release sign-off: ${replay.approval.status}</span>`
-    : ''}<nav class="fileGroup" aria-label="For agents, ${entry.version}"><span class="fileGroupLabel">For agents</span><a href="${entry.files.zip.path}" download="">ZIP</a></nav><nav class="fileGroup" aria-label="For people, ${entry.version}"><span class="fileGroupLabel">For people</span><a href="${entry.files.salesPdf.path}" download="">PDF</a><a href="${entry.files.salesMd.path}" download="">MD</a></nav></li>`;
+    : ''}<nav class="fileGroup" aria-label="For agents, ${entry.version}"><span class="fileGroupLabel">For agents</span><a href="${entry.files.zip.path}" download="">Capability Kit ZIP</a></nav><nav class="fileGroup" aria-label="For people, ${entry.version}"><span class="fileGroupLabel">For people</span><a href="${entry.files.salesPdf.path}" download="">PDF</a><a href="${entry.files.salesMd.path}" download="">MD</a></nav></li>`;
 }).join('')}</ul></section>`;
 
 test('site workflow runs the consistency check after the production build', () => {

@@ -152,9 +152,9 @@ This documentation is generated from Kamiwaza's internal capability-tracking pro
 
 Open an issue. This repository grows every release, and a claim that reads wrong is worth reporting.
 
-## Offline agent ZIPs
+## Kamiwaza Capability Kit
 
-Download **For agents** on the release card and give the ZIP to an assistant that
+Download **Capability Kit ZIP** under **For agents** on the release card and give the ZIP to an assistant that
 can read archives. No plugin installation or network access is required. Try asking
 “Which parts of this project are demonstrated, what needs integration, and which
 choices are ours?” The assistant should name the release and cite the source files.
@@ -173,13 +173,20 @@ Compare the ZIP itself to its published index digest for independent integrity c
   and tested actions in the source. Empty indexes mean that information is unavailable.
 - `limitations.json` and the synthetic formatting examples explain how to handle gaps.
 
-Verification cards use `-agent-v1.zip` alongside the retained original snapshot
-archives. The current Sales Dev Kit also includes the offline files. Dated report
-packages retain their original bytes.
+Each release card offers `kamiwaza-capability-kit-<version>.zip`. Both publication
+paths provide reports in `human-readable/` and sources in `machine-readable/`.
+Verification snapshots retain identical root copies of `verification.json`,
+`results.md` and `results.pdf` for existing readers. The manifest identifies the
+publication. If a card also links an original kit, keep its evidence separate
+from the current snapshot. A mapped workflow without a passing run remains
+unverified. Only an explicit exclusion establishes that it is unsupported.
 
-## Portable Sales Dev Kit
+Existing download URLs remain available. Dated report packages retain their
+original bytes.
 
-Each published evidence version has a complete Sales Dev Kit in PDF and Markdown.
+## Capability reference downloads
+
+Each published evidence version has a Capability Kit reference in PDF and Markdown.
 It contains the capability evidence, conditions, limits and explicit gaps.
 The ZIP download includes six readable documents under `human-readable/` and their
 published source JSON under `machine-readable/`, plus reading instructions and
