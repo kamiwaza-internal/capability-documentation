@@ -38,9 +38,15 @@ test('each ZIP contains every readable download and source record in labeled fol
     assert.equal(Object.hasOwn(entry.files, 'salesDocx'), false);
     assert.equal(entry.files.zip.audience, 'human-and-machine');
     const bytes = readFileSync(join(out, entry.files.zip.path));
+    assert.equal(entry.files.zip.path, `/evidence/${entry.version}/kamiwaza-capability-kit-${entry.version}.zip`);
+    assert.deepEqual(bytes, readFileSync(join(out, `evidence/${entry.version}/kamiwaza-capabilities-${entry.version}.zip`)));
     const archive = unzip(bytes, false);
-    const expected = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS'];
-    assert.equal(archive['AGENTS.md'].toString(), agentsMd(entry.version));
+    const expected = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS', 'SKILL.md', 'manifest.json',
+      'capabilities.json', 'operations.json', 'composition.json', 'integrations.json', 'limitations.json',
+      'recipes.json', 'value-streams.json', 'examples/solution-fit.md', 'examples/rfp-assessment.md', 'examples/gap-analysis.md'];
+    assert.match(archive['AGENTS.md'].toString(), /Stay offline/);
+    assert.ok(archive['AGENTS.md'].toString().endsWith(agentsMd(entry.version)));
+    assert.equal(JSON.parse(archive['manifest.json']).version, entry.version);
     assert.equal(archive['CLAUDE.md'].toString(), '@AGENTS.md\n');
     const readme = archive['README.md'].toString();
     assert.match(readme, /human-readable\//);
@@ -142,4 +148,14 @@ test('stale optional guidance cannot break evidence downloads or appear in new k
     assert.ok(!text.includes('Illustrative example; not demonstrated'));
     assert.ok(readFileSync(join(out, entry.files.md.path)).length > 0);
   }
+});
+
+test('sales documents distinguish recipe definitions from later replay outcomes', () => {
+  const data = read('publication');
+  const map = read('release-recipe-map-1.4.1');
+  const entry = evidenceVersions(data, stamps).find(row => row.version === map.release);
+  const markdown = toMarkdown(salesKitDocument(entry, data, stamps, guidance, null, map));
+  assert.ok(markdown.includes(map.snapshot + ' as the source of recipe definitions'));
+  assert.ok(markdown.includes(entry.replay.id + ' records ' + entry.replay.recipeVerifications.length + ' successful recipes'));
+  assert.doesNotMatch(markdown, /No reviewed value-stream recipe projection/);
 });

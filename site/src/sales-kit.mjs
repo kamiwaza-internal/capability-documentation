@@ -1,16 +1,17 @@
 import {recipeGuide, releaseWorkView} from './verification-guide.mjs';
 import {evidenceDocument} from './evidence.mjs';
+import {capabilityKitName} from './value-stream-snapshot.mjs';
 
-export const salesKitPath = version => '/evidence/' + version + '/kamiwaza-sales-dev-kit-' + version;
+export const salesKitPath = version => '/evidence/' + version + '/' + capabilityKitName(version);
 
 // The complete evidence appendix is reused unchanged. No new status computation lives here.
-export function salesKitDocument(entry, publication, releaseStamps, guidance, streams) {
+export function salesKitDocument(entry, publication, releaseStamps, guidance, streams, releaseMap = null) {
   if (entry.work) return recipeGuide(releaseWorkView(entry.work));
   if (entry.corpus?.currentVerification) return recipeGuide(entry.corpus.currentVerification);
   const h = (level, text) => ({type: 'h', level, text});
   const p = text => ({type: 'p', text});
   const li = text => ({type: 'li', level: 0, text});
-  const blocks = [h(1, `Kamiwaza and Kaizen Sales Dev Kit ${entry.version}`),
+  const blocks = [h(1, `Kamiwaza Capability Kit ${entry.version}`),
     p(`A neutral, evidence-grounded reference. ${entry.headline}.`),
     p(entry.basis), h(2, 'Value streams and implementation paths')];
   if (streams) {
@@ -32,6 +33,11 @@ export function salesKitDocument(entry, publication, releaseStamps, guidance, st
       blocks.push(p('Limits'), ...recipe.limits.map(li));
     }
     blocks.push(p('Recipe gaps: ' + streams.streams.filter(stream => !stream.recipe).map(stream => stream.id).join(', ') + '.'));
+  } else if (entry.replay?.recipeVerifications) {
+    if (releaseMap?.release === entry.version) {
+      blocks.push(p(`The recipe map identifies ${releaseMap.snapshot} as the source of recipe definitions. Use the replay below for outcomes.`));
+    }
+    blocks.push(p(`Replay ${entry.replay.id} records ${entry.replay.recipeVerifications.length} successful recipes. Whole-stream results are reported separately in the evidence reference below.`));
   } else blocks.push(p('No reviewed value-stream recipe projection applies to this publication. The capability reference remains available below.'));
   blocks.push(h(2, 'How to read this kit'),
     li('Use only the evidence status shown for this version. A pre-release assessment, component observation or source declaration does not establish release verification.'),

@@ -9,7 +9,8 @@ import {validateLocalStamps} from './local-stamps.mjs';
 import {validateReleaseStamps} from './release-stamps.mjs';
 import {validateDescriptions} from './project-descriptions.mjs';
 import {agentsMd, evidenceDocument, evidenceVersions, recordVersion, summaryDocument, toMarkdown} from '../src/evidence.mjs';
-import {toPdf, toZip} from './evidence-files.mjs';
+import {agentKit} from './agent-kit.mjs';
+import {toPdf} from './evidence-files.mjs';
 import {loadReleaseCorpora} from './release-corpora.mjs';
 import {loadReleaseWork} from './release-work.mjs';
 import {validateGuidance} from './sales-guidance.mjs';
@@ -73,7 +74,7 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
     mkdirSync(dir, {recursive: true});
     // Render each document once; the ZIP reuses those exact standalone bytes.
     const summary = summaryDocument(entry, publication, releaseStamps, descriptions);
-    const sales = salesKitDocument(entry, publication, releaseStamps, guidance, scopedStreams);
+    const sales = salesKitDocument(entry, publication, releaseStamps, guidance, scopedStreams, releaseMap);
     sales.push(...pending);
     const salesPath = salesKitPath(entry.version);
     const files = {
@@ -83,8 +84,8 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
       summaryPdf: {path: entry.summaryPath + '.pdf', bytes: toPdf(summary, {title: `Kamiwaza ${entry.version}: features at a glance`,
         footer: `Kamiwaza ${entry.version} · capabilities.kamiwaza.dev · Not a release sign-off unless stated`, cover: {eyebrow: 'KAMIWAZA · CAPABILITY SUMMARY'}}), audience: 'human'},
       salesMd: {path: salesPath + '.md', bytes: Buffer.from(toMarkdown(sales), 'utf8'), audience: 'human-and-machine'},
-      salesPdf: {path: salesPath + '.pdf', bytes: toPdf(sales, {title: `Kamiwaza and Kaizen Sales Dev Kit ${entry.version}`,
-        footer: `Kamiwaza Sales Dev Kit ${entry.version} · capabilities.kamiwaza.dev`}), audience: 'human-and-machine'},
+      salesPdf: {path: salesPath + '.pdf', bytes: toPdf(sales, {title: `Kamiwaza Capability Kit ${entry.version}`,
+        footer: `Kamiwaza Capability Kit ${entry.version} · capabilities.kamiwaza.dev`}), audience: 'human-and-machine'},
     };
     if (scopedStreams) files.streamsJson = {path: `/evidence/${entry.version}/value-stream-recipes.json`,
       bytes: Buffer.from(JSON.stringify(scopedStreams, null, 2) + '\n'), audience: 'machine'};
@@ -102,8 +103,8 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
     if (scopedStreams) records.push({name: 'machine-readable/value-stream-recipes.json', data: files.streamsJson.bytes});
     const reportFiles = entry.originalCorpus ? [] : reports.filter(report =>
       report.version === entry.version || report.version === entry.work?.originalVersion).flatMap(report => report.files);
-    const readme = `# Kamiwaza ${entry.version} complete Sales Dev Kit\n\n` +
-      'For assistant answers, follow AGENTS.md and open the evidence documents and source records listed below. Start with the Sales Dev Kit in human-readable/: PDF for reading or sharing, Markdown for text-based assistants. Each contains the same evidence-grounded content and explicit gaps.\n\n' +
+    const readme = `# Kamiwaza Capability Kit ${entry.version}\n\n` +
+      'For assistant answers, follow AGENTS.md and open the evidence documents and source records listed below. Start with the Capability Kit in human-readable/: PDF for reading or sharing, Markdown for text-based assistants. Each contains the same evidence-grounded content and explicit gaps.\n\n' +
       (entry.corpus?.currentVerification ? 'For current capability status use machine-readable/current-verification.json. The release-corpus-catalog.json is a historical recipe-readiness snapshot; its older status must not override the current verification record.\n\n' : '') +
       (entry.work ? `This is ${entry.version} prerelease work. machine-readable/retained-prior-verification.json is unchanged prior evidence with its original ${entry.work.originalVersion} intake version and exact tested builds. It is not a ${entry.version} release verdict. machine-readable/target-work.json records the target designation and mirrors native prerelease carry at the cited Kit revision; it is not test execution or release certification.\n\n` : '') +
       (entry.work?.fresh ? `machine-readable/${projectionName} contains the separately reviewed current native projection. ` +
@@ -118,8 +119,15 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
     const contents = [{name: 'README.md', data: Buffer.from(readme, 'utf8')},
       {name: 'AGENTS.md', data: Buffer.from(agentsMd(entry.version, {targetWork:Boolean(entry.work), freshProjection:Boolean(entry.work?.fresh), wholeReleaseReview:Boolean(entry.replay?.counts.wholeCapabilityPromotions), nativeCycle:Boolean(entry.work?.fresh?.release.recipeInventory || entry.releaseIds.some(id => publication.releases.find(row => row.id === id)?.recipeInventory))}), 'utf8')},
       {name: 'CLAUDE.md', data: Buffer.from('@AGENTS.md\n', 'utf8')}, ...readable, ...records, ...reportFiles];
-    contents.push({name: 'SHA256SUMS', data: contents.map(file => sha256(file.data) + '  ' + file.name + '\n').join('')});
-    files.zip = {path: entry.path + '.zip', bytes: toZip(contents), audience: 'human-and-machine'};
+    const {version, kind, releaseIds, basis} = entry;
+    const bytes = agentKit(contents, {version, kind, releaseIds, basis, replay: entry.replay?.id ?? null});
+    // Preserve the original evidence URLs for existing links and integrations.
+    writeFileSync(join(out, entry.path + '.zip'), bytes);
+    for (const key of ['salesMd', 'salesPdf']) {
+      const file = files[key];
+      writeFileSync(join(out, file.path.replace('kamiwaza-capability-kit-', 'kamiwaza-sales-dev-kit-')), file.bytes);
+    }
+    files.zip = {path: salesPath + '.zip', bytes, audience: 'human-and-machine'};
     for (const file of Object.values(files)) writeFileSync(join(out, file.path), file.bytes);
     index.push({version: entry.version, kind: entry.kind, headline: entry.headline, basis: entry.basis, releaseIds: entry.releaseIds,
       ...(entry.kind === 'release-corpus' ? {source: {catalogSha256: entry.corpus.sha256, kitMergeCommit: entry.corpus.kitMergeCommit,
@@ -138,7 +146,7 @@ export function emitEvidence(publication, releaseStamps, out, descriptions, guid
   }
   writeFileSync(join(out, 'evidence/index.json'), JSON.stringify({schema: 'capability-evidence-downloads.v1',
     note: 'Published-release downloads derive from publication records. Release-corpus downloads derive from sanitized review candidates and do not imply release approval. Cite the exact source record and digest.', versions: index}, null, 2) + '\n');
-  appendFileSync(join(out, 'llms.txt'), 'Retirement notice: models.two-node-serving (legacy Docker/SSH paired-node serving) is unsupported and excluded from current claims and verification targets; retained source records are historical only. /evidence/index.json lists, per version, a Sales Dev Kit in Markdown and PDF, machine-readable evidence files and a short human summary. Each ZIP includes AGENTS.md for answering instructions, CLAUDE.md importing it, the standalone documents, source JSON and reviewed value-stream recipes when available, a README directory index and SHA256SUMS. Stream and component statuses are separate; a recipe never changes capability credit or proves a newer build. Draft usage suggestions and illustrative cases are excluded from the release-facing kit.\n');
+  appendFileSync(join(out, 'llms.txt'), 'Retirement notice: models.two-node-serving (legacy Docker/SSH paired-node serving) is unsupported and excluded from current claims and verification targets; retained source records are historical only. /evidence/index.json lists, per version, a Capability Kit in Markdown and PDF, machine-readable evidence files and a short human summary. Each ZIP includes AGENTS.md for answering instructions, CLAUDE.md importing it, the standalone documents, source JSON and reviewed value-stream recipes when available, a README directory index and SHA256SUMS. Stream and component statuses are separate; a recipe never changes capability credit or proves a newer build. Draft usage suggestions and illustrative cases are excluded from the release-facing kit.\n');
 }
 
 // Historical pre-release evidence is labelled schema 4, proof revisions schema 8,

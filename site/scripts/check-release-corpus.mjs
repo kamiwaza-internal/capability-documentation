@@ -60,7 +60,7 @@ function checkSnapshotCard(card, version, snapshot) {
   const files = groups.map(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload[^>]*>([^<]+)<\/a>/g)]
     .map(link => [link[2], link[1]]));
   const downloads = format => verificationDownloadPath(snapshot, format);
-  assert.deepEqual(files, [[['ZIP', downloads('zip')]], [['PDF', downloads('pdf')], ['MD', downloads('md')]]],
+  assert.deepEqual(files, [[['Capability Kit ZIP', downloads('zip')]], [['PDF', downloads('pdf')], ['MD', downloads('md')]]],
     `${version} must use the standard verification downloads`);
 }
 
@@ -122,9 +122,9 @@ function checkHomeDownloadCards(home, index, publication, {out, verificationSnap
     const links = downloadGroups(card, entry.version).flatMap(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload(?:="")?[^>]*>([^<]+)<\/a>/g)]
       .map(match => [match[2], match[1]]));
     if (currentReports.has(entry.version)) {
-      assert.ok(card.includes(`href="${entry.files.zip.path}"`), `${entry.version} must retain its original Sales Dev Kit download`);
+      assert.ok(card.includes(`href="${entry.files.zip.path}"`), `${entry.version} must retain its original Capability Kit download`);
     } else {
-      assert.deepEqual(links, [['ZIP', entry.files.zip.path], ['PDF', entry.files.salesPdf.path], ['MD', entry.files.salesMd.path]],
+      assert.deepEqual(links, [['Capability Kit ZIP', entry.files.zip.path], ['PDF', entry.files.salesPdf.path], ['MD', entry.files.salesMd.path]],
         `${entry.version} must show its exactly one ZIP, PDF and MD download`);
     }
     for (const [, path] of links) readFileSync(join(out, path));

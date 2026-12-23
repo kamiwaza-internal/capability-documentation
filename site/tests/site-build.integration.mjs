@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {assertPublicOutputSafe} from '../scripts/public-output-privacy.mjs';
 import {zipMembers} from '../scripts/check-release-corpus.mjs';
 import {publicationDigest} from '../scripts/sales-guidance.mjs';
-import {snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
+import {hasReadableVerificationReport, snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 import {historicalPublication} from './fixtures/historical-publication.mjs';
 function writePublication(site, publication) {
   writeFileSync(join(site, 'data/publication.json'), JSON.stringify(publication));
@@ -45,14 +45,14 @@ function assertReleaseCards(site) {
     const current = join(site, 'build/verification/value-streams', entry.version, 'current.json');
     const snapshot = existsSync(current) ? snapshotRelease(JSON.parse(readFileSync(current))) : null;
     const report = snapshot && matches[0].includes(verificationDownloadPath(snapshot)) &&
-      verificationDownloadPath(snapshot).endsWith('-report-v3.zip');
+      hasReadableVerificationReport(snapshot);
     if (report) {
       const [primary, history] = matches[0].split('<details');
       assert.equal((primary.match(/<nav /g) ?? []).length, 2, 'keep the two primary download groups together');
       assert.ok(history?.includes(`href="${entry.files.zip.path}"`), 'retain the original ZIP in the coverage disclosure');
     }
     assert.deepEqual(actions, [
-      {label: 'ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
+      {label: 'Capability Kit ZIP', path: report ? verificationDownloadPath(snapshot) : entry.files.zip.path},
       {label: 'PDF', path: report ? verificationDownloadPath(snapshot, 'pdf') : entry.files.salesPdf.path},
       {label: 'MD', path: report ? verificationDownloadPath(snapshot, 'md') : entry.files.salesMd.path},
     ], `${entry.version} has its version-matched downloads`);
@@ -81,7 +81,7 @@ function assertHomeAndDownloads(site, version, expectedInDigest) {
   }
   const zip = readFileSync(join(site, 'build', index.versions[0].files.zip.path));
   for (const name of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'SHA256SUMS']) assert.ok(zip.includes(name), `Missing in zip: ${name}`);
-  for (const label of ['For agents', 'For people', 'human-readable folder', 'machine-readable folder']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
+  for (const label of ['For agents', 'For people', 'human-readable/', 'machine-readable/']) assert.ok(home.includes(label), `Missing on home page: ${label}`);
   assertReleaseCards(site);
   const summary = readFileSync(join(site, 'build', index.versions[0].files.summaryMd.path), 'utf8');
   assert.ok(summary.includes(`# Kamiwaza ${version}: features at a glance`));
@@ -98,6 +98,7 @@ test('BUILD-1 real static build renders public claims safely and excludes siblin
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-site-integration-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/current-verification', ...['1.3.4-2026-10-21', '1.3.4-2026-10-21-retirement', '1.3.4-2026-10-22', '1.3.4-2026-10-22-oauth', '1.3.4-2026-10-22-markings'].map(name => `static/verification-results/${name}`), 'docusaurus.config.js', 'package.json', 'package-lock.json']) {
     cpSync(join(source, path), join(site, path), {recursive: true,
       filter: file => file !== join(source, 'data/verification-snapshots')});
@@ -178,6 +179,7 @@ test('BUILD-2 pre-release evidence renders separate date axes, gaps and no relea
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-site-prerelease-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/current-verification', ...['1.3.4-2026-10-21', '1.3.4-2026-10-21-retirement', '1.3.4-2026-10-22', '1.3.4-2026-10-22-oauth', '1.3.4-2026-10-22-markings'].map(name => `static/verification-results/${name}`), 'docusaurus.config.js', 'package.json', 'package-lock.json']) {
     cpSync(join(source, path), join(site, path), {recursive: true,
       filter: file => file !== join(source, 'data/verification-snapshots')});
@@ -248,6 +250,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-site-release-cards-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/verification-results', 'docusaurus.config.js', 'package.json', 'package-lock.json'])
     cpSync(join(source, path), join(site, path), {recursive: true});
   cpSync(join(source, '../corpus'), join(root, 'corpus'), {recursive: true});
@@ -290,13 +293,14 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.ok(existsSync(join(verificationRoot, release, snapshotId + '.zip')), 'original snapshot archive is retained');
   const members = ['README.md', 'verification.json'];
   if (snapshot.schema === 'public-value-stream-snapshot.v2') {
-    members.push('AGENTS.md', 'results.md', 'results.pdf');
+    members.push('results.md', 'results.pdf');
     for (const format of ['md', 'pdf']) {
       assert.deepEqual(verificationZip.get('results.' + format),
         readFileSync(join(site, 'build', download(format))));
     }
   }
-  if (download('zip').endsWith('-report-v3.zip')) {
+  if (hasReadableVerificationReport(snapshotRelease(snapshot))) {
+    assert.ok(existsSync(join(verificationRoot, release, snapshotId + '-report-v3.zip')));
     members.push('replay/README.md');
     for (const [index, proof] of snapshot.recipeEvidence.entries()) {
       const path = 'replay/recipe-' + String(index + 1).padStart(3, '0');
@@ -311,18 +315,23 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
       assert.equal(verificationZip.get(name + '.pdf').subarray(0, 5).toString(), '%PDF-');
     }
   }
-  assert.deepEqual([...verificationZip.keys()], [...members, 'SHA256SUMS']);
+  members.push('machine-readable/verification.json', 'human-readable/results.md', 'human-readable/results.pdf');
+  assert.equal(download('zip').split('/').at(-1), `kamiwaza-capability-kit-${release}.zip`);
+  members.push('AGENTS.md', 'CLAUDE.md', 'SKILL.md', 'manifest.json', 'capabilities.json', 'recipes.json',
+    'operations.json', 'integrations.json', 'composition.json', 'value-streams.json', 'limitations.json',
+    'examples/solution-fit.md', 'examples/rfp-assessment.md', 'examples/gap-analysis.md', 'SHA256SUMS');
+  assert.deepEqual([...verificationZip.keys()], members);
   assert.deepEqual(verificationZip.get('verification.json'), currentBytes);
   assert.ok(verificationZip.get('README.md').toString().includes(`${passed} of ${parents} value streams verified. ${succeeded} recipes succeeded.`));
   const verificationCard = [...home.matchAll(/<li class="releaseRow" data-verification-only="true">([\s\S]*?)<\/li>/g)]
     .find(match => match[1].includes(`<span class="releaseVersion">${release}</span>`))?.[1];
   assert.ok(verificationCard, `missing verification card for ${release}`);
-  assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>ZIP<\/a><\/nav>/);
+  assert.match(verificationCard, /<span class="fileGroupLabel">For agents<\/span>.*?>Capability Kit ZIP<\/a><\/nav>/);
   assert.match(verificationCard, /<span class="fileGroupLabel">For people<\/span>.*?>PDF<\/a>.*?>MD<\/a><\/nav>/);
   const zipLink = `href="${download('zip')}"`;
   assert.ok(home.includes(zipLink) && map.includes(zipLink), 'both pages link to the exact snapshot ZIP');
-  assert.match(home, /A Verification ZIP contains the published results and recipe mapping/);
-  assert.match(home, /For capability questions, attach the release’s Sales Dev Kit ZIP/);
+  assert.match(home, /Each Kamiwaza Capability Kit includes offline instructions/);
+  assert.match(home, /Attach the release’s Kamiwaza Capability Kit ZIP/);
   assert.doesNotMatch(home, /Each ZIP includes all documents/);
   assert.match(readFileSync(join(site, 'build', download('pdf'))).subarray(0, 5).toString(), /^%PDF-/);
   const verificationReport = readFileSync(join(site, 'build', download('md')), 'utf8');
@@ -372,8 +381,8 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   assert.equal(roadmap.features.length, 37);
   assert.ok([...roadmap.streams, ...roadmap.features].every(row => row.status === 'unverified'));
   assert.deepEqual(mapZip.get('machine-readable/roadmap-verification.json'), roadmapBytes);
-  assert.ok(mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
-  const kit = mapZip.get('human-readable/kamiwaza-sales-dev-kit-1.4.1.md').toString();
+  assert.ok(mapZip.get('human-readable/kamiwaza-capability-kit-1.4.1.md').toString().includes('## Roadmap verification pending'));
+  const kit = mapZip.get('human-readable/kamiwaza-capability-kit-1.4.1.md').toString();
   const historicalCounts = latest.valueStreamVerification.counts;
   assert.ok(kit.includes(`${historicalCounts.passed} of ${historicalCounts.parents} value streams verified`));
   assert.ok(kit.includes(`${latest.recipeVerifications.length} recipes succeeded`));
@@ -453,6 +462,7 @@ test('BUILD-4 native automatic intake renders every evidence axis and keeps hist
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-native-publication-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src','scripts','data','static','docusaurus.config.js','package.json','package-lock.json'])
     cpSync(join(source, path), join(site, path), {recursive: true,
       filter: file => file !== join(source, 'data/verification-snapshots')});

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import test from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {groundingIndex, readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
@@ -19,7 +19,7 @@ function fixture(t) {
   const releases = readVerificationSnapshots();
   for (const {current: {entry}} of releases) {
     const path = verificationDownloadPath(entry);
-    mkdirSync(join(dir, 'verification/value-streams', entry.release), {recursive: true});
+    mkdirSync(dirname(join(dir, path)), {recursive: true});
     writeFileSync(join(dir, path), 'kit ' + entry.recipeSnapshotId);
   }
   return {out, releases};
