@@ -7,7 +7,7 @@ import test from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {groundingIndex, readVerificationSnapshots} from '../scripts/stage-verification-snapshots.mjs';
 import {verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
-import {verifyGroundingDownloads} from '../scripts/verify-grounding-downloads.mjs';
+import {verifyGroundingDownloads, verifyReplayDownloads} from '../scripts/verify-grounding-downloads.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -106,4 +106,14 @@ test('missing historical JSON fails deployment even when all release card links 
   await verifyGroundingDownloads(cards, verify);
   versions[1].zip.sha256 = digest('stale');
   await assert.rejects(verifyGroundingDownloads(cards, verify), /Invalid digest/);
+});
+
+test('deployment verifies earlier replay revisions as well as the latest', async () => {
+  const snapshots = [1, 2].map(n => ({bundle: '/release-stamps/r' + n + '/bundle.json', sha256: digest('bundle')}));
+  const verify = async path => {
+    if (path === '/release-stamps/index.json') return Buffer.from(JSON.stringify({snapshots}));
+    if (path === snapshots[0].bundle) return Buffer.from('stale');
+    return Buffer.from('bundle');
+  };
+  await assert.rejects(verifyReplayDownloads(verify), /Invalid digest for .*r1/);
 });

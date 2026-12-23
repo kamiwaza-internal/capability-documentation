@@ -31,7 +31,7 @@ inaccessible sections if it is incomplete. Answer in chat unless a file is reque
 | Mode | Choose when | Output |
 |---|---|---|
 | Quick answer | A direct question or short informal list | Lead with the narrowest supported answer, then scope, version, limits and citations per question. |
-| Solution fit | A project plan, architecture, use case or proposed agent team | Use section 5. Default for these documents even when the question is “does KZ support this?” |
+| Solution fit | A project plan, architecture, use case or proposed agent team | Use section 5. Default for these documents even when the question is “does Kamiwaza support this?” |
 | RFP/RFI | A formal questionnaire or requirements list | Use sections 4 and 5. Preserve every requirement in order. |
 | Verification audit | Explicit evidence, release status or strict matrix request | Use section 4 with every claim, hash, failure and limit. |
 | Gap analysis | Roadmap, missing functionality or work remaining | Use section 5. Separate integration work, missing product functions, evidence gaps and customer decisions. |
@@ -72,8 +72,8 @@ put the user's question, a customer name or any other text of theirs into a requ
    X.Y.Z from those integers. Probe only the fixed same-origin path
    `/verification/value-streams/X.Y.Z/current.json`. Reject suffixes, extra path
    segments and query strings. A 404 here means no recipe pointer for that version.
-   Check the feed against the other inventories. Use the
-   version and snapshot ID in the feed to resolve its immutable JSON and ZIP.
+   For this legacy fallback only, use the
+   version and snapshot ID from current.json to resolve its immutable JSON and ZIP.
    For 1.4.x records with recipeEvidence use the -report-v3.zip suffix.
    For other legacy snapshots, or if that legacy v3 path returns 404, replace
    the immutable .json suffix with .zip. Require the original verification.json
@@ -81,7 +81,9 @@ put the user's question, a customer name or any other text of theirs into a requ
    Fetch only same-origin published paths. Never send user-supplied strings as URLs.
 3. For the selected publication, fetch its exact `bundle` and verify its bytes
    against the index SHA-256. Stop on mismatch. If no matching publication exists,
-   skip steps 4–7 and use matching scoped evidence only. Report the missing header.
+   skip only steps 4–7 and report the missing header. Preserve every accepted
+   target verdict at its recorded scope, including wholeClaim true with its
+   wholeClaimReview. A missing publication cannot erase a replay verdict.
 4. The bundle's top level holds only `schema` and `releases`. Everything else is inside
    the `releases` entry whose `id` matches the publication you chose. No entry with
    that `id` means stop and report it.
@@ -196,7 +198,9 @@ A local copy holds the site's source data, not its published files, so read it t
   status, never add release credit, and are never added to the publication's counts.
   Mention one only when it concerns the capability in a row, as a condition.
 - **`releaseStamps` (schema 6)** are full-inventory release snapshots, the local
-  counterpart of `/release-stamps/index.json`. When the key is absent, none is published.
+  counterpart of `/release-stamps/index.json`. Select the highest numeric
+  publicationRevision for the target version directly from this list, independently
+  of any baseline match. When the key is absent, no local replay is available.
 - **Stamp files.** `site/data/release-stamps-<version>.json` and
   `site/data/local-stamps.json` have the same content as the site's
   `/release-stamps-<version>.json` and `/local-stamps.json`. List the directory for the
@@ -310,8 +314,10 @@ this table, with exactly these columns:
 Cite, for every row that relies on a record: the publication `id`, the bundle SHA-256
 (or, when read from a local copy, that copy's commit), the capability `id`, and the `declaration.documentSha256` or evidence `recordSha256`
 where the record gives one. A row that cites a release stamp also cites its `stampId`.
-For a replay without a matching publication cite the replay snapshot ID and
-verified bundle SHA-256. For a standalone projection without a replay use the
+For a hosted replay without a matching publication cite the replay snapshot ID
+and verified bundle SHA-256. Offline, substitute the checkout commit, local source
+path and replay ID. State that the deployed digest was not checked. Apply the same
+local source rule for standalone projections in place of their hosted URL. For a standalone projection without a replay use the
 projection URL, `source.kitCommit` and `stampId` instead. No replay ID or bundle
 hash exists in that case. Include the capability ID, scope, limitations and
 any wholeClaimReview ID in either case.

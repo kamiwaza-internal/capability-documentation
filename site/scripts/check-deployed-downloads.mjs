@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {appendFileSync, readFileSync} from 'node:fs';
-import {verifyGroundingDownloads} from './verify-grounding-downloads.mjs';
+import {appendFileSync, existsSync, readFileSync} from 'node:fs';
+import {verifyGroundingDownloads, verifyReplayDownloads} from './verify-grounding-downloads.mjs';
 import {snapshotRelease, verificationDownloadPath} from '../src/value-stream-snapshot.mjs';
 
 const origin = 'https://capabilities.kamiwaza.dev';
@@ -16,7 +16,7 @@ assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Use the deployed commit to bypas
 async function fetchDeployment(path) {
   const url = new URL(path, origin);
   assert.equal(url.origin, origin, 'Download path escapes the capability site');
-  assert.ok(url.pathname === '/' || url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/'),
+  assert.ok(url.pathname === '/' || url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/') || url.pathname.startsWith('/release-stamps/'),
     'Download path escapes release evidence and verification');
   url.searchParams.set('deploy', revision);
   return fetch(url, {headers, redirect: 'manual', signal: AbortSignal.timeout(15000)});
@@ -55,6 +55,9 @@ if (accessRedirect && !clientId) {
   const reports = Array.from(built.matchAll(/href="(\/verification\/value-streams\/[^"?]+\.(?:zip|pdf|md))"/g),
     match => match[1]);
   await verifyGroundingDownloads(reports, verifyDownload);
+  if (existsSync(new URL('../build/release-stamps/index.json', import.meta.url))) {
+    await verifyReplayDownloads(verifyDownload);
+  }
   console.log(`Verified ${reports.length} verification downloads linked from Releases.`);
   console.log(`Verified the live evidence index and ${expected.versions.length} release ZIPs.`);
 }
