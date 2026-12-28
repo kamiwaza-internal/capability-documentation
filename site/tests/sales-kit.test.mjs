@@ -46,7 +46,12 @@ test('each ZIP contains every readable download and source record in labeled fol
       'recipes.json', 'value-streams.json', 'examples/solution-fit.md', 'examples/rfp-assessment.md', 'examples/gap-analysis.md'];
     assert.match(archive['AGENTS.md'].toString(), /Stay offline/);
     assert.ok(archive['AGENTS.md'].toString().endsWith(agentsMd(entry.version)));
-    assert.equal(JSON.parse(archive['manifest.json']).version, entry.version);
+    const manifest = JSON.parse(archive['manifest.json']);
+    assert.equal(manifest.version, entry.version);
+    if (manifest.releaseNotes.status === 'published') {
+      expected.push('human-readable/release-notes.md', 'human-readable/release-notes.pdf',
+        'machine-readable/changelog.json', 'machine-readable/version-delta.json');
+    }
     assert.equal(archive['CLAUDE.md'].toString(), '@AGENTS.md\n');
     const readme = archive['README.md'].toString();
     assert.match(readme, /human-readable\//);

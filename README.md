@@ -184,6 +184,32 @@ unverified. Only an explicit exclusion establishes that it is unsupported.
 Existing download URLs remain available. Dated report packages retain their
 original bytes.
 
+## Release comparisons in the Capability Kit
+
+Ask “What changed in 1.5.0, what do I need to do before upgrading, and which
+workflows have new test evidence?” The grounding skill uses the baseline named
+by the publisher. For 1.5.0 that is 1.4.4. A patch with no explicit baseline
+gets its own changes without a guessed comparison.
+
+- `human-readable/release-notes.md` and `release-notes.pdf` contain the
+  release-specific section of the public notes. Follow the source URL for the
+  complete upgrade guide and linked references.
+- `machine-readable/changelog.json` groups those changes by published heading.
+  `machine-readable/version-delta.json` indexes the sections and compares
+  recorded coverage when both current verification snapshots are available.
+  A recipe pass is comparable only for matching IDs, revisions and hashes.
+- `manifest.json` records the source URL, docs commit, tree, publication date,
+  page hash and generated JSON hashes. A missing exact-version page is marked
+  unavailable. Release notes cannot grant verification or human approval.
+
+The site workflow refreshes the public notes on main and daily at 07:23 UTC.
+From `site/`, run `node scripts/sync-release-notes.mjs` to refresh the local
+catalog from the [published versions](https://docs.kamiwaza.ai/versions.json).
+The command reads only versioned public pages. Builds and offline checks use
+the saved catalog. CI publishes that catalog at `/release-notes.json` and
+reuses the deployed copy when checking the generated ZIPs. Dated reports
+and original verification records keep their existing bytes.
+
 ## Capability reference downloads
 
 Each published evidence version has a Capability Kit reference in PDF and Markdown.

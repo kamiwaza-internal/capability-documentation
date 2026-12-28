@@ -3,6 +3,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import publication from '../../data/publication.json';
+import releaseNotes from '../../data/release-notes.json';
 import releaseStamps from '../../data/release-stamps-1.3.2.json';
 import releaseCorpora from '../../data/release-corpora.json';
 import {CHANGE_NOTE, changesSince, evidenceVersions, shortList, STATUS_KEY, replayOperations, replayStatusKey} from '../evidence.mjs';
@@ -34,6 +35,7 @@ function ReleaseDownloads({entry, live}) {
       <span className="fileGroupLabel">For people</span>
       <a href={report('pdf')} title={title + ' PDF'} download>PDF</a>
       <a href={report('md')} title={title + ' Markdown'} download>MD</a>
+      {releaseNotes[version] && <a href={`https://docs.kamiwaza.ai/${version}/release-notes`}>Release notes</a>}
     </nav>
   </div>;
 }
@@ -42,7 +44,7 @@ function Changes({entry}) {
   const changes = changesSince(entry, publication, releaseStamps);
   if (!changes) return null;
   return <details className="releaseChanges">
-    <summary>What changed since {changes.since}</summary>
+    <summary>Evidence changes since {changes.since}</summary>
     <p>{CHANGE_NOTE}</p>
     <dl>{changes.lists.map(([label, names]) => <React.Fragment key={label}><dt>{label}: {names.length}</dt>{names.length > 0 && <dd>{shortList(names)}</dd>}</React.Fragment>)}</dl>
   </details>;

@@ -16,7 +16,7 @@ assert.match(revision ?? '', /^[a-f0-9]{40}$/, 'Use the deployed commit to bypas
 async function fetchDeployment(path) {
   const url = new URL(path, origin);
   assert.equal(url.origin, origin, 'Download path escapes the capability site');
-  assert.ok(url.pathname === '/' || url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/') || url.pathname.startsWith('/release-stamps/'),
+  assert.ok(url.pathname === '/' || url.pathname === '/release-notes.json' || url.pathname.startsWith('/evidence/') || url.pathname.startsWith('/verification/value-streams/') || url.pathname.startsWith('/release-stamps/'),
     'Download path escapes release evidence and verification');
   url.searchParams.set('deploy', revision);
   return fetch(url, {headers, redirect: 'manual', signal: AbortSignal.timeout(15000)});
@@ -40,6 +40,7 @@ if (accessRedirect && !clientId) {
 } else {
   assert.ok(response.ok, `Deployed evidence index returned HTTP ${response.status}`);
   assert.deepEqual(await response.json(), expected, 'The live site serves a different evidence index');
+  await verifyDownload('/release-notes.json');
   const home = await fetchDeployment('/');
   assert.ok(home.ok, 'Cannot verify deployed release cards');
   const releases = html => html.match(/<section aria-labelledby="releases">[\s\S]*?<\/section>/)?.[0];

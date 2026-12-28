@@ -1,7 +1,7 @@
 {
   "name": "capability-grounding",
-  "version": "0.3.0",
-  "description": "Assess Kamiwaza solution fit, integration gaps and release verification separately using cited published evidence. Preserve strict RFP and audit traceability.",
+  "version": "0.4.0",
+  "description": "Compare published release changes and assess Kamiwaza solution fit, integration gaps and release verification separately using cited published evidence. Preserve strict RFP and audit traceability.",
   "author": {
     "name": "Kamiwaza"
   },

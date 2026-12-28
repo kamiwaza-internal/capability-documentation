@@ -1,0 +1,908 @@
+{
+  "1.3.4": {
+    "version": "1.3.4",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.3.4/release-notes",
+      "commit": "f5b08c47071db74980a749cd6d80538dd235a08b",
+      "tree": "e5c036e78091e80f7bc9f24bbc0126bb426131b9",
+      "publishedAt": "2026-10-20T09:25:08.522Z",
+      "pageSha256": "292b0c36c72cfb524a8a4670acac7bc504aac66341fb1678d651c635cc5b7cbd"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Security fixes, owner controls for tenant-mode inference, tool calling on tenant-mode vLLM, Kaizen 0.7.11, and Kaizen (Legacy) 2.1.8."
+        ]
+      },
+      {
+        "heading": "Before upgrading",
+        "category": "upgrade",
+        "items": [
+          "Back up the Kamiwaza database. After the upgrade, Core from 1.3.3 or earlier does not start on the upgraded database, so you cannot go back with helm rollback. Going back means restoring a backup taken before the upgrade. See Before you start.",
+          "Upgrade with helm upgrade, not by changing only the Core image. 1.3.4 adds database migrations, which the core-db-init Job runs during helm upgrade. A Core image changed any other way, for example with kubectl set image, refuses to start until that Job has run for the new image, and reports SchemaAnchorError: The db-init service migration phase has no completion receipt for this image. This is expected, and the database is not damaged. Rerun the upgrade command, as described in Upgrade. Do not stamp the database by hand or restore a backup.",
+          "A Global Milvus VectorDB with a name other than milvus-global-workroom: from 1.3.4 only milvus-global-workroom is the Global Workroom's default. Check whether a custom-named instance receives Global ingest, and choose what to do, as described in A custom-named default Global Milvus.",
+          "Kubernetes with Istio and OpenShift with GreyMatter: App Garden apps no longer receive the Kamiwaza sign-in cookies. Apps that call Kamiwaza as the signed-in user stop working until an administrator trusts them in your values file, except Kaizen and Kaizen (Legacy) that an administrator deployed from the App Garden on 1.3.3 or later. On OpenShift with GreyMatter, Tool Shed tools also no longer receive any cookies, an Authorization header, or an X-App-Session-Token header. A custom tool that read them stops working, and neither core.auth.runtimeCookies.enforce: false nor core.auth.runtimeCookies.trustedRuntimeTargets restores them. See App Garden apps no longer receive the sign-in cookies.",
+          "VRAM plugin installed in the kamiwaza namespace: the 1.3.4 VRAM plugin chart refuses to install into kamiwaza or kamiwaza-extensions. Move the plugin to its own namespace, as described in Move a plugin installed in the kamiwaza namespace.",
+          "OpenShift with Helm 4 and global.imagePullSecrets set: keep the same pull Secret name during the upgrade, and change only the Secret's contents. Renaming it makes the server-side apply conflict with OpenShift's service account controller on the ServiceAccounts' .imagePullSecrets. Helm marks the release failed, and it is left partly applied, although the migrations ran and the workloads rolled. To recover, put the old name back and rerun the upgrade, or run one upgrade with --force-conflicts.",
+          "Helm 4, where Kamiwaza's core-ray or core-scheduler Role was changed with kubectl (for example, to let it list events): 1.3.4 changes the rules of both Roles, so a server-side apply upgrade stops with a conflict on .rules. Check first, and choose a fix, as described in Upgrading with Helm 4: changes made with kubectl.",
+          "An execution gate or dataset gate that uses your own class: Kamiwaza now loads a gate class only from its own gate modules, an installed gate package, or a package listed in AUTH_GATE_CLASSPATH_PREFIXES. Before, a class set in the Helm value, in the AUTHZ_EXECUTION_GATE variable, or in a dataset's properties was loaded without that check. If an execution gate's class is not allowed, every job submission is refused with 403 gate_load_error. A dataset whose gate class is not allowed is not served. Check both gates as described in Before you start, and list the package before you upgrade, as described in Allow your gate's classpath."
+        ]
+      },
+      {
+        "heading": "Action required after upgrading",
+        "category": "upgrade",
+        "items": [
+          "Redeploy each tenant-mode vLLM model that needs tool calling. A deployment gets tool calling only when it is deployed on 1.3.4 or later.",
+          "Tenant-mode GPU nodes: the cluster owner turns on the node setting that refuses GPU requests made through environment variables. Tenant-mode GPU serving requires it. If you share GPUs with the VRAM plugin, first upgrade the plugin with this release's chart: on a node with the setting, the 1.3.3 plugin's shares start without a GPU. See Refuse GPU requests by environment.",
+          "Kubernetes with Istio and OpenShift with GreyMatter: replace the ForwardAuth signing secret, unless only administrators you trust could deploy App Garden apps or tools. Before 1.3.4, a user who could deploy one could read it. See Rotate the ForwardAuth signing secret.",
+          "An extension credential an administrator entered before 1.3.4: rotate it. App Garden deployments created before 1.3.4 keep their extension credentials as plain environment variables, which anyone who can read pods or ConfigMaps in Kamiwaza's namespace can read. Catalog defaults need no action. See Extension credentials from before 1.3.4.",
+          "OmniParse, ontology, and VectorDB instances in workrooms: the upgrade removes the settings that only administrators can now set, such as endpoints, API keys, TLS settings, proxies, and trust stores, from OmniParse, ontology, and VectorDB instances in workrooms other than the Global Workroom, including values an administrator set. When Core first starts after the upgrade, it also removes them from those instances' running pods, which restart once. An administrator must check Core's log for instances it did not finish, and set the intended values again; a value set again does not reach a running pod. See Workroom context settings removed by the upgrade."
+        ]
+      },
+      {
+        "heading": "Security",
+        "category": "security",
+        "items": [
+          "On Kubernetes with Istio and on OpenShift with GreyMatter, App Garden apps no longer receive the Kamiwaza sign-in cookies with each request, unless an administrator trusts the app. Before, any app a user opened could call Kamiwaza as that user. On OpenShift with GreyMatter, Tool Shed tools also no longer receive any cookies, an Authorization header, or an X-App-Session-Token header.",
+          "Where Kamiwaza removes its sign-in cookies from a request, it now also ends a cookie at a comma, so a combined Cookie header cannot hide a sign-in cookie inside another cookie's value. A cookie value that contains a comma, which RFC 6265 does not allow, reaches the workload split at the comma: theme=\"a,b\" arrives as theme=\"a; b\". This applies on Envoy ingress without Istio to apps and tools, and on Kubernetes with Istio and on OpenShift with GreyMatter to App Garden apps that are not trusted with the session.",
+          "App Garden environment values can no longer use {forwardauth_signature_secret}; a deployment that does is refused with an error that says why. Before, a user who could deploy an app could read the platform's ForwardAuth signing secret through the API.",
+          "New App Garden deployments keep an extension's credentials in Kubernetes Secrets instead of the pod specification. App Garden deployment responses no longer return credentials: credential-named environment values are left out, and passwords in URLs and compose text are masked. Template responses do the same for users who are not administrators. Administrators, who author templates, still get the template text as written.",
+          "Disabling or deleting a user who is linked to a Keycloak account now disables that account, ends its sessions, and revokes its API tokens. Before, the user's existing credentials kept working. Users disabled or deleted on an earlier release are refused by Kamiwaza, but their Keycloak accounts stay enabled until you repeat the change; see Users disabled or deleted before the upgrade.",
+          "A user who is linked to a Keycloak account can no longer be renamed; the request returns 409. Renaming one and then resetting its password created a second Keycloak account that disabling or deleting the user did not reach.",
+          "Users who are not administrators can set only the model selection, enable, timeout, and processing settings of an OmniParse instance. Endpoints, API keys, TLS settings, and every other key need an administrator; anyone else gets 403.",
+          "A dataset create or update request that sets or changes a gate key (gate, gate_type, or gate_*) in properties is refused with 400. Bind or remove a dataset gate with PUT or DELETE /api/catalog/datasets/{urn}/gate.",
+          "A runtime route (/runtime/apps/<name> or /runtime/tools/<name>) in a workroom you cannot access returns 404 runtime_target_not_found instead of 403. On Envoy ingress without Istio, that is the same answer as for a name that does not exist.",
+          "On Kubernetes with Istio, the access check on model and tool routes runs even if the step that decides whether to check fails, and model engines can reach only the access check on Core's API.",
+          "The cluster owner of a tenant-mode installation can anchor the signed profile on the kamiwaza namespace, so the Helm values cannot replace the owner's key or put back an earlier profile, and can cap the accelerators the namespace can request. Both use owner_tool from the Core image, are optional in 1.3, and are planned to be required from 1.4. See Anchor the profile on the namespace and Cap the namespace's accelerators.",
+          "On Kubernetes with Istio, a cluster administrator can apply a pod security guard that enforces the Pod Security baseline controls in Kamiwaza's namespaces. On an existing installation, apply it in warn mode first. See Pod security guard.",
+          "Users can create their own VectorDBs in the Global Workroom. Only the owner and administrators can see or use one; anyone else gets 404. Owners share one through /api/authz/resources/context_vectordb/grants.",
+          "The shared Global Milvus, milvus-global-workroom, belongs to the system, and Global ingest and search always use it. In 1.3.3, the first user to ingest into the Global Workroom became its owner. Kamiwaza now releases that owner on startup. Creating a Global OmniParse instance still needs an administrator.",
+          "POST /api/context/ontologies/{id}/graph/bulk with \"mode\": \"replace_group\" in the request body deletes the whole target graph first, so only the workroom owner (in the Global Workroom, the ontology instance's owner) or an administrator may send it. Anyone else gets 400 with code replace_group_requires_owner, and must use \"mode\": \"merge\", which upserts.",
+          "Service and connector extensions, such as service-graphiti, accept connections only from Core and from the callers their template declares, on every routing provider. Before, on Kubernetes with Istio and on OpenShift with GreyMatter, any App Garden app could call them directly. Existing deployments are narrowed after the upgrade: each one's main pod restarts once, on its own, to close old connections. A service whose pod is replaced rather than rolled, such as standalone Milvus, is briefly unavailable. Calling a service extension's pods directly from another app is not supported."
+        ]
+      },
+      {
+        "heading": "Fixes and improvements",
+        "category": "fixes",
+        "items": [
+          "After a platform upgrade, App Garden selections below the release's extension versions, including ones an administrator chose, move up to those versions. New deployments then use the versions the release ships. Running deployments are not changed.",
+          "An extension whose image cannot be pulled fails, and its error names the image and the registry's reason. Before, it waited out the readiness timeout.",
+          "An App Garden app whose image takes longer than 10 minutes to pull is no longer marked failed. A launch that does fail removes the app's Kubernetes workloads.",
+          "Tenant-mode vLLM supports tool calling. A deployment whose chat template accepts tools starts with --enable-auto-tool-choice and the tool-call parser for its model family. tool_call_parser and enable_auto_tool_choice in the model configuration override that.",
+          "After a Ray head restart, an external model deployment whose route is missing waits for Ray and recovers under the same ID, instead of stopping.",
+          "On Envoy ingress without Istio, runtime routes say why they refuse a request: a route that is still deploying returns 409 with Retry-After, and an access check that cannot complete returns 503 with a reason, instead of an empty 403.",
+          "A request to a /runtime/ path that has no route returns 404 instead of 200.",
+          "Requests that cannot work say why. A model registration that puts external-endpoint settings outside external_endpoint, and POST /api/apps/deploy_app without template_id, are refused with 422 instead of failing later. A refused App Garden environment value returns 400 with the reason.",
+          "Names that start with kz-visibility-stand-in- are reserved. Creating an extension or app deployment with one is refused with 422.",
+          "The Settings page shows the Kamiwaza version, and the build's commit when you hover over or focus it.",
+          "On OpenShift with global.imagePullSecrets set, a Helm 4 server-side apply upgrade no longer fails with a conflict on the ServiceAccounts' imagePullSecrets.",
+          "The VRAM plugin chart refuses to install on a cluster whose NVIDIA GPU Operator runs its container toolkit in CDI mode, where shares cannot start. VRAM sharing needs the toolkit installed on the host; see GPU Nodes.",
+          "Kaizen (Legacy) 2.1.8 sends model calls through Kamiwaza's authenticated model routes by default, instead of directly to the model server.",
+          "Kaizen 0.7.11 runs its code sandbox on OpenShift clusters whose security policy assigns Pod user and group IDs, such as the default restricted-v2. Before, code execution never started there and members were told the sandbox was busy. If the cluster still refuses to start sandbox workers, members are told code execution is unavailable, and a Kaizen administrator sees the cluster's reason on the Kaizen Setup page.",
+          "The Google and Microsoft 365 connector images are published with the release. In 1.3.2 and 1.3.3 they were missing from the release, so the connectors could not be deployed.",
+          "The air-gapped field kit's release includes every file its README uses: the INTAKE-<version>.json intake record, the pickup runbook, and the files bundle. The 1.3.3 kit could not be followed as written.",
+          "POST /api/context/ontologies/{id}/graph/bulk writes many graph records in one request, through Core. It needs service-graphiti 2.7.0 or later, and returns 501 against an earlier version. Core refuses a body larger than CONTEXT_SERVICE_GRAPH_BULK_MAX_BODY_BYTES (default 16 MiB, the same as service-graphiti's own limit) with 413 graph_bulk_body_too_large, without reading more than the limit. A busy graph writer, an unavailable embedding model, or a slow upload returns 503 with Retry-After; retry it.",
+          "Writable datasets can be created in the Global Workroom. Before, they needed a workroom.",
+          "Extension versions: Kaizen 0.7.11, Kaizen (Legacy) 2.1.8, Graphiti 2.7.1, Milvus 2.4.15, Skills Library 0.5.5, OmniParse 2.2.8, and Data Connector Builder and Runtime 0.2.7 (alpha). The other extensions are unchanged from 1.3.3."
+        ]
+      }
+    ]
+  },
+  "1.3.5": {
+    "version": "1.3.5",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.3.5/release-notes",
+      "commit": "a12d13bfdebf8745b0c630ccf0b69b892bce7768",
+      "tree": "27f24447bd322df71cd06da5fda84ee12801c007",
+      "publishedAt": "2026-11-03T22:46:40.888Z",
+      "pageSha256": "7569d44421a7b0fce042982019c202a5a66102727c9b706f275e06b159794afa"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Security updates for inference engines and platform services, refreshed extensions, and fixes for ingestion status and dataset metadata updates."
+        ]
+      },
+      {
+        "heading": "Action required after upgrading",
+        "category": "upgrade",
+        "items": [
+          "Redeploy models and extensions to use the updated images. Back up extension data before redeploying; running deployments keep their existing images. See After the upgrade."
+        ]
+      },
+      {
+        "heading": "Security",
+        "category": "security",
+        "items": [
+          "vLLM 0.32.0 replaces 0.28.0 in the standard NVIDIA CUDA images and updates the AMD ROCm images (early release). AMD GPU support is not part of the qualified 1.3 configurations.",
+          "CPython 3.14.10 updates the interpreter in the NVIDIA ARM64 vLLM image.",
+          "Brotli security updates refresh affected compression libraries in platform and extension images to 1.2.1; Keycloak includes Brotli4j 1.24.0.",
+          "go-jose 4.1.6 updates token-processing dependencies in the container registry, SeaweedFS, and Milvus images.",
+          "pip 26.2.2-r2 updates bundled dependencies in Core and Kaizen images.",
+          "nginx 1.30.6 and Keycloak 26.7.5 include security updates. Keycloak also updates Guava to 33.7.2-jre."
+        ]
+      },
+      {
+        "heading": "Changes",
+        "category": "changes",
+        "items": [
+          "ROCm images no longer include Mooncake, datasets, or pyarrow. KV-cache offload through Mooncake is no longer available in these images.",
+          "OmniParse restricts documents and media jobs to their owner or an administrator. Older documents with no recorded owner are available only to administrators."
+        ]
+      },
+      {
+        "heading": "Fixes and improvements",
+        "category": "fixes",
+        "items": [
+          "Ingestion job status remains available when a different API process handles the status request in the same tenant and workroom.",
+          "Dataset metadata updates support conditional requests to reject stale edits and preserve unrelated fields.",
+          "Deleting an App Garden template or unloading a catalog overlay removes resources left by stopped or failed deployments. Orphaned extension records can be deleted through the platform.",
+          "Kaizen: agents can read their owner's Collections in that owner's chat. Document indexing adds progress, cancellation, and resume controls.",
+          "Bundled extensions: Kaizen 0.7.24, Kaizen (Legacy) 2.1.26, Graphiti 2.8.9, Milvus 2.4.22, Kamiwaza DDE 2.6.4, and OmniParse 2.5.1.",
+          "Other bundled updates: Skills Library 0.5.8, Data Connector Builder and Runtime 0.3.3, Google and Microsoft 365 connectors 0.1.4, and Hello Web 1.0.3."
+        ]
+      }
+    ]
+  },
+  "1.4.0": {
+    "version": "1.4.0",
+    "baseline": "1.3.5",
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.4.0/release-notes",
+      "commit": "2302a220a4ea63ffd2f22954d63122a3fca8e0ea",
+      "tree": "fc149970945478358d0f21d3d89ca9f1aae37029",
+      "publishedAt": "2026-11-15T00:45:21.392Z",
+      "pageSha256": "711a5715f38e7092b3f849cf46e14032bd09cf9e071024bcc26113feb785b716"
+    },
+    "sections": [
+      {
+        "heading": "New in 1.4.0 / Installation and distribution",
+        "category": "features",
+        "items": [
+          "FIPS images by default. Every product chart image that has a FIPS build now installs as its FIPS image. This covers Core, the console, Keycloak, the inference engines and the catalog extension images that publish a FIPS build. Images with no FIPS build are listed as recorded exceptions.",
+          "One security profile setting. global.securityProfile now sets the security profile for Core, the console and the Keycloak realm together. The hardened profile requires multi-factor sign-in, refuses LDAP without TLS, requires encrypted storage classes, applies a stricter realm password policy and session limits, and takes a database snapshot before Core migrations.",
+          "Install mode summary. The install notes and a new admin endpoint list the extension runtime, the trust store and edge anchor state, the transport extensions use to reach the platform, and how workload identity is set. The notes also warn about every setting that turns off TLS certificate verification.",
+          "Support diagnostics collector. A supported collector gathers logs from every container in the install, including init and debug containers. DataHub and Kafka probes are optional.",
+          "Air-gapped field kit updates. Each release now ships the namespace-admin prerequisites chart, an OpenShift with GreyMatter profile, a permissions check that runs before Helm, and a scripted way to connect an LDAP or Active Directory directory. The intake list, the file bundle and the pickup runbook now ship with every release.",
+          "Release documentation in the cluster. The release now ships its own frozen documentation image, and the in-cluster docs follow the installed release.",
+          "Configurable API minimum replicas. core.api.standalone.autoscaling.minReplicas sets the minimum number of Core API pods. For example, a multi-node cluster can keep two pods running while a node is drained."
+        ]
+      },
+      {
+        "heading": "New in 1.4.0 / Platform",
+        "category": "features",
+        "items": [
+          "Separate runtime for user jobs. Ray jobs now run in their own runtime, which holds no platform secrets. The runtime is recycled when it is idle.",
+          "Model trust store for model pods. Model staging and inference engine pods now trust the platform CA and every CA in global.trust.extraAnchors. A registry, mirror or OpenAI-compatible endpoint signed by a private CA now works without turning off verification.",
+          "Named admission refusals. When OpenShift security constraints or Pod Security refuse a model or app pod, Kamiwaza now fails the deployment right away with K8S_ADMISSION_REFUSED. The message names the refused field and the fix. A pending model deployment also shows why the scheduler cannot place it.",
+          "Dataset metadata conditional updates. Dataset metadata now returns an ETag and accepts an optional If-Match. A dataset update now keeps the fields the request does not name.",
+          "Safer user administration. Kamiwaza refuses to remove or demote the last administrator, and you can now change a user's role from Edit User."
+        ]
+      },
+      {
+        "heading": "New in 1.4.0 / Security and identity",
+        "category": "security",
+        "items": [
+          "Identity providers from Helm values. You can now add customer OIDC identity providers with auth.keycloak.identityProviders[]. They are applied on fresh installs and on upgrades.",
+          "Private-CA LDAPS. Keycloak now trusts the CAs in global.trust.edgeAnchor.pem and global.trust.extraAnchors[]. An LDAP or Active Directory server that uses ldaps:// with a private CA can now be connected from values alone.",
+          "Directory users. User lists now show where an external user's account is managed, and LDAP users are no longer offered a password change.",
+          "Audit administration role. A separate audit-admin role controls audit administration, and platform administrators are kept out of it.",
+          "Tamper-evident audit records. Audit events now carry a hash chain, and a verifier reports where the chain was changed.",
+          "Sign-out ends the session. Signing out now invalidates the session's access token and shows a confirmation.",
+          "Inactive account control is on by default. When authentication is enabled, Core disables local realm accounts that have not signed in for 35 days. Before upgrading, add break-glass Keycloak usernames or account IDs to core.auth.inactivityDisable.exemptAccounts to keep them exempt. The period is configurable with core.auth.inactivityDisable.days. Service accounts, directory accounts and brokered accounts are excluded.",
+          "Stricter hardened profile sign-in. Under the hardened profile, the console redirects to Keycloak to sign in, sessions stay active only while they are in use, and minting a personal access token requires a session that used multi-factor sign-in.",
+          "Edge TLS policy. The Istio and standalone Envoy edges now accept TLS 1.2 or later with an explicit ECDHE AES-GCM cipher list.",
+          "Cloud metadata blocked. External egress now blocks the Azure WireServer and GCP IPv6 metadata endpoints.",
+          "Hardened workloads. Chart-owned workloads now use the RuntimeDefault seccomp profile, and the Core and Keycloak PostgreSQL databases run as non-root.",
+          "Password policy for local users. On Lite, SAML and certificate installs, Core now applies the platform password policy to the passwords it stores."
+        ]
+      },
+      {
+        "heading": "New in 1.4.0 / Observability and audit",
+        "category": "features",
+        "items": [
+          "Authenticated OTLP export. Core's OTLP export now supports authentication headers from a Secret, a private CA, and a service identity for each exporting container.",
+          "Native metrics. Platform components, including every managed PostgreSQL instance and the inference engines, now expose Prometheus metrics behind global.observability.metrics.enabled. Monitoring CRDs are not required.",
+          "Observability certificates. The observability chart can now use generated certificates, your own Secrets or cert-manager.",
+          "Audit pipeline alerts. The observability chart now alerts when audit records stop arriving or audit storage is nearly full.",
+          "Wider audit coverage. Kamiwaza now audits Keycloak sign-ins, SAML, certificate and Lite sign-ins, privileged API actions, and each connector call."
+        ]
+      },
+      {
+        "heading": "New in 1.4.0 / Data sources and connectors",
+        "category": "features",
+        "items": [
+          "Connections belong to data sources. Every connector connection now belongs to a data source. Users see a connection only if they can view its data source.",
+          "Direct-mode connectors. A connector can now hold its own credentials and call its data source directly, using any protocol its code supports. That includes destinations outside the cluster.",
+          "Query verb. A connector can now declare a query operation. Kaizen offers it to agents as a query tool.",
+          "Content policy (alpha). You can now connect Core to an OPA. Core then applies the policies attached to each data source to every connector result before the result leaves Core. Content policy is off by default. See Policy.",
+          "Connector updates apply in place. When a connector type is updated, its connections pick up the new image and settings without being recreated.",
+          "Your own connector images. A connector image in your own private registry, including the OpenShift built-in registry, is now pulled exactly as you name it. See Run Your Own Connector."
+        ]
+      },
+      {
+        "heading": "New in 1.4.0 / Models and GPUs",
+        "category": "features",
+        "items": [
+          "vLLM 0.32.0. The vLLM engine images for NVIDIA (amd64 and ARM64) and AMD ROCm move to vLLM 0.32.0.",
+          "vLLM on DGX Spark. Tenant mode now offers vLLM on DGX Spark (GB10) nodes.",
+          "Collections remember their embedding model. A collection now records the embedding model that wrote it, and searches use that model to embed the query.",
+          "App Garden replicas. An App Garden template can now set a service's pod count with deploy.replicas. Each pod gets its own address.",
+          "Reasoning effort. An explicit reasoning_effort: \"none\" is now sent to models that accept it. When an endpoint does not declare reasoning support, the response now reports the dropped value in X-Kamiwaza-Reasoning-Effort-Dropped.",
+          "GPT-6 tool calls. Tool calls to GPT-6 through external chat endpoints now work."
+        ]
+      },
+      {
+        "heading": "New in 1.4.0 / App Garden and extensions",
+        "category": "features",
+        "items": [
+          "Platform gateway for extensions. Direct-runtime extensions now get the in-cluster platform gateway in KAMIWAZA_PLATFORM_GATEWAY_URL on Envoy, GreyMatter and Istio.",
+          "Accurate App Garden badges. App Garden cards no longer show a governance tier as a scan badge."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Owner-signed inference required",
+        "category": "changes",
+        "items": [
+          "Action required for every install and upgrade, including CPU-only clusters. Kamiwaza 1.4 requires tenant-mode inference to be enabled with the cluster owner's ownerPublicKey and clusterBindingId. Without those values, Helm stops before installing or upgrading. Before you install or upgrade, complete Set up tenant-mode inference; for upgrades from 1.3, see Set up owner trust."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Removed and changed / Platform domain required",
+        "category": "breaking-changes",
+        "items": [
+          "Action required for every install and upgrade. Set global.domain to the DNS name of the platform's HTTPS frontend, such as kamiwaza.example.com. The chart no longer supplies a placeholder domain and refuses to install or upgrade when the value is missing."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Removed and changed / Content Security Policy enforced",
+        "category": "breaking-changes",
+        "items": [
+          "The console and API now enforce Content Security Policy in both the default and hardened security profiles. Browsers block resources the policy does not allow.",
+          "Action required if your release uses report-only mode. Set core.security.csp.acknowledgeReportOnly: true or frontend.security.csp.acknowledgeReportOnly: true on each component that uses report-only mode, or return that component to enforcement. Without the acknowledgement, helm upgrade refuses the report-only setting. This also applies to KAMIWAZA_CSP_MODE overrides in extraEnv; the hardened profile refuses that override entirely. See Content Security Policy for the policy and diagnostic settings."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Removed and changed / Kaizen v3 no longer installs",
+        "category": "breaking-changes",
+        "items": [
+          "Kamiwaza 1.4 retires Kaizen v3, listed in the App Garden on 1.3 as Kaizen (Legacy) (catalog name kaizen-legacy), for new installations. Kaizen v4, listed as Kaizen (catalog name kaizen), is not affected.",
+          "New Kaizen v3 deployments are refused from the App Garden, the API, the SDK, the CLI and every catalog, including imported, retained and local ones. Cloning a Kaizen v3 deployment, or creating another one, is refused too. The API answers 409 with code product_retired.",
+          "Existing Kaizen v3 deployments are kept. Running, stopped and failed deployments keep their ID, data, configuration, storage, route, owner and workroom through the upgrade. A running one keeps running. The deployment's owner or an administrator can restore a stopped or failed one in place with POST /api/apps/deployment/<id>/restore.",
+          "Kaizen v4 is a separate deployment. It installs beside Kaizen v3 and does not inherit Kaizen v3 agents, conversations, data or configuration. There is no in-place upgrade from Kaizen v3 to Kaizen v4, and no importer.",
+          "App Garden updates never replace Kaizen v3. Check for updates, Update all and the other version selections never delete, migrate or replace a Kaizen v3 deployment.",
+          "Deleting a Kaizen v3 deployment is final. A purged deployment cannot be restored, and you cannot install a new Kaizen v3 deployment in its place. Stop in the App Garden's list of deployments deletes it in the same way.",
+          "Air-gapped installations must keep the Kaizen v3 images in their registry across the upgrade, because a 1.4 release does not include them.",
+          "For the details, including how to restore a deployment and which images to keep, see Kaizen v3 on Kamiwaza 1.4."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Removed and changed / Workroom Manager extension removed",
+        "category": "breaking-changes",
+        "items": [
+          "Action required if your values set global.workroomManager.surface: extension. Kamiwaza 1.4.0 removes the standalone Workroom Manager extension (workroom-manager), deprecated in 1.3. With extension in your values, the upgrade stops before it changes anything, on every ingress provider. Remove the key to keep the default, disabled, or set it to core for the built-in Workrooms page.",
+          "Delete a standalone extension that still runs. After the upgrade it is hidden and cannot be reached, but its pods keep running until an administrator deletes it with DELETE /api/extensions/<name>.",
+          "Workrooms are not affected. Workroom records, the workroom APIs, permissions and isolation do not change, and workroom data created through the extension stays available.",
+          "See Workroom Manager extension removed."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Removed and changed / Extension operator refused on public installs",
+        "category": "breaking-changes",
+        "items": [
+          "Action required if your values set extensionOperator.enabled: true or core.extensionRuntime.mode: operator. The public release has never published an extension-operator image, so on any public install, mirrored and air-gapped ones included, the operator pod could not pull its image. From 1.4.0 the chart refuses extensionOperator.enabled: true when global.imageRegistryPrefix is under ghcr.io/kamiwaza-ai/releases/ and stops before it changes anything. A mirrored or air-gapped install is not refused, so check its values yourself. Remove the value, and core.extensionRuntime.mode: operator if you set it, to keep the default direct runtime. See Extension operator not supported on public installs."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Removed and changed / tlsInsecure no longer covers external model hosts",
+        "category": "breaking-changes",
+        "items": [
+          "Action required if Kamiwaza reaches an external model endpoint whose certificate is not trusted. Core now verifies the certificate of every external model host it calls, such as in Context Service and OmniParse model calls, as Kaizen already did (except in its reranker, which now verifies too). core.scheduler.tlsInsecure covers only the platform's own origins (one exception: OmniParse's pod-wide VERIFY_SSL, see core.scheduler.tlsInsecure), and the Context Service and OmniParse TLS settings no longer relax an external host.",
+          "Before you upgrade, add the endpoint's CA to global.trust.extraAnchors, or, for a trial, list the host in the new core.scheduler.externalTlsInsecureWithDnsRetargetingRisk (Context Service, OmniParse, and Kaizen calls only; never an OmniParse translation endpoint; External Models engines need the CA).",
+          "If you add or change a CA, restart Core's pods (kubectl -n kamiwaza rollout restart deployment/core-api deployment/core-scheduler deployment/core-raycluster-head deployment/core-raycluster-worker, plus deployment/core-retrieval-streamer if you enabled it) so they load it.",
+          "After the upgrade, open and save each OmniParse instance that uses any external endpoint, including a translation endpoint, so Core rebuilds its TLS setting.",
+          "When you add a CA or add or remove the trial setting, redeploy the extensions that call external models, such as Kaizen. A running extension keeps the old value.",
+          "For its own model calls, Core logs an error for each external host that fails verification, naming the host and both fixes. See External model endpoints and tlsInsecure."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Backup and rollback",
+        "category": "changes",
+        "items": [
+          "Action required: back up before you upgrade. Taking a pg_dumpall backup of every Kamiwaza PostgreSQL database before the upgrade is now a required step. See Before you start.",
+          "Rollback to 1.3 is not supported. 1.4.0 cannot be rolled back in place to any 1.3 release, 1.3.4 included: the 1.3 releases cannot run the 1.4 database schema. Do not run helm upgrade --install with a 1.3 version, or helm rollback, against a 1.4 installation; the attempt takes the platform API down. To return to the release you ran before, restore the pre-upgrade backup with Kamiwaza support. If a 1.3 upgrade command has already run, do not rerun the 1.4 upgrade to recover; contact Kamiwaza support. See No rollback to 1.3.",
+          "Kaizen v3 backup and restore. A Kaizen v3 deployment can be backed up before or after the upgrade, and restored into the same deployment. See Back up and restore a Kaizen v3 deployment. The earlier backup step, which archived a SeaweedFS directory, applies to Kaizen v4 only."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / OpenShift with GreyMatter",
+        "category": "changes",
+        "items": [
+          "A fixed workload identity stops the install. The supported OpenShift security baseline is the default restricted-v2 SCC with global.platform: osgm, where OpenShift assigns each pod's user ID. The legacy restricted (v1) SCC is not supported. Values that would make chart workloads pin a user ID on OpenShift now fail the render with INSTALLATION HALTED, naming the value and the fix, before anything is installed. See Install stops with a workload identity error.",
+          "The OpenShift overlay files are retired. A values file list that includes kamiwaza-openshift-greymatter.yaml halts the render. Remove it and kamiwaza-openshift.yaml, and set global.platform: osgm, which replaces them; keep the GreyMatter route-publishing values that kamiwaza-openshift.yaml set. See Upgrade from the OpenShift overlay files.",
+          "Pod identities are cleared on redeploy. Model and app pods that Kamiwaza creates no longer request a user ID, group ID, or fsGroup when OpenShift assigns them. A deployment left with a fixed ID by an earlier install is cleared the next time it is applied, and Core logs IDENTITY_DRIFT for it. Core logs IDENTITY_MODE_MISMATCH at startup when it runs under an OpenShift-assigned user ID but is configured for fixed IDs."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Models and apps",
+        "category": "changes",
+        "items": [
+          "A pod refused by admission fails the deployment at once. When an OpenShift SCC or Kubernetes Pod Security refuses a model or app pod, the deployment fails on the first refusal with K8S_ADMISSION_REFUSED, the refused field, and a remedy, instead of timing out about ten minutes later. Other pod creation failures, such as quota, keep the deadline.",
+          "Pending models show why. core-api and core-scheduler can now list events in the Kamiwaza namespace in every extension layout, so a model whose pod cannot be scheduled reports the scheduling reason, for example Insufficient cpu.",
+          "Separate opt-in for unverified external model endpoints. core.scheduler.externalTlsInsecureWithDnsRetargetingRisk turns off certificate verification for external model hosts, all of them or a list of exact, fully qualified hostnames or IPv4 addresses, for trials. It is off by default and warns while it is on. See Configuration.",
+          "Startup permission check. core-api and core-scheduler check their own permissions on model pods at startup and log one line per missing permission, naming the service account, the namespace, the effect, and the fix. The cluster diagnose report (GET /api/cluster/diagnose, for administrators) lists each gap as an rbac_missing_* (error) or rbac_best_effort_* (warning) issue."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Keycloak and OIDC URL credentials",
+        "category": "changes",
+        "items": [
+          "Action required: the upgrade fails if a Keycloak or OIDC URL setting contains credentials. When authentication is enabled, Core refuses to start if one of these settings carries embedded credentials (user:password@): AUTH_GATEWAY_KEYCLOAK_URL, AUTH_GATEWAY_KEYCLOAK_PUBLIC_URL, AUTH_GATEWAY_KEYCLOAK_ADMIN_URL, and the legacy KEYCLOAK_URL when AUTH_GATEWAY_KEYCLOAK_URL is not set. Any @ or %40 in these values is refused, because no supported value contains one. AUTH_GATEWAY_JWKS_URL and AUTH_GATEWAY_JWT_ISSUER when set explicitly, and the external OIDC endpoints AUTH_GATEWAY_OIDC_ISSUER, AUTH_GATEWAY_OIDC_AUTHORIZATION_ENDPOINT, AUTH_GATEWAY_OIDC_TOKEN_ENDPOINT, AUTH_GATEWAY_OIDC_USERINFO_ENDPOINT and AUTH_GATEWAY_OIDC_JWKS_URI. Only credentials before the host are refused here; an @ in the path or query of a well-formed URL is accepted. The chart renders these settings without credentials, so only a value set by hand is affected. Every Core process that starts authentication, such as core-api, exits at startup and restarts in a loop, logging this error. It lists every offending setting, separated by commas, and never their values: RuntimeError: Refusing to start: <SETTING>[, <SETTING>...] contains '@' (or '%40'), which means embedded credentials (user:password@) or a mistyped address. Credentials never belong in these URLs and would be written to logs. Remove the 'user:password@' part from the setting (core configmap or env override) and restart; Core authenticates to Keycloak with its own client and admin credentials. Before you upgrade, remove the credentials from these settings, and set client credentials in AUTH_GATEWAY_KEYCLOAK_CLIENT_ID and AUTH_GATEWAY_KEYCLOAK_CLIENT_SECRET, or AUTH_GATEWAY_OIDC_CLIENT_ID and AUTH_GATEWAY_OIDC_CLIENT_SECRET. See Remove credentials from Keycloak and OIDC URLs. Federation peer JWKS addresses, trusted shared issuers, and connection strings that carry a password by design, such as a Redis URL, are not refused.",
+          "Logs redact URL credentials. Every Kamiwaza process now rewrites scheme://user:password@ to scheme://<redacted>@ in log messages, tracebacks, stack info, JSON log fields, OpenTelemetry log export, and uncaught-exception span data. For a URL that carries credentials, the host and path are kept. Side effects: A connection string's password is redacted too, and a pre-masked user:***@ becomes <redacted>@, so log searches that match the old form need updating. Some URLs without credentials are over-redacted: a host name without a dot, with a port, whose first path segment contains @ (http://keycloak:8080/keys@tenant is logged as http://<redacted>@tenant), and a URL with no path whose query contains @ (https://idp.example?a=b@c is logged as https://<redacted>@c). Core's startup lines for the JWKS and issuer URLs show a URL that contains @ or %40 as (withheld: the URL contains '@' or '%40'; remove embedded credentials). Some passwords cannot be told apart from an ordinary URL with @ in its path. In free text these are redacted only in part, or not at all: partly redacted: a password that contains both @ and /, or more than one x:/ sequence; not always redacted: a password that contains whitespace, a double quote, a backslash, <, or >; an all-digit password followed by / after a username that contains a dot (svc.user:123/x@host), which reads exactly like idp.example:8443/keys@tenant; and credentials written without a scheme (admin:secret@keycloak:8080). The redaction also does not cover URL attributes that OpenTelemetry auto-instrumentation records on client spans, exceptions recorded on other spans, or a process that does not load Kamiwaza's logging. Removing credentials from the URL settings is the fix; the redaction is a backstop."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Upgrades and PostgreSQL",
+        "category": "upgrade",
+        "items": [
+          "Action required if you created kamiwaza-edge-trust by hand. The chart is now the only writer of the kamiwaza-edge-trust ConfigMap, which carries the CA that signs the Kamiwaza domain to Kamiwaza's workloads. Set that CA in global.trust.edgeAnchor.pem, and any other CA in global.trust.extraAnchors, then delete the hand-made ConfigMap right before you upgrade. While it exists, an upgrade that sets either value stops with ConfigMap kamiwaza-edge-trust already exists in namespace kamiwaza and is not managed by Helm. global.trust.edgeAnchor.publishedBySubstrate, .configMapName, and .key are deprecated and are removed in 1.5.0. See TLS Trust for Private Certificate Authorities.",
+          "Action required on GreyMatter and BYO edge certificates: Context model calls verify TLS. The Context Service now verifies the certificate on its embedding and LLM calls to the platform's own origins, upgraded installations included. When the edge certificate is minted outside the chart or from a CA it does not hold (OpenShift with GreyMatter; Istio or Envoy with network.tls.mode: byo, including EZUA, or customerCA, or cert-manager with a custom issuer, or generated when the chart does not generate it) and no edge CA is published, the install or upgrade stops with the Context TLS preflight error until you set one of global.trust.edgeAnchor.pem (recommended), global.trust.edgeAnchor.publiclyTrusted: true (new; the edge certificate chains to a public CA), or core.context.embedding.verifySsl: false (new; verification off, as before 1.4.0). The install notes and Core's startup log now name every Core value and setting that turns TLS verification off; extensions name theirs on their deployment status. See Upgrade halted: Context TLS preflight.",
+          "Action required if you created local users: Keycloak runs its FIPS build. It cannot verify the argon2 password hashes that every user created with a password on 1.3 has. Before Keycloak changes, the upgrade's kamiwaza-keycloak-fips-migration job sets a pbkdf2 hash policy, moves the chart's own accounts, and stops the upgrade, naming each account, while any argon2 password remains. Set the policy yourself on 1.3 and have each user sign in once before you upgrade, as described in Move local users' passwords off argon2. auth.keycloak.fips.allowArgon2Lockout: true (new) lets the upgrade continue and locks those users out until an administrator resets their passwords. See Upgrade halted: Keycloak passwords (argon2).",
+          "An upgrade that would move PostgreSQL data halts. When an upgrade would start a Kamiwaza PostgreSQL StatefulSet on a different data directory than the one it uses now, helm upgrade stops with UPGRADE HALTED (HR-9) and names the values that keep the current layout. See Upgrade halted: PostgreSQL data directory.",
+          "PostgreSQL ownership check. Each Kamiwaza PostgreSQL pod runs a check-pgdata-ownership init container. When the data directory belongs to another user ID, it names both IDs and the likely cause in kubectl describe pod, instead of PostgreSQL failing with data directory has wrong ownership. The new init container restarts the PostgreSQL pods once during the upgrade.",
+          "Failed upgrade jobs are kept. The core-upgrade-migration and core-db-init-cleanup jobs are no longer deleted when they fail, so you can inspect them with kubectl describe job. The next run of the job replaces it."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Extension platform gateway",
+        "category": "changes",
+        "items": [
+          "One platform gateway variable on every routing provider. Extensions get KAMIWAZA_PLATFORM_GATEWAY_URL, with KAMIWAZA_GATEWAY_CA_FILE when the platform publishes a CA and, on GreyMatter, KAMIWAZA_GATEWAY_TLS_SERVER_NAME. On Istio, extensions now reach the platform in-cluster through the ingress gateway instead of through the public origin; before 1.4, Istio installs gave extensions no in-cluster gateway. Most chart installs need no values change. With the extension operator (not supported on public installs; see Extension operator refused on public installs), an upgrade can stop on the install identity's rights in the gateway namespace, on a missing gateway namespace or DestinationRule CRD, or on a serviceHostname form it no longer accepts, and a namespace-admin install needs a Role from a cluster administrator; see Extension operator on Istio. See also Platform Gateway for Extensions.",
+          "Deprecated: KAMIWAZA_INTERNAL_GATEWAY_URL, KAMIWAZA_TRAEFIK_GATEWAY_HOST, and KAMIWAZA_INTERNAL_ORIGIN as a gateway. They are still set through 1.4.x and removed after it.",
+          "Action required if you edited Core's configuration by hand: Core refuses to start without a valid KAMIWAZA_ORIGIN. On Kubernetes, core-api goes into CrashLoopBackOff unless KAMIWAZA_ORIGIN is an http(s) URL with a host. The chart always sets it from global.domain.",
+          "Action required if KAMIWAZA_INTERNAL_GATEWAY_URL on Core has a path. Extension deploys are refused, and GET /api/kamiwaza/install-modes reports invalid, until you remove the path. Such values already broke extension calls with 404.",
+          "Action required on a custom cluster domain. In-cluster gateway hosts now follow the cluster domain instead of .svc.cluster.local. Clusters on cluster.local see no change. On another domain, set global.clusterDomain. On Envoy, a certificate you provide must also carry kamiwaza-envoy.<namespace>.svc.<domain>. On GreyMatter, chart installs keep verifying the edge against global.domain; without the chart, the edge certificate must carry <edge-service>.<namespace>.svc.<domain> unless KAMIWAZA_GREYMATTER_EDGE_TLS_SERVER_NAME is set. See TLS names for the platform gateway.",
+          "Extension pods restart once after the upgrade, when Core applies them again with the new variables. No action is needed.",
+          "Remove hand-set gateway overrides, such as TASKS_PLATFORM_GATEWAY_URL, that point at the address Kamiwaza now sets.",
+          "See Extension platform gateway in the upgrade guide."
+        ]
+      },
+      {
+        "heading": "Changes from 1.3 / Security",
+        "category": "security",
+        "items": [
+          "Connector endpoints cannot reach internal addresses unless you admit them. Kamiwaza checks a connector's endpoint when it is registered and on every later call, and connects only to the address it checked. Private, CGNAT and other non-public addresses need a narrow entry in the new Helm value core.connectors.endpointAllowlist, or an administrator's approval of one host:port for one connector. Loopback, link-local and cloud metadata addresses are refused even then. Registration failures no longer reveal what is listening at an address. Existing connectors are approved on upgrade (\"Grandfathered on upgrade\"), and connectors Kamiwaza deployed itself keep working. Administrators review refused destinations, and allow one for its connector, under Settings > Connectors > Blocked connector destinations. See Connector Destinations and Connectors at internal addresses.",
+          "The hardened profile enforces the extension runtime Content-Security-Policy. Under global.securityProfile: stig, an unset global.extensionRuntimeCsp.mode now enforces on the extension Istio sidecars, the standalone Envoy edge and, when the chart renders its GSL bundle, the GreyMatter edge. Report-only under the hardened profile needs global.extensionRuntimeCsp.acknowledgeReportOnly: true. Upgrade Kaizen first, to the release in the 1.4 App Garden catalog. See Extension runtime policy under the hardened profile.",
+          "Signed-out login works on the standalone Envoy edge without a round trip to the authorization check. The edge sends the /api/... entries of global.authz.extAuthz.exemptPaths straight to the Kamiwaza API, and refuses to render an entry it cannot serve. No path becomes newly public. The edge also removes a client-sent X-User-MCP-Admission header. See Public paths at the edge.",
+          "Policy on connector results (alpha). Administrators can drop records and redact fields from what a connector returns, based on the user's declared attributes and the content. An Open Policy Agent you run evaluates the rules, and pulls them from Kamiwaza. Kamiwaza ships two templates, content_filter and field_needs_attribute, and you can add your own. Policy is off by default, and fails closed: when it can't be applied, the result is withheld. The API is alpha and may change. See Policy.",
+          "Brotli-compressed dataset files are refused. The Brotli decoder bundled with pyarrow has an out-of-bounds write (CVE-2026-111497), and no fixed pyarrow release exists yet. Retrieval therefore refuses to read a Parquet file when any of its columns uses Brotli compression, and a CSV or JSON file whose name ends in .brotli. Core checks each Parquet file's metadata first, so no Brotli data is decoded. A retrieval request is refused with HTTP 400, and the error detail starts with retrieval_brotli_refused and names the file and the reason. A refusal after a stream has started ends the stream with an error event carrying the same message and marks the retrieval job failed, and an Arrow Flight stream returns the message too. To read such a dataset, re-encode the file with ZSTD or Snappy compression outside Kamiwaza, then register or upload it again. Files that use other codecs, and text and binary datasets, are unaffected. The refusal applies to every Core image, the FIPS image included.",
+          "Parquet streamed over Arrow Flight is read in process, so that the same Brotli check applies. Flight now reads Parquet with the same checked reader as inline retrieval, instead of distributing it over Ray. File selection, hive-style key=value partition columns, and schema unification across files behave as before. Flight now reads a glob location, such as s3://bucket/data/*.parquet, as a literal path, as inline retrieval already does.",
+          "The FIPS Core image builds pyarrow with Brotli 1.2.1, which fixes CVE-2026-111497.",
+          "The extension operator checks each extension's trust bundle (on installs that run the operator, which public installs do not). An anchors-only, missing or invalid kamiwaza-trust-bundle sets the extension's TrustBundleReady condition to False with a message that names the fix. By default this is a warning and the extension is not failed, because installations without internet access legitimately run an anchors-only bundle. The new value extensionOperator.extensions.trust.requireCompleteBundle: true fails the extension instead. See Extension trust bundle."
+        ]
+      },
+      {
+        "heading": "Deprecated",
+        "category": "deprecations",
+        "items": [
+          "global.trust.edgeAnchor.publishedBySubstrate, configMapName and key are deprecated. Use global.trust.edgeAnchor.pem.",
+          "The cluster/values/kamiwaza-fips.yaml overlay is deprecated because the FIPS profile is now the default.",
+          "The wrapped result format {\"data\": ..., \"metadata\": ...} for jobs with a gated target dataset is deprecated. Read the job result directly.",
+          "The older platform gateway variables for extensions are deprecated. Use KAMIWAZA_PLATFORM_GATEWAY_URL."
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "category": "known-issues",
+        "items": [
+          "No extension operator on public installs. The extension-operator runtime is not supported on public 1.4.0 installs. This includes mirrored and air-gapped installs from the public chart. Use the direct extension runtime.",
+          "Registry garbage collection can delete images. On distribution 2.x registries, garbage collection with --delete-untagged deletes the platform manifests of multi-platform images, including the images of the running release. Follow the safe cleanup steps in Upgrade Kamiwaza.",
+          "Tools on the standalone Envoy edge can rely only on edge authorization. On global.ingress.provider: envoy, Envoy authenticates the caller and authorizes the tool and workroom, but the tool does not receive a signed caller identity, so a tool that verifies the identity envelope or checks caller roles refuses every request. On Istio, tools receive the signed identity. Tracked for 1.4.1.",
+          "Stop in the App Garden's list of deployments permanently deletes a Kaizen v3 deployment. It deletes the deployment, its storage volume claims and, with the default Delete reclaim policy, its data. Kamiwaza 1.4 cannot install Kaizen v3 again, so the deployment cannot be restored afterwards. To stop one so that you can bring it back, use DELETE /api/apps/deployment/<id>, then restore it with POST /api/apps/deployment/<id>/restore. See Stop a Kaizen v3 deployment without losing it.",
+          "The App Garden can still show a Kaizen (Legacy) card after the upgrade. Deploying it is refused with \"Kaizen v3 (kaizen-legacy) is retired on Kamiwaza 1.4 and later: new installations are refused…\" and creates nothing. Existing Kaizen v3 deployments are not affected. Install Kaizen v4 (kaizen) as a separate deployment. See Deploying Kaizen (Legacy) is refused."
+        ]
+      }
+    ]
+  },
+  "1.4.1": {
+    "version": "1.4.1",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.4.1/release-notes",
+      "commit": "2302a220a4ea63ffd2f22954d63122a3fca8e0ea",
+      "tree": "3b5a5b2ee31156b893609e60bfc1efe5cf1af835",
+      "publishedAt": "2026-11-15T01:33:14.464Z",
+      "pageSha256": "016b4f76c56af835d922513177063e85900f50836ca7776f2635a0d405ad491e"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Easier installs in restricted namespaces and air-gapped sites, Argo CD support, offline model import, Kaizen 0.9.16, and security updates."
+        ]
+      },
+      {
+        "heading": "Action required",
+        "category": "upgrade",
+        "items": [
+          "Use Helm 3.14 or later. The chart refuses any Helm older than 3.10.0."
+        ]
+      },
+      {
+        "heading": "What changed",
+        "category": "changes",
+        "items": [
+          "Owner trust is optional. The chart installs and upgrades without a cluster owner, and local CPU models run without one. GPU models still need owner-attested mode. See Owner trust levels.",
+          "Namespace-admin installs. An installer with only the built-in admin role in its namespace can install and upgrade Kamiwaza, including on OpenShift with GreyMatter.",
+          "Argo CD. You can install and upgrade the chart through Argo CD. See Upgrade through Argo CD.",
+          "Offline model import. Air-gapped sites can pack a Hugging Face model as an image and import it. See Import a model without internet access.",
+          "Air-gapped installs. The release chart pins every image by digest, extension images come from your site registry, and the release now also publishes the standard (non-FIPS) images.",
+          "Resource sizing. Every container sets CPU and memory requests and limits, and sizing files are provided for namespaces with a resource quota.",
+          "Extension catalog. The catalog shipped with Core is authoritative on upgrade, and the online catalog is off by default.",
+          "Models. Newer llama.cpp engines, vLLM fixes for GeForce GPUs and tenant mode, and clearer errors when a deployment fails.",
+          "Security updates to the base images and libraries, including glibc, etcd, SpiceDB, gRPC and Kaizen's dependencies.",
+          "Bundled extensions: Kaizen 0.9.16, OmniParse 2.5.11, DDE 2.7.5, Graphiti 2.8.17, Milvus service 2.4.35, Connector Builder 0.4.5, Skills Library 0.6.5, and the Google Workspace and Microsoft 365 connectors 0.2.6.",
+          "Field kit. The air-gapped field kit adds the one-namespace install, a namespace-admin preflight and Argo CD support."
+        ]
+      },
+      {
+        "heading": "Known issues fixed",
+        "category": "fixes",
+        "items": [
+          "A recipe catalog no longer makes every deployment it covers fail.",
+          "Tools on the standalone Envoy edge now receive a signed caller identity."
+        ]
+      },
+      {
+        "heading": "New known issue",
+        "category": "known-issues",
+        "items": [
+          "A helm upgrade fails after you connect a directory with the field kit. See Known issues."
+        ]
+      }
+    ]
+  },
+  "1.4.2": {
+    "version": "1.4.2",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.4.2/release-notes",
+      "commit": "b832189a03fbf2217a64d6a4f9054bf25ea903f0",
+      "tree": "7fc3d3f1a51ecd56fdf5752f8c13109c9fd132fe",
+      "publishedAt": "2026-11-26T16:35:09.190Z",
+      "pageSha256": "c50e394c38aa067eb2a9d78fcbfc27a6b7ed59ea6250b7a57e72e6cd13155575"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Tenant inference applies a model configuration's engine options again, no third-party telemetry from any component, settings for large ingestion, download-and-deploy and GPU sizing fixes, data sources managed in the Catalog, FIPS and hardened-profile changes, Kaizen 0.9.27, and security updates."
+        ]
+      },
+      {
+        "heading": "Before upgrading",
+        "category": "upgrade",
+        "items": [
+          "Upgrade with helm upgrade or an Argo CD sync, not by changing only the Core image. 1.4.2 adds a database migration that the core-db-init Job runs, and Core refuses to start until it has run. See Upgrade from 1.4.1 to 1.4.2.",
+          "OpenShift with GreyMatter: set core.inferenceResources.allocationVerification: configMap. With label, which 1.4.1 suggested, local models never become ready, because OpenShift refuses the label Core sets on a GreyMatter pod. Make the change when no model is launching. See Step 4: Install.",
+          "Sign-in through a tunnel or port-forward. Core no longer adds https://localhost and https://127.0.0.1 to the platform's Keycloak client, and the upgrade removes them. List a localhost origin you sign in through, such as https://localhost:8443, in global.auth.extraPublicUrls. It takes DNS names only, so sign in through https://localhost, not https://127.0.0.1. An entry only in core.auth.extraPublicUrls must move there too. If the chart's init-users and realm jobs are off, remove the old origins from the client by hand.",
+          "Air-gapped profile. cluster/values/kamiwaza-offline.yaml now also sets core.templates.sync.stage: LOCAL, core.templates.sync.localMode.enabled: true and core.scheduler.hubOffline: true. A values file layered after it now fails to render, with a message that names the fix, if it turns template sync off (as kamiwaza-lite.yaml and kamiwaza-dev-lite.yaml do), sets its own core.templates.sync.stage without core.templates.sync.localMode.enabled: false, sets only localMode.enabled: false, carries an http:// local catalog URL, or names a catalogVersion other than v3. The profile also sets core.scheduler.defaultAllowExternalAccess: false, so app and tool extensions no longer get public internet egress by default; to keep the old default, set it to true in your own values after the profile. A site with internet access should not layer the profile. See Install Without Internet Access.",
+          "FIPS installs (the default). A PostgreSQL role whose password is still stored as MD5 cannot log in after the upgrade. The roles the chart creates use SCRAM; check any role you created by hand (select rolname, left(rolpassword, 5) from pg_authid where rolcanlogin; on each PostgreSQL pod), and store an md5 role's current password again with SET password_encryption = 'scram-sha-256'; and psql's \\password before you upgrade. On the standalone Envoy edge, a global.ingress.tls.minProtocolVersion of TLSV1_3 fails to render; set TLSV1_2.",
+          "Clients of the bundled session store must use TLS 1.3. A client of your own that offers only TLS 1.2 can no longer connect.",
+          "OpenShift with GreyMatter: your own pods that call core-api. The core-api listener now admits only Kamiwaza's own callers. Add a pod of yours that calls the core-api Service to global.greymatter.ray.coreApiAuthzListener.extraIngressPeers.",
+          "Plan the upgrade window. Every long-running workload restarts once. In the default profile Keycloak restarts once, so sign-in is unavailable until it is ready, and signed-in users stay signed in. The bundled session store restarts once; under the hardened profile, Core answers interactive requests with 503 until it is back. PostgreSQL moves to 18.7 on the same data directory; on a standard (non-FIPS) install it also moves to ICU 79, so a database that uses an ICU collation reports a collation version change after the upgrade."
+        ]
+      },
+      {
+        "heading": "Action required after upgrading",
+        "category": "upgrade",
+        "items": [
+          "Re-approve moved App Garden selections. The upgrade moves selections to the versions 1.4.2 bundles, such as Kaizen 0.9.27 and Graphiti 2.8.26, and a moved selection resets its approval. See After the upgrade to list what moved.",
+          "Kaizen. A running Kaizen deployment keeps its version and images. A new Kaizen version is a new deployment, and no data carries over; follow After the upgrade to run one. Never use Stop in the App Garden to make room, because it deletes the deployment's data.",
+          "Move each ontology once, if you upgraded from 1.4.1 or earlier. Run POST /api/context/ontologies/{ontology_id}/upgrade for each ontology, with its Graphiti running. Its Neo4j then stops sending usage reports and, on a FIPS install, Graphiti runs its FIPS build. Neo4j restarts once, on the same data volume, and the graph is kept. Check env_not_applied in each result: it names the settings the move left for a redeploy. Redeploy an ontology first launched on 1.2.x instead, because the move cannot add the memory settings it lacks.",
+          "Redeploy running models. A running model keeps its pods until you deploy it again through Kamiwaza; a Kubernetes rollout restart reuses the old template. Before you stop a model, check its configuration against Engine options: 1.4.2 refuses some settings that 1.4.1 ignored, so a redeploy can be refused with a 422. Stop and deploy each model again so its pods get the no-telemetry settings. To move a CUDA vLLM deployment to the new engine image, delete it and deploy the model again.",
+          "Clusters set up with Kamiwaza Kubernetes Setup (KKS). Rerun KKS for 1.4.2 to turn off the k0s update prober and move Istio to 1.30.8; helm upgrade does not do this. The rerun restarts k0s and the ingress gateway once. Pods injected before it keep the old Istio sidecar until they are recreated."
+        ]
+      },
+      {
+        "heading": "Security",
+        "category": "security",
+        "items": [
+          "No third-party telemetry. No Kamiwaza component sends analytics or telemetry to a third party, and there is no opt-in. The pods that the chart (except DataHub), Core and the operators create, including the sandbox workers of a Kaizen 0.9.27 deployment, carry one list of 23 vendor opt-out settings. Ray, Keycloak's Liquibase, Graphiti's Neo4j, SeaweedFS and, once KKS is rerun, the k0s controller that KKS installs no longer send usage reports, and the local OPA skips its version check. Kamiwaza's own usage analytics stay off by default, and a site can still opt in with core.telemetry.*. GitOps and hand-managed sites: a site extraEnv entry that names one of the 23 settings is now left out, whatever its value. Only helm install and helm upgrade print the notes that name such an entry, and GitOps tools such as Argo CD do not show them, so check your values. If you install k0s yourself, pass --disable-components=update-prober to k0s install controller; a controller already installed picks it up only when its unit is reinstalled.",
+          "A password change ends the user's sessions. After a password change or an administrator's reset, the user's sessions and sign-in tokens stop working, and the user signs in again with the new password. Personal access tokens are not affected.",
+          "A new data source starts shared with no one. It used to be shared with the creator's workroom, or with everyone. Share it from the Catalog.",
+          "Model details for non-administrators. Non-administrators no longer see a model file's storage details, and only users who can configure a model see its external endpoint URL and stored credential name.",
+          "Stale runtime routes are refused on Istio and GreyMatter. A /runtime/services/ or /runtime/connectors/ route that an earlier release left behind now answers 404 or 503. App, tool and model route prefixes under those two roots are refused the same way, so move such a prefix outside them.",
+          "FIPS. The standalone Envoy edge serves TLS 1.2 only. etcd refuses TLS 1.2 without Extended Master Secret. The FIPS datastore images run with OpenSSL's legacy provider off. Graphiti, OmniParse and the VRAM plugin run FIPS builds, so they are no longer FIPS image exceptions; OmniParse's GPU option is refused under FIPS.",
+          "Hardened profile. The notice and consent banner can now come from the values file, global.security.consentNotice with core.security.consent.enabled: true, and the Keycloak sign-in then asks for consent with the same text. The chart warns when the banner is not set, when it generates the certificates, and when Core's trust store holds public roots. From 1.5.0 a hardened install requires the banner and site certificates. core.trustManager.siteAnchorsOnly builds the trust store of Core and of model pods from your site anchors only, so they reach only hosts that a site anchor signs. It needs core.trustManager.enabled, and with byo or cert-manager certificates you must also publish kamiwaza-trust-bundle without public roots. A pod whose trust store would hold no anchor fails to start. Redeploy running models after you turn it on or off.",
+          "Keycloak runs in production mode in every security profile. An explicit auth.keycloak.startMode: start-dev still applies in the default profile, and the install notes name it.",
+          "Updates: LiteLLM 1.106.9, Istio 1.30.8 in KKS, Keycloak 26.8.2, PostgreSQL 18.7, etcd 3.6.17, the Postgres exporter 0.21.1, DDE 2.7.8, vLLM images with a fixed grpcio, dnspython 2.9.2 and Vite 7.3.8 in Core, images on glibc 2.44-r16 or later, and FIPS llama.cpp and Postgres exporter images that pass the CA checksum check. The DocuPro template and Kaizen no longer report their nginx version."
+        ]
+      },
+      {
+        "heading": "Behavior changes",
+        "category": "changes",
+        "items": [
+          "API answers. None for requests 1.4.1 accepted. Requests that set the new resources or gpu fields can get 400, 403, 409 or 422, statuses these routes already returned. See OmniParse and Milvus.",
+          "Core shares flushes. While files arrive steadily, Core flushes a workroom's Milvus collection at most once every 10 seconds, instead of once per file. A file is still marked done only after a flush that started after its insert has completed, so it can wait up to one interval longer. A file imported on its own is not held, and a one-at-a-time import, where each file starts after the previous one is done, still flushes once per file. KAMIWAZA_CONTEXT_FLUSH_INTERVAL_SECONDS sets the interval, and 0 flushes after every file, as before. See Vector DB Flushes."
+        ]
+      },
+      {
+        "heading": "What changed",
+        "category": "changes",
+        "items": [
+          "Tenant engine options. Tenant inference again applies the engine options a model configuration states, as 1.3 forwarded them. It refuses unsafe options, such as trust_remote_code, with a 422 that names each key, and logs the options it does not apply. engine_args is refused, with a message to state engine options at the top level of the configuration. Speculative-decoding keys that the launch cannot apply are refused by name. A running deployment keeps its arguments until you deploy it again. core.inferenceResources.enginePassthrough: deny turns passthrough off. See Engine options.",
+          "Download and deploy. Downloading and deploying a model that is new to Kamiwaza no longer drops the deploy request silently. The request waits for the model's files, and one that cannot be deployed is logged and listed for administrators in GET /api/models/pending_deployments. Requests pending on 1.4.1 are moved by the scheduler after the upgrade and then deployed.",
+          "A model too big for one GPU is refused at request time, instead of failing at allocation, and the refusal names the tensor_parallel_size that fits it when a split across up to 8 GPUs of one node does. A request that brings its own GPU block that the owner's profile cannot satisfy is also refused at request time, with a 422. llama.cpp deployments can use several GPUs, and splitting a model across GPUs in one host does not need peer-to-peer.",
+          "GeForce GPUs. CUDA vLLM starts on GeForce GPUs whose R580 driver is older than 580.196.07. It failed with Error 804: forward compatibility was attempted on non supported HW.",
+          "External models. A non-streaming call is sent to the provider once, and the default read timeout is 600 seconds, up from 120 (core.scheduler.externalEngineTimeouts.readSeconds, at most 1800). A changed timeout reaches models that are already deployed.",
+          "Air-gapped and slow networks. The API keeps answering while an App Garden, Tool Shed or model hub call waits on the network. With the air-gapped profile, Core no longer fetches the online model guide.",
+          "The system embedding model deploys once on a fresh install.",
+          "Data sources in the Catalog. Administrators create, configure, test, share and delete data sources in the Catalog, and other users see a read-only list of the sources they can view. The Connectors page lists only the sign-ins each user owes. While content policy is in use, administrators see each source's policy status and can switch a constraint between audit only and enforced, or remove it.",
+          "Connectors. A connector can declare structured filters for its search operation (alpha). Connector imports are limited by Context's max_file_size_mb. Content policy (alpha) refuses a connector call before it reaches the source, judges a fetch on the item it read, and refuses drafts of a retired constraint. The audit records why an OPA bundle or status call was refused.",
+          "Faster ingestion into large collections. Core skips the per-file Milvus delete for a file new to its collection and does less work per file. PDF text is extracted with pypdf.",
+          "OmniParse CPU and memory. resources on POST and PUT /api/context/omniparses sets OmniParse's CPU and memory, and resizes a running instance. An instance created before 1.4.2 refuses it with 400 until it is recreated on the bundled release. See CPU and Memory.",
+          "OmniParse on a GPU or MIG slice. gpu: true runs OmniParse on its GPU image, on a whole GPU or the MIG profile the install names in KAMIWAZA_OMNIPARSE_GPU_RESOURCE. Needs the direct extension runtime and the standard image profile (global.fips.enabled: false): under the FIPS profile, the default, Core refuses it with 400, because the GPU image has no FIPS build. See Run on a GPU or MIG Slice, OmniParse GPU Resource and MIG for OmniParse.",
+          "Vector DB CPU and memory. resources on POST and PUT /api/context/vectordbs sets CPU and memory for Milvus and its SeaweedFS object store. An instance created before 1.4.2 refuses it with 400 until it is recreated on the bundled release, and a recreated vector DB starts empty, so the workroom's files must be imported again. See CPU and Memory.",
+          "Milvus flush rate and memory mapping. A vector DB's config can lift Milvus's per-collection flush limit (QUOTAANDLIMITS_FLUSHRATE_COLLECTION_MAX) and memory-map text and scalar fields (QUERYNODE_MMAP_SCALARFIELD, QUERYNODE_MMAP_SCALARINDEX). Memory mapping needs a higher vm.max_map_count on the nodes. See Flush Rate and Memory Mapping.",
+          "OmniParse keep-alive. An OmniParse instance's config can set UVICORN_TIMEOUT_KEEP_ALIVE, so Envoy does not reuse a connection OmniParse has just closed. See HTTP Keep-Alive.",
+          "etcd CPU and memory. resources on a vector DB also takes etcd, for the instance's etcd. It needs Milvus service 2.4.38 or later. See CPU and Memory.",
+          "OmniParse memory over long imports. An OmniParse instance's config can trim freed memory periodically (OMNIPARSE_MALLOC_TRIM_INTERVAL_SECONDS), set glibc's malloc (MALLOC_ARENA_MAX, MALLOC_MMAP_THRESHOLD_), and bound each worker's cache of converted documents (OMNIPARSE_DOCLING_CACHE_CAPACITY, OMNIPARSE_DOCLING_CACHE_MAX_BYTES). See Memory over Long Imports.",
+          "GPU OmniParse memory. OmniParse's GPU image sets TORCH_CUDNN_V8_API_DISABLED=1, so PyTorch runs its convolutions on the cuDNN v7 path. On the v8 path each GPU worker kept about 0.7 MiB for every image it converted. No action needed. See Run on a GPU or MIG Slice.",
+          "Namespace quotas. A quota refusal is named in App Garden status, model launches and uploads, and a workroom store that a quota refuses is replaced a limited number of times. global.rollout.noSurge: true lets an upgrade finish under a nearly full quota, at the cost of a short outage of single-replica services. core-scheduler is admitted under a requests quota on Istio.",
+          "Fewer interrupted model launches. core-api scales in one pod at a time, after CPU stays below target for 15 minutes by default. When a launch's core-api replica goes away, a launch whose workload is healthy is adopted, and any other fails at once as LAUNCH_INTERRUPTED instead of after about 35 minutes. Before it adopts a launch, Core checks the owner's authorization and the route's Service again, and the cleanup of an interrupted launch also releases its route and port.",
+          "Trust anchors. Changing global.trust.edgeAnchor.pem or global.trust.extraAnchors restarts the pods that load them, and kamiwaza-trust-bundle carries those site CAs too.",
+          "Kubernetes without a service mesh. New install pages cover a namespace-admin install with the chart's own Envoy edge. See Install on Kubernetes without a Service Mesh.",
+          "OpenShift with GreyMatter. App Garden services become ready, Graphiti reaches Neo4j over mTLS, and routes of deployments that kept running get the FIPS TLS 1.2 cap. The install notes no longer send a namespace admin to the cluster-scoped prerequisites chart, and the chart's Kubernetes version check says how to pass --kube-version to helm template.",
+          "App Garden. Deploying an app with a Ray-served model no longer fails its model connectivity check with a 500. Kaizen v3 is shown as retired and is no longer offered for deployment or update. Templates can give a service a setting only when it is set, and core.scheduler.extensionImageRewriteRules sets extension image rewrites without replacing another values file's extraEnv.",
+          "Fewer temporary authorization failures after workroom writes.",
+          "Federation. A new federated user's first delegated job submit gets its real answer, admitted or refused with 403, instead of a 503. Any user's first request also waits up to 2 seconds for the access Kamiwaza seeds for that user.",
+          "SAML messages. The refusal of built-in SAML sign-in when MFA is required, and the chart's refusal of a SAML identity provider, now point to an OIDC identity provider in auth.keycloak.identityProviders.",
+          "A Postgres or Keycloak restart no longer signs users out. While Kamiwaza cannot check a valid credential, it answers with a retryable 503 (Retry-After and X-Kamiwaza-Auth-Status: unavailable) instead of 401, and the ingress answers 409 with the same headers. The console keeps the session, shows \"Kamiwaza can't check your sign-in right now; try again shortly.\" and checks again until Core answers. Nothing unchecked is admitted, and a credential that was checked and found invalid, expired or revoked still gets 401.",
+          "SDK 1.4.2 and the kz-ext CLI. When Kamiwaza answers that it cannot check a credential right now, the SDK retries for up to 2 minutes and then raises AuthUnavailableError, instead of reporting a bad credential. kz-ext login saves no key in that case. ContextService takes the new vector DB and OmniParse resources and gpu settings, and the vector DB storage settings Kamiwaza already accepted.",
+          "Kaizen 0.9.27. MCP servers can check the answers built on their results, MCP sources link to their own page, and MCP steps show the tool's title. An agent granted a tool group gets its tools again. A turn that loses the Kaizen service fails visibly. On narrow screens the Workspace drawer starts collapsed and closes when you tap outside it. Binary uploads in no supported format are refused with HTTP 415. Node.js, npm, OpenJDK, nginx, Vite, minimatch, ws and Bouncy Castle get security updates. Its sandbox controller gives every sandbox worker it creates the no-telemetry settings.",
+          "Bundled extensions: Kaizen 0.9.27, OmniParse 2.5.20, DDE 2.7.8, Graphiti 2.8.26, Milvus service 2.4.39, Connector Builder 0.4.6, Skills Library 0.6.6, Hello Web 1.0.5, and the Microsoft 365 connector 0.2.8 and Google Workspace connector 0.2.7.",
+          "Signed release SBOM. Each release publishes a signed SBOM that lists every image by platform digest.",
+          "Field kit. The kit verifies a signed image list offline before a hardened install, and its README points to the public install pages instead of a versioned install guide. kz-install.sh waits as long as the offline model import, and the README install block waits for Core's migration. verify-install.sh waits for the embedding model, and warns instead of failing on a model kept on an earlier 1.4 release's engine images. Under the hardened profile, or for a model kept from 1.3, it still fails until you redeploy the model. site.env can set the GreyMatter proxy image."
+        ]
+      },
+      {
+        "heading": "Deprecated",
+        "category": "deprecations",
+        "items": [
+          "CONNECTOR_MAX_CONTENT_DOWNLOAD_SIZE. Use Context's max_file_size_mb. Removed in 1.5.0.",
+          "The Graphiti and OmniParse entries in global.fips.disallowExceptions, since both run FIPS builds. Removed in 1.5."
+        ]
+      },
+      {
+        "heading": "Going back to 1.4.1",
+        "category": "upgrade",
+        "items": [
+          "1.4.1 does not see download-and-deploy requests made on 1.4.2.",
+          "1.4.1 rejects saved deployment plans and owner recipes that carry 1.4.2's new engine settings. Before you go back, pause new deployments, undeploy every tenant deployment created on 1.4.2 that carries them, and remove those settings from owner recipes.",
+          "The 1.4.1 chart refuses core.inferenceResources.enginePassthrough and core.trustManager.siteAnchorsOnly. Remove them from your values first.",
+          "There is still no rollback to 1.3. See No rollback to 1.3."
+        ]
+      },
+      {
+        "heading": "Known issues fixed",
+        "category": "fixes",
+        "items": [
+          "A helm upgrade no longer fails after you connect a directory with the field kit."
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "category": "known-issues",
+        "items": [
+          "Three issues found in 1.4.1, which the 1.4.1 field kit listed, are now in Known issues: external models answer 503 during a restart, changing allocationVerification during a launch, and the rights of Kaizen's sandbox controller."
+        ]
+      }
+    ]
+  },
+  "1.4.3": {
+    "version": "1.4.3",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.4.3/release-notes",
+      "commit": "e466370c123bbe1e4325334134274f11874cab19",
+      "tree": "50cbd323ab083f3aa1b0c3901a0a8db809c59a5f",
+      "publishedAt": "2026-12-09T00:28:16.181Z",
+      "pageSha256": "7bd451d01c7e80ead6f76ff641850d1f73a30a86441abb13513fc09b498baf47"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Shipped extension catalog, safer Graphiti upgrades, model deployment improvements, content policy authoring, and security updates."
+        ]
+      },
+      {
+        "heading": "Before upgrading",
+        "category": "upgrade",
+        "items": [
+          "Air-gapped sites moving an ontology. Load the new Graphiti and Neo4j images into the mirror and keep the previous images until the move succeeds. See Move an ontology to a new release.",
+          "Update clients that replace a content policy constraint. SDK 1.4.3 requires expected_version for update_constraint(). Direct API callers must send that version in If-Match. A stale version returns HTTP 412. See Change a constraint.",
+          "Update llama.cpp file paths for native and Docker deployments. Put files named by chat_template_file, grammar_file, or json_schema_file under the model's directory and set those options to relative paths before redeploying."
+        ]
+      },
+      {
+        "heading": "Action required after upgrading",
+        "category": "upgrade",
+        "items": [
+          "Redeploy apps and models on older images. A platform Helm upgrade keeps their deployments on the images they already use. Identify the affected workloads and redeploy them before finishing post-upgrade verification. Follow each app's data-preservation instructions, because App Garden Stop deletes stored deployment data. See Refresh app and model images after an upgrade.",
+          "Clusters set up with Kamiwaza Kubernetes Setup (KKS): back up the new Secrets encryption key. KKS for 1.4.3 encrypts Kubernetes Secrets at rest by default on Linux. The first run on an existing cluster generates a key in /etc/k0s/encryption-config.yaml, restarts the k0s controller once and rewrites every Secret; helm upgrade does not do this. The k0s controller must be running for that run: KKS stops without generating a key when it can't read the cluster's etcd membership. Back the file up apart from your etcd backups: k0s backup does not include it, and without it a restored cluster cannot read its Secrets. A cluster that already has its own encryption configuration is left as it is. See On a cluster built with KKS.",
+          "Move SQL queries off data sources with an enforced constraint. Content policy now refuses a SQL query to a data source with an enforced constraint, with HTTP 403, before it reaches the connector: \"Content policy is attached to this data source, and SQL queries to it can't be filtered yet.\" A query's columns are whatever the caller's SQL produced, so its rows can't be filtered. Browse, search and fetch are filtered as before. If users or agents query such a data source, have them use search and fetch. See Restrict a Data Source."
+        ]
+      },
+      {
+        "heading": "Security",
+        "category": "security",
+        "items": [
+          "Shorter console access tokens. Newly issued tokens on the default profile last one hour by default when the Keycloak initialization job is enabled. Existing tokens keep their original expiry. See Sign-out and issued access tokens.",
+          "Stored external model credentials. New and existing chart-managed Fernet key Secrets are immutable. The installer preserves the existing key when it marks the Secret immutable.",
+          "llama.cpp model deployments. Native and Docker deployments refuse configurations that enable llama-server's built-in agent tools. A refused configuration leaves any running deployment in place during replacement.",
+          "Dependency updates. Runtime and extension images include security updates for system and application dependencies."
+        ]
+      },
+      {
+        "heading": "Fixes and improvements",
+        "category": "fixes",
+        "items": [
+          "Shipped extension catalog. The installer imports App Garden, Tool Shed, and connector entries from the catalog image. Online App Garden discovery is off by default. See Shipped extension catalog.",
+          "Graphiti ontology moves report the rollout result. The direct runtime waits for the replacement pods. It restores the previous release when the rollout fails before new code can reach the data. If new code might have reached the data, it keeps the new release and reports the failure.",
+          "Content policy authoring. Administrators can create and edit templates and constraints in the console, try rules on sample records, and attach an existing constraint from the data source's Policies panel. See Write a Template and Restrict a Data Source.",
+          "Model launches retry a temporary Kubernetes storage timeout. Core retries the creation of the Deployment or Service for a tenant model. A persistent timeout still fails the launch.",
+          "External model configuration and errors. Configuration edits apply to running external deployments. When the provider refuses a request, the platform returns the provider's error message and a request ID.",
+          "App Garden failure and stop messages. A failed launch shows the Kubernetes refusal reason and deployment ID. App Garden Stop confirmations warn that the operation deletes stored deployment data.",
+          "Redeploying a model can replace its running deployment. When a model already has a running deployment, the deploy dialog offers Replace, which stops that deployment and then deploys the configuration you chose, or Deploy alongside, which keeps it running as before. Until the new deployment is ready, the model is unavailable. Administrators can do the same through the API with POST /api/serving/deployment/{deployment_id}/replace. A deployment waiting for capacity now shows the scheduler's reason under its status, and a stop shows a Stopping chip and then a confirmation. See Replacing a deployment and Stopping a deployment.",
+          "Run Kamiwaza behind an outbound HTTP proxy. The new value global.outboundProxy (http, https, noProxy, addresses) gives the core API, the scheduler, the Ray head and workers and the retrieval streamer the proxy, with a default NO_PROXY that keeps calls inside the cluster off it. Under Istio the chart also adds the proxy's IP addresses to those pods' sidecar exclusion, so a CONNECT reaches the proxy instead of getting 404 from the sidecar; a proxy named by hostname needs its addresses in addresses. core.extraEnv, which some sites set for a proxy, was never read, and the install notes now warn when it is set. See Outbound HTTP proxy.",
+          "Kubernetes Secrets are encrypted at rest on KKS clusters. Linux clusters built or rerun with KKS store Secrets encrypted in etcd, with a key generated on the controller host. global.secretsEncryption.enabled: false in the values passed to KKS leaves it off.",
+          "The SDK's SQLite connector example answers queries only. It no longer browses, searches or labels rows. To filter a source by user, build search and fetch into its connector.",
+          "Kaizen 0.9.38. Users can see why a chat turn is missing a platform credential. Chat tools that require platform roles are available to callers with those roles. Long conversations and compaction report progress reliably.",
+          "Other bundled extension updates. Graphiti 2.8.29, Milvus 2.4.41, OmniParse 2.5.23, DDE 2.7.13, Connector Builder 0.4.9, Skills Library 0.6.10, Hello Web 1.0.6, Google Workspace 0.2.9, and Microsoft 365 0.2.11."
+        ]
+      },
+      {
+        "heading": "Deprecated",
+        "category": "deprecations",
+        "items": [
+          "The retired core.templates.sync options, including localMode.enabled, have no effect from 1.4.3 and are removed in 1.5. The stage and catalogVersion options still apply.",
+          "The old local catalog lists core.templates.apps, core.templates.tools, and core.templates.connectors also have no effect. Use core.extensionCatalog.include to select shipped entries. Manage custom extensions and connectors through their registration workflows."
+        ]
+      }
+    ]
+  },
+  "1.4.4": {
+    "version": "1.4.4",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.4.4/release-notes",
+      "commit": "ab8fdda2a495e730bbca65e51c03613a8fafd418",
+      "tree": "fc49355b36c671859738de790cccdb54b7cd4436",
+      "publishedAt": "2026-12-15T07:12:49.511Z",
+      "pageSha256": "31e8373bc0d78a50ba4e7bca896ab5ee5ad495624c543ac5b332153dac364b2d"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Security updates, Kaizen sandbox hardening, and fixes for document parsing, registry upgrades, streamed model calls and model scheduling."
+        ]
+      },
+      {
+        "heading": "Security",
+        "category": "security",
+        "items": [
+          "Updated the base images for Core, the standard frontend and the diffusion engine with the latest OpenSSL fixes, and updated a frontend dependency.",
+          "Updated the vLLM engine images with the latest glibc fixes.",
+          "Image scanners now report the Bouncy Castle 1.87 that the standard Keycloak image already contained, not 1.86.",
+          "Updated the Kubernetes client libraries in the Kamiwaza operators.",
+          "In Kaizen 0.9.42, code run in a sandbox can no longer reach the Kaizen API directly.",
+          "Each Kaizen sandbox is used once and then deleted."
+        ]
+      },
+      {
+        "heading": "Fixes and improvements",
+        "category": "fixes",
+        "items": [
+          "Kaizen Chat cites the source passage when a small local model quotes it but leaves out the citation marker.",
+          "OmniParse 2.5.25 no longer hangs on a scanned PDF or a PDF with a picture, and it keeps idle connections open longer.",
+          "Upgrading the registry on a multi-node cluster no longer fails with \"Progress deadline exceeded\".",
+          "Streamed model calls to vLLM deployments through Core no longer fail with \"Only 'application/json' is allowed\".",
+          "Changing the allocation verification mode no longer fails model launches or leaves them stuck in Pending, except when you switch away from configMap.",
+          "In readinessGate mode, Core detects and audits a forged allocation label.",
+          "On a GreyMatter install with global.greymatter.sidecarEnrollment.sidecarResourceRead turned off, Core no longer logs a 403 warning when it enrolls sidecars.",
+          "The installer grant check has its own setting, core.installerGrantCheck.enabled. Set it explicitly: when it is unset, the check follows core.prerequisitesCheck.enabled, a deprecated fallback.",
+          "The air-gapped field kit restores image tags lost in an image transfer, adds a backup script for in-place upgrades, and has rewritten install and upgrade guides."
+        ]
+      }
+    ]
+  },
+  "1.4.5": {
+    "version": "1.4.5",
+    "baseline": null,
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.4.5/release-notes",
+      "commit": "b5451fd89e1fd60e138c7d7c3e3ef256da516e80",
+      "tree": "b08bf281a6913956b5defcd32da3db938d1149ad",
+      "publishedAt": "2026-12-21T01:32:12.699Z",
+      "pageSha256": "3ec40be8edcdbfdfc49ae71feeeff9d3ac32d9d1cb01b8ed179742fc24d84be8"
+    },
+    "sections": [
+      {
+        "heading": "Summary",
+        "category": "summary",
+        "items": [
+          "Security updates (including Keycloak 26.8.3 and vLLM 0.34.0), new extension releases and install fixes."
+        ]
+      },
+      {
+        "heading": "Action required after upgrading",
+        "category": "upgrade",
+        "items": [
+          "Redeploy apps and models on older images. A platform Helm upgrade keeps their deployments on the images they already use, so the vLLM, llama.cpp and extension fixes below reach a running workload only after a redeploy. Follow each app's data-preservation instructions, because App Garden Stop deletes stored deployment data. See Refresh app and model images after an upgrade. A workroom's own OmniParse instance keeps the release it was created with: recreate it with its current settings to get OmniParse 2.5.29. See Size and place an OmniParse instance.",
+          "Existing vector DBs keep their Milvus service release. A vector DB created before the upgrade does not get Milvus service 2.4.45. Do not recreate a vector DB only for this update: a recreated vector DB starts empty, and its data must be loaded again. See CPU and Memory.",
+          "Kubernetes with Istio: if your Istio Gateway has a port-80 server, set tls.httpsRedirect: true on it. Without the redirect, port 80 can serve the platform over plain HTTP. The redirect also answers load-balancer health checks and ACME HTTP-01 challenges on port 80: first point health checks at another port, and issue the certificate another way, such as DNS-01. A Gateway with no port-80 server, as the hardened profile requires, needs no change. See Istio and the ingress gateway."
+        ]
+      },
+      {
+        "heading": "Security",
+        "category": "security",
+        "items": [
+          "Updated Keycloak to 26.8.3, including the FIPS image, with a fix for a critical security bug. The FIPS image keeps OpenSSL FIPS provider 3.4.0.",
+          "Updated LiteLLM in Core to 1.112.9, and urllib3 to 2.8.1 and Starlette to 1.11.2 in Core, OmniParse, Kaizen and the Google and Microsoft 365 connectors. DDE gets Starlette 1.11.2.",
+          "Updated glibc to 2.44-r34 or later in the standard frontend and Keycloak user setup images, and in the llama.cpp, Kaizen, DDE, connector and supporting service images, including etcd, SeaweedFS, PostgreSQL, Envoy, the bundled embedding model, and the NGINX and OPA FIPS images.",
+          "Rebuilt the Go programs in the extension and placement operators, the registry FIPS image, the model fetcher, the extension catalog and other supporting images with Go 1.27.5 and the latest golang.org/x/net. FIPS images keep OpenSSL FIPS provider 3.4.0. Kaizen's sandbox controller keeps its earlier build.",
+          "Updated vLLM to 0.34.0 for NVIDIA GPUs, including the FIPS and arm64 images, with the latest vLLM security fixes.",
+          "Rebuilt the llama.cpp CPU, CUDA 12, CUDA 13 and AMD images with OpenSSL 4.0.4, and rebuilt the CPU, CUDA and FIPS images with the glibc update. The llama.cpp version does not change.",
+          "Updated the FIPS frontend image to OpenSSL 4.0.4 and Node.js 22.24.0, on the same OpenSSL FIPS provider 3.4.0.",
+          "Updated the vram-plugin to v0.2.25-maint (Go 1.26.12, gRPC 1.84.1, OpenSSL 4.0.4, glibc 2.44-r38). The plugin code does not change.",
+          "Rebuilt the SpiceDB FIPS image with OpenSSL 4.0.4.",
+          "Skills Library 0.6.19 updates Next.js to 15.5.31 and Node.js to 22.24.0, and its FIPS frontend image to OpenSSL 4.0.4.",
+          "OmniParse 2.5.29 updates fastmcp to 4.2.9.",
+          "Kaizen 0.9.47 updates Node.js to 22.24.0 in the pi sidecar and sandbox worker, and the copy of tar that node-gyp bundles in the pi sidecar to 8.1.5. npm's own bundled tar stays at 7.5.24 in both images. It builds the sandbox's browser streaming server with chi 5.4.0 and Go 1.27.5.",
+          "Milvus service 2.4.45 updates the Milvus runtime to Go 1.27.5 and the latest golang.org/x/net and glibc, and uses the updated etcd and SeaweedFS FIPS images.",
+          "DDE 2.7.19, Google connector 0.2.17 and Microsoft 365 connector 0.2.19 carry the Python package and glibc updates above.",
+          "Connector Builder 0.4.19 updates glibc in the standard Connector Builder and data connector runtime images. Its FIPS images keep their glibc.",
+          "Updated domutils to 4.1.0 in the offline documentation image."
+        ]
+      },
+      {
+        "heading": "Fixes and improvements",
+        "category": "fixes",
+        "items": [
+          "Arrow Flight data retrieval works in tenant installs when the chart generates the certificates. Before, job creation failed with HTTP 503.",
+          "The Keycloak user setup job waits for the database schema before it runs.",
+          "A new optional install check, global.istio.requireNamespaceInjection, stops the install when the release namespace is not enrolled in the Istio mesh. The Helm identity must be allowed to read the namespace. Offline renders such as helm template skip the check.",
+          "FIPS installs deploy the FIPS builds of Skills Library 0.6.19, OmniParse 2.5.29, DDE 2.7.19 and the Google and Microsoft 365 connectors."
+        ]
+      }
+    ]
+  },
+  "1.5.0": {
+    "version": "1.5.0",
+    "baseline": "1.4.4",
+    "source": {
+      "url": "https://docs.kamiwaza.ai/1.5.0/release-notes",
+      "commit": "7b35a66721a4f5eb03efa095b79e1a6327011b48",
+      "tree": "8d55b6c6379cf5ae6b73f2e03f3cfd8470d01824",
+      "publishedAt": "2026-12-18T05:21:10.897Z",
+      "pageSha256": "13bc7976c657173229e4214eed0388675812987bb9cc88735c2102ae9c3134f4"
+    },
+    "sections": [
+      {
+        "heading": "New in 1.5.0 / Agent gateway (early release)",
+        "category": "features",
+        "items": [
+          "The agent gateway puts the tools and models your agents use behind one governed entry point. It is off by default and runs on Istio installs. Read Agent Gateway before you turn it on.",
+          "One MCP endpoint for every tool. A gateway serves Kamiwaza Tool Shed tools and the tools of outside MCP servers through one MCP endpoint. Admins approve new outside tools and control which addresses the gateway may reach. See External network access for MCP servers.",
+          "Every call is checked per person. Each call is authorized, limited and audited as the person who made it. Access is granted per person or group.",
+          "Usage limits. Limit model and tool calls per person, group, model or tool. Each user sees what is left under My usage.",
+          "Workroom tools stay in the workroom. Only a workroom's members and administrators can see and call its tools.",
+          "Models without a redeploy. An admin can bind a running vLLM, llama.cpp or MLX model, or an outside provider, to a gateway without redeploying it. For a model running in its own Kubernetes Pod, Gateway only sends every call through a gateway.",
+          "FIPS proxy. The gateway proxy is a FIPS build, pinned by digest and shipped in the release and the field kit."
+        ]
+      },
+      {
+        "heading": "New in 1.5.0 / Customer telemetry",
+        "category": "features",
+        "items": [
+          "Telemetry to your own collector. Core exports traces, metrics and logs over OTLP to an OpenTelemetry Collector that you run, and instrumented extensions export metrics and traces. Extension logs and Kaizen audit records stay in pod logs, so the collector also reads pod logs. See Collect Kamiwaza telemetry.",
+          "Request tracing in Core. With tracing on, Core traces API requests and its outgoing HTTP and database calls, and reports request latency metrics.",
+          "Workroom attribution. Core can tag request spans, logs and audit events with the workroom they belong to.",
+          "Fewer secrets in logs. Core and Kaizen remove query strings, such as OAuth codes, from HTTP access logs."
+        ]
+      },
+      {
+        "heading": "New in 1.5.0 / Image generation",
+        "category": "features",
+        "items": [
+          "Diffusion engine. A diffusion model reports its style adapters and how many source images it takes, and Qwen Image 2.1 runs on its own engine image. See Diffusion Engine.",
+          "FIPS diffusion builds on NVIDIA amd64 and AMD gfx1151.",
+          "External image engines. An image model that runs outside the cluster can be registered as an OpenAI-compatible endpoint. See External image engines."
+        ]
+      },
+      {
+        "heading": "New in 1.5.0 / App Garden and extensions",
+        "category": "features",
+        "items": [
+          "New extension versions. Every catalog extension moves to a new version: kaizen 0.11.0, connector-builder 0.5.8, google 0.3.0, m365 0.3.0, service-graphiti 2.9.0, service-milvus 2.5.18, skills-library 0.7.0, tool-data-connector-runtime 0.5.8, tool-kamiwaza-dde 2.8.0, tool-omniparse 2.6.21 and hello-web 1.1.1.",
+          "Kaizen v3 is removed. Kaizen (catalog name kaizen) replaces it. See Changes from 1.4."
+        ]
+      },
+      {
+        "heading": "Changes from 1.4",
+        "category": "changes",
+        "items": [
+          "Read Upgrade Kamiwaza before you upgrade from 1.4. It has the steps for each change below."
+        ]
+      },
+      {
+        "heading": "Changes from 1.4 / Action required",
+        "category": "upgrade",
+        "items": [
+          "Back up first. There is no rollback to 1.4. Take a pg_dumpall backup of every Kamiwaza database before you upgrade. See Before you start and No rollback from 1.5 to 1.4.",
+          "Remove Kaizen v3 before you upgrade. 1.5 cannot install, run or restore Kaizen v3 (Kaizen (Legacy), catalog name kaizen-legacy), and its data is not migrated to Kaizen. A Kaizen v3 deployment made before 1.3 can run under another name, so identify each one by its images. See Kaizen v3 is removed.",
+          "Check owner bundles with CUDA bindings. A cuda binding without runtimeClassName makes its whole bundle fail to load. Run the published-bundle check before you upgrade.",
+          "Stopping an app or tool through the API deletes its data. On the direct extension runtime, the default, stopping a deployment with DELETE /api/apps/deployment/<id> or DELETE /api/tool/deployment/<id> now deletes its storage. Back up first, and update scripts that expect to keep it. See After the upgrade.",
+          "Air-gapped and mirrored installs: extension images follow global.imageRegistryPrefix. App Garden extension images now pull from your registry, like the platform images. A connected site whose registry holds only the platform images sets core.scheduler.extensionImageRelocateRegistry: ghcr.io/kamiwaza-ai/releases/kamiwaza. See Before you start.",
+          "Check extension origins. Review deployments and clients that set KAMIWAZA_API_URL, KAMIWAZA_PUBLIC_API_URL or KAMIWAZA_ORIGIN. An install that keeps the extension operator must upgrade it to v1.4.2 or later before Core 1.5. See Platform origins of extensions.",
+          "Runtime paths must use the canonical spelling. An extension whose stored /runtime/ prefix is not canonical, such as /runtime/Apps/, percent-encoding, repeated slashes or .. segments, stops routing. On the direct extension runtime Core logs a warning naming it at startup; with the extension operator it logs nothing, so check extension paths before you upgrade. To restore it, delete it and deploy it again without a path override. Back up its data first: redeploying deletes the extension's data and generated secrets (see Platform origins of extensions). A No Workroom extension can instead be given an allowed custom path outside /runtime/. See Routing Configuration API.",
+          "Apps and tools have fixed routing prefixes. A custom apps or tools routing prefix saved by 1.4 is ignored, and requests under it get HTTP 403. To move an app or tool to /runtime/apps/ or /runtime/tools/, delete it and launch it again, then update client URLs. Back up each one's data first: redeploying deletes the extension's data and generated secrets (see Platform origins of extensions). See Routing Configuration API.",
+          "Tenant model options. Diffusion and whisper.cpp deployments refuse engine_args that sets options, and vLLM vision models count vision-encoder memory, so a model can stop fitting its binding. See Engine options.",
+          "FIPS installs: redeploy diffusion models so they move to the FIPS image. A running diffusion model keeps running, but Core does not start it again until it is redeployed.",
+          "Istio with experimental platform authentication. If you set global.ingress.gateway.platformAuth.enabled: true, also set global.ingress.gateway.platformAuth.experimentalAcknowledged: true before you upgrade. See Gateway authorization.",
+          "Generated edge certificates. If Kamiwaza generates your edge certificate, back up the certificate and key before you upgrade. With GitOps, run a full sync with hooks enabled."
+        ]
+      },
+      {
+        "heading": "Changes from 1.4 / Other changes",
+        "category": "changes",
+        "items": [
+          "Model allocation verification defaults to configMap. Installs on the new default no longer need the installer's pods/status patch grant; installs that keep readinessGate still do. Model Pods get a small allocation-check container. See Allocation verification.",
+          "A hand-set KAMIWAZA_ORIGIN must be a bare origin. Core refuses to start when it has a path or query. The chart sets it from global.domain. See Domain and Origin.",
+          "Milvus refuses the Woodpecker write-ahead log. Kamiwaza never selects it; only a configuration edited by hand is affected."
+        ]
+      },
+      {
+        "heading": "Changes from 1.4 / Fixes",
+        "category": "fixes",
+        "items": [
+          "Model downloads. FIPS installs download Hugging Face files over 50 GB, cancelling or deleting a download stops it, and a failed download no longer shows as completed.",
+          "DGX Spark. GB10 GPUs are detected, NVFP4 models no longer crash the host at startup, and FP8 block models load on arm64 vLLM.",
+          "Document import and search. An import reports files that failed or were indexed short, a failed job no longer leaves vectors behind, and unified search applies metadata filters to vector results.",
+          "Kaizen. Queued turns start, and Interrupt clears them.",
+          "OpenShift on ROSA. Delegated workloads no longer hold at HTTP 503 when the cluster's token issuer is a public URL.",
+          "App Garden stops offering extensions that were removed from the catalog."
+        ]
+      },
+      {
+        "heading": "Deprecated",
+        "category": "deprecations",
+        "items": [
+          "A tensor_parallel_size other than 1 in engine_args on the decision runtime and native ASR is ignored with a warning. A later release refuses it.",
+          "Installs with a native receiver or multi-host and no core.inferenceResources.allocationVerification set keep readinessGate with a warning. Set a mode before 1.6.0."
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "category": "known-issues",
+        "items": [
+          "Agent gateway limits. See Limits in 1.5.",
+          "Switching core.inferenceResources.allocationVerification away from configMap fails a model launch in progress, and running models need a redeploy afterwards. Make the change when no model is launching."
+        ]
+      }
+    ]
+  }
+}

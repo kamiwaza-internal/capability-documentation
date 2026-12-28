@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {releaseFiles} from './kit-release-notes.mjs';
 import {toZip} from './evidence-files.mjs';
 import {assertPublicOutputSafe} from './public-output-privacy.mjs';
 import {releaseMapRecipes} from './release-recipe-map.mjs';
@@ -106,10 +107,11 @@ function discoveryFiles(records) {
   ];
 }
 
-export function agentKit(files, identity) {
+export function agentKit(files, identity, pair) {
+  const notes = releaseFiles(identity.version, pair);
   const records = sources(files);
   const manifest = {
-    schema: 'kamiwaza-offline-agent-kit.v1', ...identity,
+    schema: 'kamiwaza-offline-agent-kit.v1', ...identity, releaseNotes: notes.manifest,
     skill: {name, version, sha256: sha(skill)},
     sources: records.map(({path, sha256}) => ({path, sha256})),
   };
@@ -121,6 +123,9 @@ export function agentKit(files, identity) {
     files.find(file => file.name === 'AGENTS.md')?.data ?? '',
   ].join('\n\n');
   const contents = files.filter(file => !['AGENTS.md', 'CLAUDE.md'].includes(file.name));
+  const intro = contents.findIndex(file => file.name === 'README.md');
+  if (intro >= 0) contents[intro] = {name: 'README.md', data: contents[intro].data + '\n## Release comparison\n\n' + notes.guide + '\n'};
+  contents.push(...notes.files);
   // Keep root snapshot records available to existing consumers. Index the source only once.
   for (const {name, data} of files) {
     if (name === 'verification.json') contents.push({name: 'machine-readable/' + name, data});

@@ -9,6 +9,7 @@ import {validateLocalStamps} from './local-stamps.mjs';
 import {validateReleaseStamps} from './release-stamps.mjs';
 import {validateDescriptions} from './project-descriptions.mjs';
 import {agentsMd, evidenceDocument, evidenceVersions, recordVersion, summaryDocument, toMarkdown} from '../src/evidence.mjs';
+import {notesBytes} from './kit-release-notes.mjs';
 import {agentKit} from './agent-kit.mjs';
 import {toPdf} from './evidence-files.mjs';
 import {loadReleaseCorpora} from './release-corpora.mjs';
@@ -261,6 +262,8 @@ export default function bundlePlugin() {
     emitEvidence(data, releaseStamps, outDir, descriptions?.descriptions, guidance, streams, corpora, loadVerificationReports(), releaseWork, releaseMap);
     if (data.schema !== 9 && releaseWork.some(work => work.fresh?.release.recipeInventory)) appendFileSync(join(outDir, 'llms.txt'), '\nNative cycle schema 9 may appear in target-work downloads as native-cycle-projection.json. Preserve original observation builds, unknown source bindings, carry assumptions and recipe definition hashes. Native carry is not fresh execution or release verification.\n');
     stageVerificationSnapshots(pathToFileURL(outDir + '/'));
+    writeFileSync(join(outDir, 'release-notes.json'), notesBytes);
+    appendFileSync(join(outDir, 'llms.txt'), '/release-notes.json lists version-specific published product changes. Use each record only for its named version. Release notes do not establish verification.\n');
     appendFileSync(join(outDir, 'llms.txt'),
       '/verification/value-streams/index.json lists current approved snapshots by release, highest version first, with JSON and ZIP hashes. Operation links are discovery metadata only. Check the exact snapshot, recipe revision, definition hash and scope. A recipe pass grants no capability stamp or human release approval.\n');
     // New report submissions contain only PDF + MD. Historical URLs remain available.

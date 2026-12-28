@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild kits when the docs publication follows the evidence snapshot.
+  schedule:
+    - cron: '23 7 * * *'
 
 permissions:
   contents: read
@@ -52,6 +55,9 @@ jobs:
         env:
           PUBLICATION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/preserve-history.mjs
+      - name: Refresh published release notes for known versions
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node scripts/sync-release-notes.mjs
       - run: npm run build
       - name: Verify staged release verification JSON
         run: node scripts/stage-verification-snapshots.mjs --check
@@ -120,6 +126,7 @@ jobs:
         run: |
           mkdir -p build
           tar -xf "$RUNNER_TEMP/deployed-pages/artifact.tar" -C build
+          cp build/release-notes.json data/release-notes.json
           npm run check:release-corpus
           node scripts/stage-verification-snapshots.mjs --check
           node scripts/check-deployed-downloads.mjs
