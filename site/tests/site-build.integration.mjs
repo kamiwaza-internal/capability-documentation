@@ -98,6 +98,7 @@ test('BUILD-1 real static build renders public claims safely and excludes siblin
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-site-integration-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../verification/release-mappings/1.4.6.json'), join(root, 'verification/release-mappings/1.4.6.json'));
   cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/current-verification', ...['1.3.4-2026-10-21', '1.3.4-2026-10-21-retirement', '1.3.4-2026-10-22', '1.3.4-2026-10-22-oauth', '1.3.4-2026-10-22-markings'].map(name => `static/verification-results/${name}`), 'docusaurus.config.js', 'package.json', 'package-lock.json']) {
     cpSync(join(source, path), join(site, path), {recursive: true,
@@ -179,6 +180,7 @@ test('BUILD-2 pre-release evidence renders separate date axes, gaps and no relea
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-site-prerelease-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../verification/release-mappings/1.4.6.json'), join(root, 'verification/release-mappings/1.4.6.json'));
   cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/current-verification', ...['1.3.4-2026-10-21', '1.3.4-2026-10-21-retirement', '1.3.4-2026-10-22', '1.3.4-2026-10-22-oauth', '1.3.4-2026-10-22-markings'].map(name => `static/verification-results/${name}`), 'docusaurus.config.js', 'package.json', 'package-lock.json']) {
     cpSync(join(source, path), join(site, path), {recursive: true,
@@ -250,6 +252,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-site-release-cards-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../verification/release-mappings/1.4.6.json'), join(root, 'verification/release-mappings/1.4.6.json'));
   cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src', 'scripts', 'data', 'static/favicon.svg', 'static/verification-results', 'docusaurus.config.js', 'package.json', 'package-lock.json'])
     cpSync(join(source, path), join(site, path), {recursive: true});
@@ -462,6 +465,7 @@ test('BUILD-4 native automatic intake renders every evidence axis and keeps hist
   const source = fileURLToPath(new URL('..', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'capability-native-publication-'));
   const site = join(root, 'site');
+  cpSync(join(source, '../verification/release-mappings/1.4.6.json'), join(root, 'verification/release-mappings/1.4.6.json'));
   cpSync(join(source, '../plugins/capability-grounding'), join(root, 'plugins/capability-grounding'), {recursive: true});
   for (const path of ['src','scripts','data','static','docusaurus.config.js','package.json','package-lock.json'])
     cpSync(join(source, path), join(site, path), {recursive: true,
