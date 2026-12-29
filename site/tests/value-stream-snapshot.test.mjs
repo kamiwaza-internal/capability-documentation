@@ -115,6 +115,14 @@ function renameStream(snapshot, to) {
   return stream;
 }
 
+test('a missing reviewed release cannot fall back to a legacy inventory', () => {
+  const snapshot = publishedSnapshot();
+  snapshot.recipeMap.release = '999.999.999';
+  assert.throws(() => snapshotRelease(snapshot), /Missing reviewed release mapping/);
+  snapshot.recipeMap.release = '1.4.0';
+  assert.equal(snapshotRelease(snapshot).release, '1.4.0');
+});
+
 test('accepts Linear-inventory parent stream IDs and groups their recipes under the full parent', () => {
   const snapshot = publishedSnapshot();
   snapshot.recipeMap.release = '1.3.0'; // Legacy release without a reviewed mapping.

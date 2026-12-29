@@ -54,6 +54,10 @@ export function validateReleaseRecipeMap(map, publication) {
   requireValue(map.streams.length > 0 && Number.isSafeInteger(map.sourceStreamCount) &&
     map.sourceStreamCount >= map.streams.length, 'Invalid mapped stream inventory count');
   const reviewedParents = parents[map.release] ? new Map(parents[map.release]) : null;
+  // The first reviewed release definition was 1.4.1. A missing definition
+  // after that point must never silently restore prefix-only validation.
+  const legacy = map.release.startsWith('0.') || /^1\.(?:[0-3]\.\d+|4\.0)$/.test(map.release);
+  requireValue(reviewedParents || legacy, 'Missing reviewed release mapping');
   const reviewedStreams = reviewedParents && new Set(reviewedParents.values());
   for (const stream of map.streams) {
     shape(stream, ['id', 'title', 'recipes']);
