@@ -127,27 +127,55 @@ test('a newer version or newer baseline never retargets the historical release s
   assert.deepEqual(after,before);
 });
 
-test('CLI uses checkout freshness while preserving immutable main history', t => {
+function cliFixture(t, targetVersion) {
   const root=mkdtempSync(join(tmpdir(),'capability-intake-cli-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   mkdirSync(join(root,'site/data'),{recursive:true});
   const write=(name,value)=>writeFileSync(join(root,'site/data',name),JSON.stringify(value));
-  const source=base(),candidate=nativePublication();
-  source.work.releases=[{...source.work.releases[0],version:'1.4.0'}];
+  const source=base();
+  source.work.releases=targetVersion ? [{version:targetVersion}] : [];
   write('publication.json',source.publication);write('release-corpora.json',source.corpora);write('release-work.json',source.work);
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:'pipe'});
   git('init');git('add','.');
   git('-c','user.name=Drew','-c','user.email=drew@kamiwaza.ai','commit','-m','Fixture');
   git('update-ref','refs/remotes/origin/main','HEAD');
-  const newer=structuredClone(candidate);newer.releases[0].id='1.4.0-prerelease-r11';newer.releases[0].publicationRevision=11;
-  const applied=intakePublication(source,newer,review);
-  for(const [path,content] of applied.files){mkdirSync(join(root,path,'..'),{recursive:true});writeFileSync(join(root,path),content);}
-  const before=readFileSync(join(root,'site/data/release-work.json'),'utf8');
   const plan=join(root,'candidate.json');
   const run=(payload,...args)=>{
     writeFileSync(plan,JSON.stringify({payload}));
     return spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/intake-publication.mjs',import.meta.url)),plan,...args],{cwd:root,encoding:'utf8'});
   };
+  return {root, source, run, write, git};
+}
+
+for (const path of ['catalog', 'target work']) {
+  test(`legacy ${path} accepts 1.4.x and rejects 1.5+ before writing`, t => {
+    for (const version of ['1.4.9', '1.5.0', '1.10.0', '2.0.0']) {
+      const target = path === 'target work';
+      const {run, git} = cliFixture(t, target ? version : null);
+      const candidate = nativePublication(version);
+      validatePublication(candidate);
+      const result = run(candidate, review.url, review.createdAt);
+      if (version === '1.4.9') {
+        assert.equal(result.status, 0, result.stderr);
+        assert.deepEqual(JSON.parse(result.stdout).files, target
+          ? ['site/static/fresh-projections/1.4.9/native-r10.json', 'site/data/release-work.json']
+          : ['site/data/publication.json']);
+      } else {
+        assert.notEqual(result.status, 0, version);
+        assert.match(result.stderr, /Kajiya Releases/);
+        assert.equal(git('status', '--porcelain', '--untracked-files=all', '--', 'site'), '');
+      }
+    }
+  });
+}
+
+test('CLI uses checkout freshness while preserving immutable main history', t => {
+  const {root, source, run, write} = cliFixture(t, '1.4.0');
+  const candidate=nativePublication();
+  const newer=structuredClone(candidate);newer.releases[0].id='1.4.0-prerelease-r11';newer.releases[0].publicationRevision=11;
+  const applied=intakePublication(source,newer,review);
+  for(const [path,content] of applied.files){mkdirSync(join(root,path,'..'),{recursive:true});writeFileSync(join(root,path),content);}
+  const before=readFileSync(join(root,'site/data/release-work.json'),'utf8');
   for(const args of [[],[review.url],[review.url,'invalid-date'],[review.url,'2019-01-01T00:00:00Z'],[review.url,'2099-01-01T00:00:00Z']]){
     const rejected=run(newer,...args);
     assert.notEqual(rejected.status,0);
