@@ -1,4 +1,4 @@
-import reviewed146 from '../../verification/release-mappings/1.4.6.json' with {type: 'json'};
+import parents from './reviewed-parents.mjs';
 import {assertPublicOutputSafe, unsafePublicText} from './public-output-privacy.mjs';
 import {id, list, requireValue, shape, text, unique} from './local-stamps.mjs';
 
@@ -9,11 +9,6 @@ const title = value => {
   text(value);
   requireValue(!unsafePublicText(value), 'Unsafe recipe map title');
 };
-
-// A recipe keeps its ID when the 1.4.6 persona inventory changes its parent.
-const parents146 = new Map(reviewed146.streams.flatMap(stream =>
-  stream.recipes.map(recipe => [recipe.id, stream.id])));
-const streams146 = new Set(parents146.values());
 
 function validateRecipe(recipe, stream, included, reviewedParents) {
   shape(recipe, ['id', 'title', 'definitionRevision', 'definitionSha256', 'sourceCommit', 'steps']);
@@ -58,10 +53,11 @@ export function validateReleaseRecipeMap(map, publication) {
   list(map.streams, 100);
   requireValue(map.streams.length > 0 && Number.isSafeInteger(map.sourceStreamCount) &&
     map.sourceStreamCount >= map.streams.length, 'Invalid mapped stream inventory count');
-  const reviewedParents = map.release === reviewed146.release ? parents146 : null;
+  const reviewedParents = parents[map.release] ? new Map(parents[map.release]) : null;
+  const reviewedStreams = reviewedParents && new Set(reviewedParents.values());
   for (const stream of map.streams) {
     shape(stream, ['id', 'title', 'recipes']);
-    requireValue(reviewedParents ? streams146.has(stream.id) : streamId.test(stream.id), 'Invalid parent value stream ID');
+    requireValue(reviewedStreams ? reviewedStreams.has(stream.id) : streamId.test(stream.id), 'Invalid parent value stream ID');
     title(stream.title);
     list(stream.recipes, 100);
     requireValue(stream.recipes.length > 0, 'Empty mapped value stream');

@@ -27,7 +27,7 @@ function readPinned(snapshot) {
 
 function fixture({exclusions, partial = false, version = release, parent = stream} = {}) {
   const title = 'Synthetic ' + parent;
-  const ids = parent === operator ? ['rebac-decisions-sdk'] : ['local-users', 'pat-lifecycle', 'session-revocation'];
+  const ids = parent === operator ? ['rebac-decisions-sdk'] : ['local-user-administration-sdk', 'personal-access-token-lifecycle-sdk', 'session-revocation-sdk'];
   const capabilities = ids.map(id => ({id, title: id}));
   const omitted = parent === operator ? 0 : 1;
   const recipes = capabilities.map(({id}, index) => ({
@@ -147,7 +147,7 @@ test('exclusions reject private text, objects, unknown labels, duplicates and ot
     assert.throws(() => readPinned(fixture({exclusions})), /Invalid list|Unsupported snapshot exclusion/);
   }
   assert.throws(() => readPinned(fixture({exclusions: [], version: '1.4.2'})), /limited to the/);
-  assert.throws(() => readPinned(fixture({exclusions: [], parent: 'SysAdmin:Other'})), /limited to the/);
+  assert.throws(() => readPinned(fixture({exclusions: [], parent: 'SysAdmin:Other'})), /Invalid parent value stream ID/);
 });
 
 test('the historical reader holds a combined stream inventory', () => {

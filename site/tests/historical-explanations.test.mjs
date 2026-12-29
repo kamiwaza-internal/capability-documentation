@@ -69,11 +69,9 @@ test('requires the exact pilot recipe inventory and every row exactly once', () 
 
 test('a separately pinned snapshot with a changed pilot inventory is held', () => {
   const historical = JSON.parse(snapshotBytes);
-  const stream = historical.recipeMap.streams.find(row => row.id === operator);
-  const previous = stream.recipes[0].id;
-  const replacement = operator + ':unapproved';
-  stream.recipes[0].id = replacement;
-  historical.recipeVerifications.find(row => row.id === previous).id = replacement;
+  const stream = historical.recipeMap.streams.find(row => row.id === sysadmin);
+  const removed = stream.recipes.pop();
+  historical.recipeVerifications = historical.recipeVerifications.filter(row => row.id !== removed.id);
   const rewritten = bytes(historical);
   assert.throws(() => read(fixture(), rewritten, {...snapshotPin, sha256: sha(rewritten)}),
     /exactly the pilot recipes/);

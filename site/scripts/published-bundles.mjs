@@ -15,6 +15,7 @@ import {toPdf} from './evidence-files.mjs';
 import {loadReleaseCorpora} from './release-corpora.mjs';
 import {loadReleaseWork} from './release-work.mjs';
 import {validateGuidance} from './sales-guidance.mjs';
+import parents from './reviewed-parents.mjs';
 import {validateReleaseRecipeMap} from './release-recipe-map.mjs';
 import {loadRoadmapVerification, roadmapBlocks, roadmapFilename} from './roadmap-verification.mjs';
 import {validateStreams} from './value-streams.mjs';
@@ -224,7 +225,15 @@ export function emitBundles(publication, out) {
 }
 
 export default function bundlePlugin() {
-  return {name: 'published-evidence-bundles', async postBuild({outDir}) {
+  let parentData;
+  return {name: 'published-evidence-bundles',
+    async contentLoaded({actions}) {
+      parentData = await actions.createData('reviewed-parents.json', JSON.stringify(parents));
+    },
+    configureWebpack() {
+      return {resolve: {alias: {'./reviewed-parents.mjs$': parentData}}};
+    },
+    async postBuild({outDir}) {
     // Keep staticDirectories disabled; copy only the reviewed site icon.
     writeFileSync(join(outDir, 'favicon.svg'), readFileSync(new URL('../static/favicon.svg', import.meta.url)));
     const data = JSON.parse(readFileSync(new URL('../data/publication.json', import.meta.url), 'utf8'));
