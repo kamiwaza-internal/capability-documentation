@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, readdirSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -115,13 +115,23 @@ function renameStream(snapshot, to) {
   return stream;
 }
 
+test('a missing reviewed release cannot fall back to a legacy inventory', () => {
+  const snapshot = publishedSnapshot();
+  snapshot.recipeMap.release = '999.999.999';
+  assert.throws(() => snapshotRelease(snapshot), /Missing reviewed release mapping/);
+  snapshot.recipeMap.release = '1.4.0';
+  assert.equal(snapshotRelease(snapshot).release, '1.4.0');
+});
+
 test('accepts Linear-inventory parent stream IDs and groups their recipes under the full parent', () => {
   const snapshot = publishedSnapshot();
+  snapshot.recipeMap.release = '1.3.0'; // Legacy release without a reviewed mapping.
   const stream = renameStream(snapshot, 'Linear:P-EXT-849:extension-development');
   const groups = streamInventory({recipes: snapshotRelease(snapshot).recipes});
   assert.deepEqual(groups.find(group => group.id === stream.id).recipes.map(recipe => recipe.id),
     stream.recipes.map(recipe => recipe.id));
   const bad = publishedSnapshot();
+  bad.recipeMap.release = snapshot.recipeMap.release;
   renameStream(bad, 'Linear:extension-development');
   assert.throws(() => snapshotRelease(bad), /Invalid parent value stream ID/);
 });
@@ -242,25 +252,32 @@ test('readable reports from approved 1.4.x snapshots are deterministic', () => {
   }
 });
 
-test('1.4.6 retains exact recipe parents across persona changes', () => {
-  const definition = JSON.parse(readFileSync(new URL('../../verification/release-mappings/1.4.6.json', import.meta.url)));
-  const {release, coreRevision, streams} = definition;
-  const capabilities = new Set();
-  for (const recipe of streams.flatMap(stream => stream.recipes)) {
-    delete recipe.predecessor;
-    recipe.sourceCommit = 'a'.repeat(40);
-    recipe.definitionSha256 = 'b'.repeat(64);
-    for (const step of recipe.steps) for (const link of step.links) capabilities.add(link.capabilityId);
-  }
-  const map = {schema: 'public-release-recipe-map.v1', release, coreRevision, streams,
-    snapshot: 'fixture', sourceStreamCount: streams.length};
-  const publication = {releaseStamps: [{id: map.snapshot, version: release, publicationRevision: 1,
-    source: {ref: 'v' + release, sourceRevision: coreRevision}, recipeVerifications: [],
-    capabilities: Array.from(capabilities, id => ({id, disposition: 'included'}))}]};
-  assert.equal(validateReleaseRecipeMap(map, publication), map);
-  const [first, second] = streams;
-  [first.recipes[0], second.recipes[0]] = [second.recipes[0], first.recipes[0]];
-  assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid release recipe ID/);
-  first.id = 'Unknown:VS1';
-  assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid parent value stream ID/);
-});
+const mappings = new URL('../../verification/release-mappings/', import.meta.url);
+for (const file of readdirSync(mappings).filter(name => name.endsWith('.json'))) {
+  test(file + ' retains exact recipe parents across persona changes', () => {
+    const definition = JSON.parse(readFileSync(new URL(file, mappings)));
+    const {release, coreRevision, streams} = definition;
+    const capabilities = new Set();
+    for (const recipe of streams.flatMap(stream => stream.recipes)) {
+      delete recipe.predecessor;
+      recipe.sourceCommit = 'a'.repeat(40);
+      recipe.definitionSha256 = 'b'.repeat(64);
+      for (const step of recipe.steps) for (const link of step.links) capabilities.add(link.capabilityId);
+    }
+    const map = {schema: 'public-release-recipe-map.v1', release, coreRevision, streams,
+      snapshot: 'fixture', sourceStreamCount: streams.length};
+    const publication = {releaseStamps: [{id: map.snapshot, version: release, publicationRevision: 1,
+      source: {ref: 'v' + release, sourceRevision: coreRevision}, recipeVerifications: [],
+      capabilities: Array.from(capabilities, id => ({id, disposition: 'included'}))}]};
+    assert.equal(validateReleaseRecipeMap(map, publication), map);
+    const [first, second] = streams;
+    first.recipes[0].id = first.id + ':unreviewed';
+    assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid release recipe ID/);
+    if (second) {
+      first.recipes[0] = second.recipes[0];
+      assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid release recipe ID/);
+    }
+    first.id = 'Unknown:VS1';
+    assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid parent value stream ID/);
+  });
+}
