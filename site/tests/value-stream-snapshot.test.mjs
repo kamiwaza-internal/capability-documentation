@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readableVerificationReport} from '../scripts/readable-verification-report.mjs';
-import {releaseMapRecipes} from '../scripts/release-recipe-map.mjs';
+import {releaseMapRecipes, validateReleaseRecipeMap} from '../scripts/release-recipe-map.mjs';
 import {proofSnapshotId, readVerificationSnapshots, verificationKit} from '../scripts/stage-verification-snapshots.mjs';
 import {test} from 'node:test';
 import {zipMembers} from '../scripts/check-release-corpus.mjs';
@@ -240,4 +240,27 @@ test('readable reports from approved 1.4.x snapshots are deterministic', () => {
     assert.match(first.md, /one eligible run must pass every required check/);
     assert.doesNotMatch(first.md, /Attempt seal SHA-256/);
   }
+});
+
+test('1.4.6 retains exact recipe parents across persona changes', () => {
+  const definition = JSON.parse(readFileSync(new URL('../../verification/release-mappings/1.4.6.json', import.meta.url)));
+  const {release, coreRevision, streams} = definition;
+  const capabilities = new Set();
+  for (const recipe of streams.flatMap(stream => stream.recipes)) {
+    delete recipe.predecessor;
+    recipe.sourceCommit = 'a'.repeat(40);
+    recipe.definitionSha256 = 'b'.repeat(64);
+    for (const step of recipe.steps) for (const link of step.links) capabilities.add(link.capabilityId);
+  }
+  const map = {schema: 'public-release-recipe-map.v1', release, coreRevision, streams,
+    snapshot: 'fixture', sourceStreamCount: streams.length};
+  const publication = {releaseStamps: [{id: map.snapshot, version: release, publicationRevision: 1,
+    source: {ref: 'v' + release, sourceRevision: coreRevision}, recipeVerifications: [],
+    capabilities: Array.from(capabilities, id => ({id, disposition: 'included'}))}]};
+  assert.equal(validateReleaseRecipeMap(map, publication), map);
+  const [first, second] = streams;
+  [first.recipes[0], second.recipes[0]] = [second.recipes[0], first.recipes[0]];
+  assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid release recipe ID/);
+  first.id = 'Unknown:VS1';
+  assert.throws(() => validateReleaseRecipeMap(map, publication), /Invalid parent value stream ID/);
 });

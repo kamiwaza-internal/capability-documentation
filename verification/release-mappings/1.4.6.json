@@ -1,0 +1,2233 @@
+{
+  "schema": "release-recipe-definition.v1",
+  "release": "1.4.6",
+  "coreRevision": "e3ec01d236417dc79c75e8bd57e99814442cd2ca",
+  "predecessor": {
+    "release": "1.4.5",
+    "docsCommit": "2799e138da99c27e18a03368e2f524fdc632408b",
+    "kitCommit": "f64efea4c39ae07a55f8aacf182f27c48e3f7cb8",
+    "coreRevision": "50f6bf48b7ef048db512de1d14c482c674ae2fe7",
+    "definitionSha256": "bf4025bf571918c7708597a58ff3f67ac44797559ff86ecf1d7b9aa12d1a4614"
+  },
+  "streams": [
+    {
+      "id": "DeploymentAdmin:DA-1",
+      "title": "DA-1: Install a platform and reach first chat",
+      "recipes": [
+        {
+          "id": "SysAdmin:Provision-and-Configure-Platform:platform-readiness-smoke-sdk",
+          "title": "Check readiness counts during a disposable connector registration",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "48622c22dddf2238c415fa8b568917c6a1c8e85f956cea67ce6f02f2ee43ca12",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "check-post-install-readiness",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "platform.observability"
+                }
+              ],
+              "scenarios": [
+                "platform-resource-counts-across-an-undeployed-connector-registration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Provision-and-Configure-Platform:install-and-recover-platform",
+          "title": "Install, configure and recover the platform",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "0bf29ffede3fb5ac404ddc1be596b67c311b1e02929821c5791571345b25ee41",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-platform-provisioning",
+              "links": [],
+              "scenarios": [
+                "install-core-broker-customer-identity-check-telemetry-and-verify-reboot-recovery"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DeploymentAdmin:DA-5",
+      "title": "DA-5: Diagnose a blocked or degraded platform",
+      "recipes": [
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:read-diagnostics-readiness-and-active-operations-sdk",
+          "title": "Read cluster diagnostics, resource readiness, and active operations using the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "5073ee0d891938adecf638e83af2a1ed5726799253cf24018d3030cc013eed77",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "platform.observability"
+                }
+              ],
+              "scenarios": [
+                "read-cluster-diagnostics-resource-readiness-and-active-operations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:detect-investigate-and-respond-to-incident",
+          "title": "Detect, investigate and respond to a synthetic incident",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "28f5fbe6f294d7568dc55aadc68cdf99c10ee911a0634b395f6c3140a160366d",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "platform.observability"
+                }
+              ],
+              "scenarios": [
+                "detect-investigate-and-respond-to-incident"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Monitor-Health-and-Respond-to-Incidents:console-feeds-sdk",
+          "title": "Read console feeds that keep private history and update tray state",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "platform.operations-and-notifications"
+                }
+              ],
+              "scenarios": [
+                "console-feeds-preserve-private-history-and-update-tray-state"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:KA-1",
+      "title": "KA-1: Serve a model",
+      "recipes": [
+        {
+          "id": "Operator:VS1:cold-gguf-acquisition",
+          "title": "Acquire one previously absent quantized GGUF through the native SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "9140d2505d7cf7c49d1d3db0c3c6a29105f32e8582427e4fd2d7219ba8357ef3",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "models.discover-and-download"
+                }
+              ],
+              "scenarios": [
+                "cold-quantized-model-acquisition"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:cpu-model-lifecycle-and-text-client",
+          "title": "Deploy one CPU model, check arithmetic and logs, and retire its configuration",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "c284e7c40872a3fde5f9b3fd58664559496b372d5993a66186fa5054bfd2b542",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "models.local-deployment"
+                },
+                {
+                  "role": "uses",
+                  "capabilityId": "models.openai-compatible-inference"
+                }
+              ],
+              "scenarios": [
+                "cpu-model-lifecycle-and-arithmetic-through-the-sdk"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:existing-external-chat-sdk",
+          "title": "Use an existing external model for one chat completion",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "341cd728dcf518cc385ddbf3f5ad7ca2304e1a9bae4b3053f23b8d27e3e69d4e",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "existing-external-chat",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.external-endpoints"
+                },
+                {
+                  "role": "verifies",
+                  "capabilityId": "models.openai-compatible-inference"
+                }
+              ],
+              "scenarios": [
+                "existing-external-deployment-discovers-one-model-and-answers-through-kamiwaza"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:nightly-llamacpp-lifecycle",
+          "title": "Deploy and retire one llama.cpp model",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "e45f094065c790ae72bf7e8d91e1353c47de5a5059e62af5c873b09a56fa3c79",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "models.local-deployment"
+                }
+              ],
+              "scenarios": [
+                "model-config-and-local-deployment-lifecycle-through-the-sdk"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:default-embedding-sdk",
+          "title": "Use the default local embedding model through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "269ac552ad4bd06094217c8b136debebfb101fbd018a48f02ed2cf7b4bdf4dee",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "native-default-embedding",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.openai-compatible-inference"
+                }
+              ],
+              "scenarios": [
+                "the-platform-default-embedding-model-serves-two-vectors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:text-inference",
+          "title": "Existing model deployment through native streamed text inference",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "449f37724a310199daaebc6b2f3d965fbb2f65738d594dea84de9cbd01b9ef25",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "native-text-inference",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.openai-compatible-inference"
+                }
+              ],
+              "scenarios": [
+                "existing-deployment-streams-exact-native-sdk-text"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:owned-external-models",
+          "title": "Discover, register, serve and retire chat and embedding models on an owned private provider",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.external-endpoints"
+                }
+              ],
+              "scenarios": [
+                "owned-external-models-discover-register-serve-and-retire"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:tenant-two-device-vllm",
+          "title": "Serve with vLLM on two same-node NVIDIA devices and verify topology refusals and cleanup",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "models.tensor-parallel-serving"
+                }
+              ],
+              "scenarios": [
+                "tenant-nvidia-vllm-two-device-same-node-serving-peer-topology-refusal-and-cleanup"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:llamacpp-local-chat-sdk",
+          "title": "Deploy a llama.cpp GGUF model locally and serve a chat completion through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.local-deployment"
+                }
+              ],
+              "scenarios": [
+                "deploy-llama-cpp-model-locally-and-serve-chat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS1:openai-compatible-operations-sdk",
+          "title": "Answer the OpenAI-compatible inference operations from CPU deployments",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.openai-compatible-inference"
+                }
+              ],
+              "scenarios": [
+                "openai-compatible-inference-operation-set"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:KA-2",
+      "title": "KA-2: Add a tool, application, or connector",
+      "recipes": [
+        {
+          "id": "SysAdmin:Manage-Users-and-Access-Control:projected-workload-discovery",
+          "title": "Discover an attestation profile from a registered workload and reject anonymous discovery",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "delegation.workload-identity-and-attestation"
+                }
+              ],
+              "scenarios": [
+                "scoped-projected-workload-attested-discovery-and-anonymous-refusal"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS2:managed-connector-lifecycle-sdk",
+          "title": "Deploy, check and retire one disposable managed connector",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "b96f22c8e12b7e8248c51b53babf7b9f4bc97d203353068ef9684670017b5172",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "managed-connector-lifecycle",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "connectors.managed-data-sources"
+                }
+              ],
+              "scenarios": [
+                "disposable-managed-connector-registration-and-availability-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS3:app-garden-sdk-lifecycle",
+          "title": "Deploy, inspect and retire one owned App Garden application through the SDK",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "4ee86ba30ee975ec6201ba557d0d6e946ff510185c14b611be64042d53bcbd22",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "apps.app-garden"
+                }
+              ],
+              "scenarios": [
+                "app-garden-deploy-lifecycle-and-reserved-environment-key-boundary"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS3:tool-shed-mcp-lifecycle-sdk",
+          "title": "Deploy, discover and stop one MCP tool server from the Tool Shed",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "ef67227cbab717c084c595a9fb6a55221a0656857eedf0d8c5134644c88bcf61",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "tools.mcp-tool-shed"
+                }
+              ],
+              "scenarios": [
+                "tool-shed-deploy-mcp-protocol-handshake-discovery-and-stop"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Linear:P-EXT-849:extension-development:generated-app-deploy-and-iterate",
+          "title": "Scaffold and validate a generated app, run it locally, then deploy and update it in place",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "7f2a6b2a447c7c410a7e46f080c03fb8e7064885b770e0df424b4a9c33b6ffdd",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "run-owned-generated-app-lifecycle",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "extensions.developer-path"
+                }
+              ],
+              "scenarios": [
+                "generate-run-and-deploy-an-application-with-kz-ext"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS2:connector-catalog-types-sdk",
+          "title": "Upsert, read and remove connector catalog types as an administrator, with non-admin refusal",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "connectors.managed-data-sources"
+                }
+              ],
+              "scenarios": [
+                "admin-scoped-connector-catalog-type-maintenance"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:KA-3",
+      "title": "KA-3: Connect agents over A2A",
+      "recipes": [
+        {
+          "id": "SysAdmin:VS9:operate-agent-a2a-mesh",
+          "title": "Provision and operate Agent/A2A gateways and task services",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "bf60afb2172df8bf19b0bbb418db1d9716393e6445fef534a018e3eb59424178",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-agent-a2a-mesh-operations",
+              "links": [],
+              "scenarios": [
+                "provision-gateways-discover-agent-cards-run-a2a-tasks-and-verify-failover"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "InfrastructureAdmin:IA-2",
+      "title": "IA-2: Validate the platform against guardrails",
+      "recipes": [
+        {
+          "id": "InfrastructureAdmin:IA-2:catalog-digest-policy-sdk",
+          "title": "Require pinned extension catalog metadata, refuse unpinned releases and withdraw owned metadata (excludes deployment and cluster admission)",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "catalog-digest-metadata-only",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "apps.release-digest-pinning"
+                }
+              ],
+              "scenarios": [
+                "enforced-catalog-publication-metadata-pinned-acceptance-unpinned-refusal-reader-boundary-and-owned-withdrawal-excludes-baseline-canonical-exemptions-invalid-flags-and-deployment"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS1",
+      "title": "VS1: Configure Models",
+      "recipes": [
+        {
+          "id": "KamiwazaAdmin:VS1:tenant-cpu-owner",
+          "title": "Exercise tenant CPU owner profiles, serving, and cleanup on ARM64",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "tenant-cpu-owner",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.tenant-mode-inference"
+                }
+              ],
+              "scenarios": [
+                "cpu-arm64-llama-cpp-tenant-owner-profile-serving-authority-signed-refusals-dispatch-revalidation-and-cleanup"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "KamiwazaAdmin:VS1:diffusion-model",
+          "title": "Deploy a diffusion model and confirm SDK routing",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "diffusion-model",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "models.local-deployment"
+                }
+              ],
+              "scenarios": [
+                "deploy-a-cross-platform-diffusion-model-through-the-sdk"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS2",
+      "title": "VS2: Configuring Data Connectors",
+      "recipes": [
+        {
+          "id": "Linear:P-EXT-849:extension-development:publish-extension-catalog-entry",
+          "title": "Publish and read back an extension catalog entry",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "2541be0368936fdeae0a3ef0b0a6e0720bdf9570ea9d5c93120d3752c38f12b5",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "publish-and-confirm-catalog-entry",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "extensions.developer-path"
+                }
+              ],
+              "scenarios": [
+                "publish-extension-catalog-entry-and-confirm-catalog-readback"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS2-5",
+      "title": "VS2.5: Configuring Data Sources",
+      "recipes": [
+        {
+          "id": "Operator:VS2:catalog-secret-lifecycle-sdk",
+          "title": "Create, find and delete one governed catalog secret through the SDK",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "97d5bd2d1cf1a2a676f7a5c68b72dfbc06b043eacb6bf1d4171bf2a2d3573126",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "catalog.secrets-management"
+                }
+              ],
+              "scenarios": [
+                "catalog-governed-secret-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:catalog-secret-lifecycle",
+          "title": "Store and replace a connector credential without exposing its secret value",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "a5a65dac33228a135b8607ba5dd6657fcbfae44d924f8f978875919785e443d7",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "store-replace-and-check-secret-metadata",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "catalog.secrets-management"
+                }
+              ],
+              "scenarios": [
+                "catalog-secret-metadata-excludes-values-and-clobber-is-explicit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:Configure-Data-Connectors-Service-Accounts:service-account-source-access",
+          "title": "Connect a service-account data source and verify end-user access policy",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "6e73596bc978856526fcd366df92ebe324bd74907d6c5c6d7e6acf5bf7a04aca",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "connect-query-and-check-individual-access",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "catalog.secrets-management"
+                },
+                {
+                  "role": "uses",
+                  "capabilityId": "connectors.managed-data-sources"
+                }
+              ],
+              "scenarios": [
+                "owned-service-account-source-query-enforces-user-entitlements"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS3",
+      "title": "VS3: Configure MCP Tools and Applications",
+      "recipes": [
+        {
+          "id": "Operator:VS3:skills-library-lifecycle-sdk",
+          "title": "Import, curate, export and soft-delete one skill package through the SDK",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "eb61f1bc9eeec9e81426277971e6177bef3063ca306cca02838808bc86c064e9",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "skills.skills-library"
+                }
+              ],
+              "scenarios": [
+                "skills-library-import-curation-export-and-soft-delete"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:configure-system-high-and-live-banners",
+          "title": "Configure System High and confirm the deployed UI displays the classification banners",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "27e3dc4af6f4f6d144de31500949c6c72412d6cb7212169585a9cd73066ecbd6",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-deployment-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "security.consent-and-banners"
+                }
+              ],
+              "scenarios": [
+                "configure-system-high-and-verify-live-banners"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS4",
+      "title": "VS4: Configure Users and Access",
+      "recipes": [
+        {
+          "id": "SysAdmin:Manage-Users-and-Access-Control:local-user-administration-sdk",
+          "title": "Administer one disposable local user end to end through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "39ed9967e5d9589d5dde5e43c7ccfbf42a6c7f22f9c8beccfe90f977736f7731",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "auth.local-user-administration"
+                }
+              ],
+              "scenarios": [
+                "local-user-administration-with-non-admin-denial"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Manage-Users-and-Access-Control:personal-access-token-lifecycle-sdk",
+          "title": "Mint, inventory and revoke personal access tokens through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "73dd93a5af10e8a73653be33d15618be1a69535535c0f15ff7d3a91f0bd8727c",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "auth.personal-access-tokens"
+                }
+              ],
+              "scenarios": [
+                "personal-access-token-authentication-and-revocation",
+                "personal-access-token-inventory-and-individual-revocation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Manage-Users-and-Access-Control:session-revocation-sdk",
+          "title": "Revoke exactly the targeted login session through admin and logout paths",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "bda47db42675022879331958817d80c950e6142f1edf767986659c7674186bb0",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "auth.session-revocation"
+                }
+              ],
+              "scenarios": [
+                "logout-and-administrator-session-revocation-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Support-Audit-and-Compliance:attributable-decision-export-sdk",
+          "title": "Trace a disposable viewer’s allowed and refused Workroom access through audit export",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "dc7271ac39a7de907ad1a489c5a9d052fa47edc5a3655808a13da06f3f544081",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-audit-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "platform.usage-and-audit"
+                }
+              ],
+              "scenarios": [
+                "fresh-attributable-activity-and-authorization-decision-export"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS4:rebac-decisions-sdk",
+          "title": "Grant, check and revoke one ReBAC viewer relation through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "8307528e56073602c6bd2b8a1e5a734a924a8d8c11adfd181b5661d20a08e8fb",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "authz.rebac-access-control"
+                }
+              ],
+              "scenarios": [
+                "rebac-attributable-allow-decisions-and-policy-shaped-denies"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Track-Usage-by-Users:attributable-dataset-activity-sdk",
+          "title": "Find one member's fresh dataset activity and access decisions",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "6157db0b4841fc89f2906801ceccac79c01706a546bfa9fb19bde2fbead6e771",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "correlate-owned-member-activity",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "platform.usage-and-audit"
+                }
+              ],
+              "scenarios": [
+                "attributed-allow-and-deny-activity-appears-in-platform-audit-records"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:Track-Usage-by-Users:report-user-usage",
+          "title": "Produce a time-bounded user usage report and timeline",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "4caeab5d16b1733864b70ca3b5f2bcf28b40cd9186d7d8f0a924806a4c8b6514",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-usage-report",
+              "links": [],
+              "scenarios": [
+                "report-user-usage-correlate-telemetry-and-validate-session-teardown"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:copilot-governed-protocol-sdk",
+          "title": "Check Copilot action visibility and a governed scripted run",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "73b0b900d3512205de87cd45e02159b6db09ba9b8af2af05eb60012e14e0d942",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "check-role-and-run-boundaries",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "platform.admin-copilot"
+                }
+              ],
+              "scenarios": [
+                "copilot-questions-explicit-confirmation-ownership-and-turn-budgets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:answer-grounded-operational-questions",
+          "title": "Answer operational questions with grounded deployment evidence",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "40db6164482b0d680192f4b50385e6244c1d7c879df9bd13cc7b85b2e5a3eb09",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-grounded-operational-questions",
+              "links": [],
+              "scenarios": [
+                "ground-operational-answers-in-approved-docs-logs-metrics-and-inventory"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:SysAdmin-Assistant-for-Operational-Questions:read-only-platform-inspection-sdk",
+          "title": "A model-directed, read-only platform inspection matches Core and cleans up its conversation",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.platform-operator-tools"
+                }
+              ],
+              "scenarios": [
+                "canonical-read-only-model-directed-platform-inspection-matches-core-and-cleans-conversation-excludes-preview-apply-ui-and-cross-user-authorization"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS6",
+      "title": "VS6: Configure Agent Management and A2A Policies",
+      "recipes": [
+        {
+          "id": "SysAdmin:VS9:cluster-pairing-shared-idp-sdk",
+          "title": "Pair, inspect, allowlist, diagnose and disconnect a shared_idp federation through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "967ed8f376d9b8c0acb027b580b0f01e1802d8ed3ca88af2f2de35ded281ad93",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.cluster-pairing"
+                }
+              ],
+              "scenarios": [
+                "pair-inspect-select-identity-allowlist-diagnose-strip-source-authority-and-disconnect-a-shared-idp-federation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:execution-gates-layers-sdk",
+          "title": "Install, bind, layer, clear and enforce a cluster execution gate through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "e943054bf40fd3dde09b175f387926b2750f230da18f66d7878a561a1079f9f8",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.execution-gates"
+                }
+              ],
+              "scenarios": [
+                "execution-gates-on-a-shared-idp-receiver-install-discover-bind-read-clear-and-every-refusal-before-dispatch"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:remote-jobs-mesh-sdk",
+          "title": "Submit, run, monitor, cancel and bound remote jobs across a shared_idp pair through the SDK",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "de073b0d6d7b790acd8184c85fbacf01dbf136f4e49e710c0b9afc51f48cae4e",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.remote-jobs"
+                }
+              ],
+              "scenarios": [
+                "submit-run-monitor-and-cancel-remote-jobs-across-a-shared-idp-pair"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:federation-identity-gate-sdk",
+          "title": "A federation receiver admits a shared-IdP peer with posture and refuses an untrusted peer_kc",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.cluster-pairing"
+                }
+              ],
+              "scenarios": [
+                "the-receiver-selects-the-identity-mode-and-refuses-untrusted-peer-kc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:VS9:job-dispatch-authority-sdk",
+          "title": "Job dispatch requires an administrator and records the server-derived identity",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.remote-jobs"
+                }
+              ],
+              "scenarios": [
+                "job-dispatch-needs-admin-and-records-the-server-derived-identity"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "KamiwazaAdmin:VS6:mesh-job-attribution",
+          "title": "Trace a federated job and its audit actor across the mesh",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "mesh-job-attribution",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.remote-jobs"
+                }
+              ],
+              "scenarios": [
+                "federated-job-execution-via-mesh"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "KamiwazaAdmin:VS6:receiver-allowlist",
+          "title": "Confirm the receiver refuses a shared identity missing from its allowlist",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "receiver-allowlist",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.cluster-pairing"
+                }
+              ],
+              "scenarios": [
+                "the-receiver-allowlist-refuses-an-unonboarded-shared-idp-subject"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "KamiwazaAdmin:VS6:gate-execution",
+          "title": "Confirm an admitted job reaches the receiver and returns its marker",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "gate-execution",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.execution-gates"
+                }
+              ],
+              "scenarios": [
+                "execution-gate-admits-a-receiver-side-mesh-job"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "KamiwazaAdmin:VS6:gate-refusal",
+          "title": "Confirm job execution stops when the receiver gate raises an error",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "gate-refusal",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.execution-gates"
+                }
+              ],
+              "scenarios": [
+                "an-execution-gate-that-raises-fails-closed"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KamiwazaAdmin:VS7",
+      "title": "VS7: Create and Manage Workrooms",
+      "recipes": [
+        {
+          "id": "Operator:VS7:owned-workroom-lifecycle-sdk",
+          "title": "Create, find, update, and archive owned Workrooms",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "6a065c8406c8fcbed03d58100dcbd908ed305395d9357e5386ff32931e954740",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "exercise-sdk-workroom-lifecycle",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "workrooms.create"
+                }
+              ],
+              "scenarios": [
+                "workroom-creation-and-crud-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:metadata-only-export-sdk",
+          "title": "Export a populated Workroom inventory without its file contents",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "1a987d819dd1223b9bdef52dff93f9e09421602221228667170550fa37ea7744",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "export-and-check-inventory-without-payloads",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "workrooms.export-bundle"
+                }
+              ],
+              "scenarios": [
+                "a-populated-workroom-exports-metadata-and-inventory-never-its-payloads"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:membership-roles-transfer-sdk",
+          "title": "Assign Workroom member roles, transfer ownership and remove a member with confirmation through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "workrooms.membership-and-roles"
+                }
+              ],
+              "scenarios": [
+                "workroom-member-roles-ownership-transfer-and-confirmed-removal"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:archive-restore-delete-sdk",
+          "title": "Archive, restore, preview and delete an owned Workroom through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "workrooms.archive-and-delete"
+                }
+              ],
+              "scenarios": [
+                "owner-archives-restores-previews-and-deletes-a-workroom"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Operator:VS7:admin-archived-workroom-delete-sdk",
+          "title": "An administrator finds and deletes another user's archived Workroom through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "workrooms.admin-oversight"
+                }
+              ],
+              "scenarios": [
+                "administrator-finds-and-deletes-another-user-s-archived-workroom"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS1",
+      "title": "VS1: Intake Mission and Create / Manage Projects",
+      "recipes": [
+        {
+          "id": "Analyst:VS1:project-invitation-sdk",
+          "title": "Verify Kaizen project invitations, membership and Library link access",
+          "definitionRevision": 3,
+          "predecessor": {
+            "definitionRevision": 3,
+            "definitionSha256": "221f963581387f7cb2f2cfdd4944190b35dbfccf7ade89be273137dd95050dad",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "accept-project-invitation",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "project-invitations-membership-access-and-prompt-library-link-access-rules"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS1:kaizen-projects-ui",
+          "title": "Create, update, share, archive and link Projects through the Kaizen UI",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-22",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-22"
+              ]
+            },
+            {
+              "id": "row-27",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-27"
+              ]
+            },
+            {
+              "id": "row-28",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-28"
+              ]
+            },
+            {
+              "id": "row-35",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-35"
+              ]
+            },
+            {
+              "id": "row-36",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-36"
+              ]
+            },
+            {
+              "id": "row-37",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-37"
+              ]
+            },
+            {
+              "id": "row-38",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-38"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS1:collaborator-item-visibility-ui",
+          "title": "Make a collaborator's Project item private and share it again",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-32",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.projects"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-32"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS1:consent-gate-ui",
+          "title": "Accept the System Access Agreement under the operator-notice banners",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-13",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "security.consent-and-banners"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-13"
+              ]
+            },
+            {
+              "id": "row-16",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "security.consent-and-banners"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-16"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS1:token-renewal-ui",
+          "title": "Stay signed in while the console renews the session",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-17",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "auth.enterprise-sso"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-17"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS1:agent-trace-ui",
+          "title": "Trace a Project chat turn's tool and sub-agent lineage",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-40",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.multi-agent-orchestration"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS1/row-40"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SysAdmin:System-High-and-Banner-Configuration:consent-banner-embed-behavior-sdk",
+          "title": "Verify the served embed enforces consent and renders classification banners",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "e5bec11d320134ce497640293b38e525849504f99e57f609b0aa468ec6521cce",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "read-and-verify",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "security.consent-and-banners"
+                }
+              ],
+              "scenarios": [
+                "require-consent-per-browser-session-in-the-served-embed",
+                "render-top-and-bottom-classification-banners-in-the-served-embed"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS2",
+      "title": "VS2: Discover and Select Data Sources",
+      "recipes": [
+        {
+          "id": "Analyst:VS2:core-multimedia-ingest-search-sdk",
+          "title": "Ingest and search synthetic image, audio and video through Core",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "c5d4a7896d86fa6fc7d78ab0da27f114ca64b64f74f65bca8b2594a594374a0b",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "core-multimedia-ingest-and-search",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "ingestion.multimedia-extraction"
+                }
+              ],
+              "scenarios": [
+                "core-mediated-synthetic-png-ocr-wav-transcription-and-mp4-frame-audio-extraction-unique-source-vector-search-and-owned-cleanup-excludes-ui-arbitrary-media-quality-and-physical-storage-erasure"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:owned-oauth-two-user",
+          "title": "Connect an owned OAuth provider, isolate two users and disconnect",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "71539f1396f9835fffd9ce60c4a24f3bc73aac208e39ec4ebe31de1a33d29a93",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "connectors.user-oauth-authorization"
+                }
+              ],
+              "scenarios": [
+                "UI-CONNECTOR-USER-OAUTH-01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:registered-dataset-sdk-retrieval",
+          "title": "Register owned S3 datasets and retrieve exact seeded rows over inline and trusted Flight transports",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "7bfcf206be2eb93d14d9f0b842a7ae55e7cfa59ee395ad82360ca86ffa3d8b09",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "catalog.dataset-registry"
+                },
+                {
+                  "role": "uses",
+                  "capabilityId": "retrieval.async-retrieval-jobs"
+                }
+              ],
+              "scenarios": [
+                "arrow-flight-retrieval-of-an-ingested-s3-dataset",
+                "inline-retrieval-of-an-ingested-s3-dataset"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:m365-device-code-grant-ui",
+          "title": "Connect, test and disconnect one Microsoft 365 account",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-6-m365",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "connectors.user-oauth-authorization"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS2/row-6-m365"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:ontology-chat-artifact-ui",
+          "title": "Build an ontology graph artifact from a document in chat",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-19",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.artifacts"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS2/row-19"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:uploaded-document-search-ui",
+          "title": "Find a planted fact by searching uploaded documents",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "row-23",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.conversation-search"
+                }
+              ],
+              "scenarios": [
+                "Analyst:VS2/row-23"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:run-now-managed-ingest",
+          "title": "Run on-demand ingestion, check dataset ownership and poll job status, then trigger a managed connector",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "ingestion.scheduled-ingest"
+                }
+              ],
+              "scenarios": [
+                "run-now-ingestion-requester-ownership-pollable-job-and-managed-dde-trigger"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:managed-dataset-index-sdk",
+          "title": "Index an owned managed dataset, rebuild it in the background after a content change, search each revision and retire the index",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "context.dataset-indexing"
+                }
+              ],
+              "scenarios": [
+                "dataset-index-syncs-managed-revisions-and-retires"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:registered-sources-scan-and-retire-sdk",
+          "title": "List, scan and retire registered S3 and Postgres sources in their Workroom through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "catalog.registered-sources"
+                }
+              ],
+              "scenarios": [
+                "registered-s3-and-postgres-sources-list-scan-and-retire-in-their-workroom"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:dataset-registry-metadata-sdk",
+          "title": "Register catalog datasets and check their metadata, permissions, nesting and concurrent updates through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "catalog.dataset-registry"
+                }
+              ],
+              "scenarios": [
+                "catalog-dataset-registry-metadata-permissions-nesting-and-concurrency"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:multi-source-inline-sse-retrieval-sdk",
+          "title": "Retrieve object, Parquet and Postgres catalog data inline and over SSE through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "retrieval.async-retrieval-jobs"
+                }
+              ],
+              "scenarios": [
+                "multi-source-inline-and-sse-retrieval"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:retrieval-job-controls-sdk",
+          "title": "List, cancel and bound retrieval jobs, with owner refusals and ticket replay refusal, through the SDK",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "retrieval.async-retrieval-jobs"
+                }
+              ],
+              "scenarios": [
+                "retrieval-job-list-scope-cancel-owner-refusals-ticket-replay-and-request-bounds"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS2:m365-access",
+          "title": "Check member access to M365 content across workrooms",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "m365-access",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "connectors.workroom-surface-access"
+                }
+              ],
+              "scenarios": [
+                "m365-member-entitled-workroom-browse-search-and-content-access"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS2-5",
+      "title": "VS2.5: No-code Self-service Data Connector Integration",
+      "recipes": [
+        {
+          "id": "Analyst:VS2-5:connector-plan",
+          "title": "Propose a bounded connector GET plan without saving or deploying",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "connector-plan",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "connectors.ai-assisted-connector-setup"
+                }
+              ],
+              "scenarios": [
+                "real-model-proposes-bounded-connector-get-without-saving-excludes-live-source-testing-repair-deployment-and-credentials"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS3",
+      "title": "VS3: Chat with Data in a Workroom",
+      "recipes": [
+        {
+          "id": "Analyst:Workroom:scoped-document-search-sdk",
+          "title": "Index and find a synthetic document within its Workroom",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "5b44c1189a1f947609460c17ec9dce6145e964cf476fb4b20e596527bdf341d2",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "index-search-and-check-scope",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "context.workroom-document-search"
+                }
+              ],
+              "scenarios": [
+                "index-a-document-and-enforce-workroom-scoped-search"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:Workroom:writable-dataset-object-lifecycle-sdk",
+          "title": "Create and read synthetic objects in a writable dataset, fence concurrent revisions and enforce the upload cap",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "catalog.writable-datasets"
+                }
+              ],
+              "scenarios": [
+                "writable-dataset-content-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:Workroom:enter-leave-session-scope-sdk",
+          "title": "Enter a Workroom to scope catalog datasets to the session, then leave to clear the scope",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "workrooms.session-scoping"
+                }
+              ],
+              "scenarios": [
+                "workroom-enter-and-leave-scope-catalog-datasets-to-the-session"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS5",
+      "title": "VS5: Configure, Manage, and Govern Agents / A2A Across the Kamiwaza Mesh",
+      "recipes": [
+        {
+          "id": "Analyst:VS5:canonical-conversation-stream-sdk",
+          "title": "Stream one canonical Kaizen conversation turn over the event stream",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "8d3656873e1767f118dc88452e79ba6df9b618f63f327945f46f649d28c2614d",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.conversation-event-streaming"
+                }
+              ],
+              "scenarios": [
+                "canonical-conversation-streams-a-replayed-marked-reply"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:conversation-streaming",
+          "title": "Follow and replay a primary Kaizen agent conversation turn",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "8364afb67a64101c024379d2bdd7fdc86960826b8c57d2ac165687247e87eb96",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "replay-completed-turn",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.conversation-event-streaming"
+                }
+              ],
+              "scenarios": [
+                "member-replays-exact-reply-from-assistant-cursor"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:package-authoring-member-delegation",
+          "title": "Create and approve a skill package, then delegate to its agent",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "fad62dbfa6a37c4f0c592fb50e0cd037200a1aaf3a797df2038530fac3de2e2b",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.agent-packages"
+                },
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.agent-auto-routing"
+                }
+              ],
+              "scenarios": [
+                "kaizen-native-package-authoring-141"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:prebuilt-agents-selectable-sdk",
+          "title": "List the bundled Kaizen agents and run one selected agent",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "f0b0512ec666f8f2947a181318b7d55c3a8f617967bc833b92b045c43a925210",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.prebuilt-agents"
+                }
+              ],
+              "scenarios": [
+                "bundled-specialist-agents-are-listed-and-selectable-for-chat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:shared-chat-collaboration-ui",
+          "title": "Collaborate in a shared conversation with live artifacts, retained history and revocation",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "a5bba353d09c63fc55bd84018bf2a14f9a55fadd9abc89e5b80b548b09474c40",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "kaizen.conversation-event-streaming"
+                }
+              ],
+              "scenarios": [
+                "kaizen-native-shared-chat-streaming-141"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:supplied-specialist",
+          "title": "Start a conversation with a supplied Kaizen specialist",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "554f3c2f52d23f347375cb01375eea1d12a00a3d432d54cdf211bc802aedf808",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-supplied-specialist-turn",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.prebuilt-agents"
+                }
+              ],
+              "scenarios": [
+                "bundled-specialist-agents-are-listed-and-selectable-for-chat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:shared-chat-typing-sdk",
+          "title": "Two shared-chat members see typing start, clear and leave through the API",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.shared-chat-typing-indicators"
+                }
+              ],
+              "scenarios": [
+                "two-member-typing-join-clear-leave-and-cleanup-api-only-excludes-browser-ttl-outage-and-cross-room-isolation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:custom-agent-skill",
+          "title": "Bind a published library skill to a custom agent",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "custom-agent-skill",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "kaizen.custom-agents"
+                }
+              ],
+              "scenarios": [
+                "canonical-custom-agent-bound-to-a-published-library-skill"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:consent-grant",
+          "title": "Inspect the delegated grant created by member consent",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "consent-grant",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "delegation.consent-and-approval-gates"
+                }
+              ],
+              "scenarios": [
+                "member-consent-issues-a-specific-delegated-grant"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS5:pending-effects",
+          "title": "Watch the delegated approval queue and approve and deny pending effects",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "pending-effects",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "delegation.pending-approval-queue"
+                }
+              ],
+              "scenarios": [
+                "pending-delegated-effects-can-be-listed-watched-approved-and-denied"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS6",
+      "title": "VS6: Use Ontologies in Workroom",
+      "recipes": [
+        {
+          "id": "Analyst:VS6:federated-retrieval-mesh-sdk",
+          "title": "Discover and retrieve gated remote data inline, over SSE and over Flight through the SDK",
+          "definitionRevision": 2,
+          "predecessor": {
+            "definitionRevision": 2,
+            "definitionSha256": "7cfe1c2d48cf0aa38133ecca9012c98cc224b8d0a679ee444d15d8db7ed5da6c",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "verifies",
+                  "capabilityId": "federation.federated-retrieval"
+                }
+              ],
+              "scenarios": [
+                "federated-retrieval-across-a-shared-idp-pair-by-every-transport-under-receiver-authorization"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS6:workroom-ontology-search-sdk",
+          "title": "Search a Workroom ontology for a known answer and confirm it stays isolated to its Workroom",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "complete-native-journey",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "ontology.workroom-knowledge-graph"
+                }
+              ],
+              "scenarios": [
+                "workroom-ontology-known-answer-search-and-isolation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Analyst:VS6:mesh-discovery",
+          "title": "List only the remote datasets authorized for the requesting user",
+          "definitionRevision": 1,
+          "steps": [
+            {
+              "id": "mesh-discovery",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "federation.federated-retrieval"
+                }
+              ],
+              "scenarios": [
+                "federated-discovery-lists-only-authorized-datasets"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Analyst:VS7",
+      "title": "VS7: Manage Ontologies",
+      "recipes": [
+        {
+          "id": "Analyst:VS7:seeded-workroom-subgraph-sdk",
+          "title": "Seed a scoped Workroom graph and exercise its chat model pin lifecycle",
+          "definitionRevision": 1,
+          "predecessor": {
+            "definitionRevision": 1,
+            "definitionSha256": "450ddfcb46239cfb465ad5d795d533d5595caf20ab29488462df40449136bd50",
+            "sourceCommit": "2799e138da99c27e18a03368e2f524fdc632408b"
+          },
+          "steps": [
+            {
+              "id": "seeded-graph-and-model-pin",
+              "links": [
+                {
+                  "role": "uses",
+                  "capabilityId": "ontology.workroom-knowledge-graph"
+                }
+              ],
+              "scenarios": [
+                "seeded-workroom-graph-and-model-pin-lifecycle"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
