@@ -54,7 +54,7 @@ function checkSnapshotCard(card, version, snapshot) {
   const {passed, parents} = snapshot.valueStreamVerification.counts;
   const recipes = snapshot.recipes.filter(recipe => recipe.releaseVerification).length;
   const html = card.replaceAll('<!-- -->', '');
-  const counts = `${passed} of ${parents} value streams verified</a> · ${recipes} recipes succeeded`;
+  const counts = `${passed} of ${parents} value streams verified</a> · ${recipes} of ${snapshot.recipes.length} recipes succeeded`;
   assert.ok(html.includes(`href="/value-streams/?release=${version}">${counts}`), `${version} verification summary differs from snapshot`);
   const groups = downloadGroups(card, version);
   const files = groups.map(group => [...group[2].matchAll(/<a href="([^"]+)"[^>]*\sdownload[^>]*>([^<]+)<\/a>/g)]

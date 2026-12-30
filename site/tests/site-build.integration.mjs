@@ -358,7 +358,7 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
     assert.ok(home.includes(`href="${download(extension)}"`) && home.includes(`>${label}</a>`));
   }
 
-  assert.ok(home.includes(`href="/value-streams/?release=${release}">${passed} of ${parents} value streams verified</a> · ${succeeded} recipes succeeded`));
+  assert.ok(home.includes(`href="/value-streams/?release=${release}">${passed} of ${parents} value streams verified</a> · ${succeeded} of ${snapshot.recipeMap.streams.flatMap(stream => stream.recipes).length} recipes succeeded`));
   const latest = JSON.parse(readFileSync(join(site, 'data/publication.json'))).releaseStamps
     .filter(row => row.version === '1.4.1').sort((a, b) => b.publicationRevision - a.publicationRevision)[0];
   const current141 = join(verificationRoot, '1.4.1/current.json');
@@ -367,7 +367,8 @@ test('BUILD-3 production homepage groups downloads per version and retains all Z
     ? candidate141 : latest;
   const streamCount = selected141.valueStreamVerification.counts;
   const streamHeadline = `${streamCount.passed} of ${streamCount.parents}`;
-  const recipeHeadline = `${selected141.recipeVerifications.length} recipes succeeded`;
+  const map141 = selected141.recipeMap ?? JSON.parse(readFileSync(join(site, 'data/release-recipe-map-1.4.1.json')));
+  const recipeHeadline = `${selected141.recipeVerifications.length} of ${map141.streams.flatMap(stream => stream.recipes).length} recipes succeeded`;
   assert.ok(home.includes(`href="/value-streams/?release=1.4.1">${streamHeadline} value streams verified</a> · ${recipeHeadline}`));
   if (selected141 === candidate141) {
     assert.ok(home.includes(`href="${verificationDownloadPath(snapshotRelease(candidate141))}"`));

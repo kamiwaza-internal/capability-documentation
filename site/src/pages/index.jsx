@@ -11,9 +11,13 @@ import {salesKitPath} from '../sales-kit.mjs';
 import usePublishedVerification from '../use-published-verification';
 import {hasReadableVerificationReport, latestPublishedSnapshot, mergeVerificationReleases, verificationDownloadPath} from '../value-stream-snapshot.mjs';
 
-function ReleaseVerificationCounts({release, verification, recipes}) {
+function ReleaseVerificationCounts({release, snapshot, replay}) {
+  const verification = snapshot?.valueStreamVerification ?? replay?.valueStreamVerification;
   if (!verification) return null;
   const {passed, parents} = verification.counts;
+  const succeeded = snapshot ? snapshot.recipes.filter(recipe => recipe.releaseVerification).length
+    : replay.recipeVerifications.length;
+  const recipes = snapshot ? `${succeeded} of ${snapshot.recipes.length}` : succeeded;
   return <p><Link to={`/value-streams/?release=${encodeURIComponent(release)}`}>{passed} of {parents} value streams verified</Link> · {recipes} recipes succeeded</p>;
 }
 
@@ -78,14 +82,15 @@ export default function Home() {
           {cards.map(entry => {
             if (entry.snapshot) return <li key={entry.version} className="releaseRow" data-verification-only="true"><div className="releaseText">
               <span className="releaseVersion">{entry.version}</span>
-              <ReleaseVerificationCounts release={entry.version} verification={entry.snapshot.valueStreamVerification}
-                recipes={entry.snapshot.recipes.filter(recipe => recipe.releaseVerification).length}/>
+              <ReleaseVerificationCounts release={entry.version} snapshot={entry.snapshot}/>
             </div>
             <ReleaseDownloads entry={entry}/></li>;
             const replay = entry.corpus?.currentVerification ? null : entry.replay ?? currentReplays.get(entry.version);
             const bundled = replay && {release: entry.version, publishedAt: replay.publishedAt};
             const candidate = publishedByRelease.get(entry.version);
             const live = candidate && latestPublishedSnapshot(bundled, candidate) === candidate ? candidate : null;
+            const mapped = live ?? (replay && siteConfig.customFields.dashboardReleases.find(row =>
+              row.release === entry.version && row.recipeSnapshotId === replay.id));
             const showOriginal = hasReadableVerificationReport(live);
             const details = <>
               <details className="releaseChanges">
@@ -101,8 +106,7 @@ export default function Home() {
             return <li key={entry.version} className="releaseRow">
             <div className="releaseText">
               <span className="releaseVersion">{entry.version}</span>
-              <ReleaseVerificationCounts release={entry.version} verification={live?.valueStreamVerification ?? replay?.valueStreamVerification}
-                recipes={live ? live.recipes.filter(recipe => recipe.releaseVerification).length : replay?.recipeVerifications?.length}/>
+              <ReleaseVerificationCounts release={entry.version} snapshot={mapped} replay={replay}/>
               {!showOriginal && details}
             </div>
             <ReleaseDownloads entry={entry} live={live}/>
