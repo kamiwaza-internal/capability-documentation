@@ -64,6 +64,11 @@ function validateReview(review, release) {
 export function intakePublication(base, candidate, review = {}) {
   assert.equal(candidate.schema, 9, 'Expected a native cycle candidate');
   validatePublication(candidate);
+  for (const {version} of candidate.releases) {
+    const [major, minor] = version.split('.').map(Number);
+    assert.ok(major === 0 || (major === 1 && minor < 5),
+      'Use Kajiya Releases to publish verification for 1.5.0 and later');
+  }
   assertPublicOutputSafe(bytes(candidate));
   const release = structuredClone(candidate.releases[0]);
   validateReview(review, release);
